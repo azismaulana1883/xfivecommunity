@@ -13,16 +13,50 @@ export interface Member {
   title: string;
   category: string;
   domisili: string;
+  provinsi?: string;
+  kabupaten_kota?: string;
+  kecamatan?: string;
+  kelurahan_desa?: string;
   dob: string;
   gender: string;
   avatar: string;
+  bgImage?: string;
   face_image_path?: string;
   tester?: string;
   verified: boolean;
   can_edit_full?: boolean;
   is_blacklisted?: boolean;
+  description?: string;
   quote?: string;
+  facebook?: string;
+  instagram?: string;
+  twitter?: string;
+  certificates?: string[];
   created_at?: string;
+}
+
+export interface AdminUpdateMemberPayload {
+  name?: string;
+  nickname?: string;
+  title?: string;
+  category?: string;
+  tester?: string;
+  domisili?: string;
+  provinsi?: string;
+  kabupaten_kota?: string;
+  kecamatan?: string;
+  kelurahan_desa?: string;
+  dob?: string;
+  gender?: string;
+  avatar?: string;
+  bgImage?: string;
+  description?: string;
+  quote?: string;
+  facebook?: string;
+  instagram?: string;
+  twitter?: string;
+  verified?: boolean;
+  can_edit_full?: boolean;
 }
 
 export interface HistoricalRecord {
@@ -97,6 +131,23 @@ export function useAdminMembers() {
     }
   };
 
+  const updateMember = async (memberId: number, payload: AdminUpdateMemberPayload) => {
+    try {
+      const res = await adminApi.patch(`/api/v1/admin/members/${memberId}`, payload);
+      if (res.data?.success) {
+        await fetchMembers();
+        notifyDataChanged('members');
+        return { success: true, message: res.data?.message, data: res.data?.data as Member | undefined };
+      }
+      return { success: false, message: res.data?.message || 'Gagal memperbarui data member.' };
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err.response?.data?.message || 'Terjadi kesalahan saat memperbarui data member.'
+      };
+    }
+  };
+
   const fetchHistory = async (memberCode?: string): Promise<HistoricalRecord[]> => {
     try {
       const url = memberCode
@@ -117,7 +168,7 @@ export function useAdminMembers() {
     const role = (user.role || '').toLowerCase();
     if (role === 'superadmin' || role === 'owner' || role === 'admin') return true;
     if (role === 'leader' || role === 'vice_leader') {
-      return (m.category || '').toLowerCase() !== 'owner';
+      return (m.category || '').toLowerCase() !== 'owner' && (m.title || '').toLowerCase() !== 'owner';
     }
     if (role === 'staff_tester') {
       const isNormalMember = (m.category || 'member').toLowerCase() === 'member';
@@ -139,6 +190,7 @@ export function useAdminMembers() {
     fetchMembers,
     deleteMember,
     toggleEditPermission,
+    updateMember,
     fetchHistory,
     canManageMember
   };

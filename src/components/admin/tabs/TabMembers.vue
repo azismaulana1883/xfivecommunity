@@ -17,13 +17,15 @@ import {
   ExternalLink,
   Download,
   AlertTriangle,
-  X
+  X,
+  Edit
 } from 'lucide-vue-next';
 import { useAdminMembers, type Member, type HistoricalRecord } from '@/composables/admin/useAdminMembers';
 import { useAdminAuth } from '@/composables/admin/useAdminAuth';
 import { useToast } from '@/composables/useToast';
 import { getTesterDisplayName } from '@/data/testers';
 import ModalNicknameHistory from '@/components/admin/modals/ModalNicknameHistory.vue';
+import ModalEditMember from '@/components/admin/modals/ModalEditMember.vue';
 
 const props = defineProps<{
   members: Member[];
@@ -62,6 +64,9 @@ const updatingPermissionCode = ref<string | null>(null);
 
 const historyModalOpen = ref(false);
 const historySearch = ref('');
+
+const editMemberModalOpen = ref(false);
+const memberToEdit = ref<Member | null>(null);
 
 const uniqueDomisiliList = computed(() => {
   const set = new Set<string>();
@@ -162,6 +167,16 @@ const copyToClipboard = (text: string) => {
 const openHistoryModal = (memberCode?: string) => {
   historySearch.value = memberCode || '';
   historyModalOpen.value = true;
+};
+
+const openEditMemberModal = (m: Member) => {
+  if (!canManage(m)) return;
+  memberToEdit.value = m;
+  editMemberModalOpen.value = true;
+};
+
+const handleMemberUpdated = () => {
+  emit('refresh');
 };
 </script>
 
@@ -378,6 +393,25 @@ const openHistoryModal = (memberCode?: string) => {
               <!-- Actions -->
               <td class="py-3 px-4 text-right">
                 <div class="inline-flex items-center gap-1.5">
+                  <button
+                    v-if="canManage(m)"
+                    @click="openEditMemberModal(m)"
+                    class="px-2.5 py-1 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
+                    title="Edit data profil &amp; foto avatar member"
+                  >
+                    <Edit class="w-3 h-3 text-amber-400" />
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    v-else
+                    disabled
+                    class="px-2.5 py-1 rounded-lg border border-gray-800 bg-gray-900/40 text-gray-600 text-[11px] font-bold flex items-center gap-1 cursor-not-allowed opacity-40"
+                    title="Anda tidak memiliki hak akses mengedit member ini"
+                  >
+                    <Edit class="w-3 h-3" />
+                    <span>Edit</span>
+                  </button>
+
                   <button
                     @click="openPhotoVerificationModal(m)"
                     class="px-2 py-1 rounded-lg border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
@@ -708,6 +742,14 @@ const openHistoryModal = (memberCode?: string) => {
       v-if="historyModalOpen"
       :initial-member-code="historySearch"
       @close="historyModalOpen = false"
+    />
+
+    <!-- Modal: Edit Member Data -->
+    <ModalEditMember
+      :show="editMemberModalOpen"
+      :member="memberToEdit"
+      @close="editMemberModalOpen = false"
+      @updated="handleMemberUpdated"
     />
   </div>
 </template>

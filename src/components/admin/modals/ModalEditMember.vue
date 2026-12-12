@@ -2,6 +2,7 @@
 import { ref, reactive, computed, watch } from 'vue';
 import {
   UserCog,
+  UserPlus,
   Lock,
   KeyRound,
   Camera,
@@ -18,7 +19,8 @@ import {
 import {
   useAdminMembers,
   type Member,
-  type AdminUpdateMemberPayload
+  type AdminUpdateMemberPayload,
+  type AdminCreateMemberPayload
 } from '@/composables/admin/useAdminMembers';
 import { useAdminAuth } from '@/composables/admin/useAdminAuth';
 import { useToast } from '@/composables/useToast';
@@ -31,10 +33,16 @@ interface WilayahItem {
   name: string;
 }
 
-const props = defineProps<{
-  show: boolean;
-  member: Member | null;
-}>();
+const props = withDefaults(
+  defineProps<{
+    show: boolean;
+    mode?: 'create' | 'edit';
+    member: Member | null;
+  }>(),
+  {
+    mode: 'edit',
+  }
+);
 
 const emit = defineEmits<{
   (e: 'close'): void;
@@ -43,7 +51,9 @@ const emit = defineEmits<{
 
 const toast = useToast();
 const { currentUser } = useAdminAuth();
-const { updateMember } = useAdminMembers();
+const { createMember, updateMember } = useAdminMembers();
+
+const isCreateMode = computed(() => props.mode === 'create');
 
 const isLeadership = computed(() => {
   const r = (currentUser.role || '').toLowerCase();
@@ -77,6 +87,8 @@ const selectedVillId = ref('');
 const loadingWilayah = ref(false);
 
 const form = reactive({
+  member_code: '',
+  unique_code_edit: '',
   name: '',
   nickname: '',
   dob: '',
@@ -106,9 +118,52 @@ const normalizedTesterValue = (raw?: string | null) => {
 };
 
 watch(
-  () => [props.show, props.member] as const,
-  ([isOpen, m]) => {
-    if (isOpen && m) {
+  () => [props.show, props.mode, props.member] as const,
+  ([isOpen, mode, m]) => {
+    if (!isOpen) return;
+
+    if (mode === 'create') {
+      form.member_code = '';
+      form.unique_code_edit = '';
+      form.name = '';
+      form.nickname = '';
+      form.dob = '';
+      form.gender = '-';
+      form.domisili = '';
+      form.provinsi = '';
+      form.kabupaten_kota = '';
+      form.kecamatan = '';
+      form.kelurahan_desa = '';
+      form.category = 'member';
+      form.title = 'Member';
+      form.tester = isLeadership.value
+        ? ''
+        : normalizedTesterValue(currentUser.tester_name);
+      form.verified = true;
+      form.can_edit_full = false;
+      form.avatar = '';
+      form.bgImage = '';
+      form.quote = '';
+      form.description = '';
+      form.instagram = '';
+      form.facebook = '';
+      form.twitter = '';
+
+      saveError.value = '';
+      avatarUploadError.value = '';
+      avatarCompressionStats.value = null;
+      avatarInputMode.value = 'upload';
+      showWilayahPicker.value = false;
+      selectedProvId.value = '';
+      selectedRegId.value = '';
+      selectedDistId.value = '';
+      selectedVillId.value = '';
+      return;
+    }
+
+    if (m) {
+      form.member_code = m.member_code || '';
+      form.unique_code_edit = m.unique_code_edit || '';
       form.name = m.name || '';
       form.nickname = m.nickname || '';
       form.dob = m.dob || '';
@@ -290,7 +345,7 @@ const handleClose = () => {
 };
 
 const handleSubmit = async () => {
-  if (!props.member) return;
+  if (!isCreateMode.value && !props.member) return;
   saveError.value = '';
 
   if (!form.nickname.trim()) {
@@ -306,7 +361,7 @@ const handleSubmit = async () => {
     return;
   }
 
-  const payload: AdminUpdateMemberPayload = {
+  const basePayload: AdminUpdateMemberPayload = {
     name: form.name.trim(),
     nickname: form.nickname.trim(),
     dob: form.dob.trim() || '-',
@@ -327,22 +382,35 @@ const handleSubmit = async () => {
   };
 
   if (isLeadership.value) {
-    payload.category = form.category;
-    payload.title = form.title.trim() || 'Member';
-    payload.tester = form.tester.trim();
-    payload.verified = form.verified;
+    basePayload.category = form.category;
+    basePayload.title = form.title.trim() || 'Member';
+    basePayload.tester = form.tester.trim();
+    basePayload.verified = form.verified;
   }
 
   isSaving.value = true;
-  const res = await updateMember(props.member.id, payload);
+  let res;
+  if (isCreateMode.value) {
+    const createPayload: AdminCreateMemberPayload = {
+      ...basePayload,
+      member_code: form.member_code.trim() || undefined,
+      unique_code_edit: form.unique_code_edit.trim() || undefined,
+    };
+    res = await createMember(createPayload);
+  } else {
+    res = await updateMember(props.member!.id, basePayload);
+  }
   isSaving.value = false;
 
   if (res.success) {
-    toast.success(res.message || 'Data member berhasil diperbarui.', 'Tersimpan');
+    toast.success(
+      res.message || (isCreateMode.value ? 'Member baru berhasil ditambahkan.' : 'Data member berhasil diperbarui.'),
+      isCreateMode.value ? 'Member Ditambahkan' : 'Tersimpan'
+    );
     emit('updated', res.data);
     emit('close');
   } else {
-    saveError.value = res.message || 'Gagal memperbarui data member.';
+    saveError.value = res.message || 'Gagal menyimpan data member.';
     toast.error(saveError.value, 'Gagal Menyimpan');
   }
 };
@@ -351,7 +419,7 @@ const handleSubmit = async () => {
 <template>
   <Teleport to="body">
     <div
-      v-if="props.show && props.member"
+      v-if="props.show && (isCreateMode || props.member)"
       class="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in"
       @click.self="handleClose"
     >
@@ -360,13 +428,17 @@ const handleSubmit = async () => {
         <div class="flex items-start justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-white/10 bg-black/40 shrink-0">
           <div class="flex items-start gap-3 min-w-0">
             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
-              <UserCog class="w-5 h-5" />
+              <UserPlus v-if="isCreateMode" class="w-5 h-5" />
+              <UserCog v-else class="w-5 h-5" />
             </div>
             <div class="min-w-0">
               <h3 class="font-orbitron font-black text-sm sm:text-base text-white tracking-wider uppercase truncate">
-                Edit Data Member
+                {{ isCreateMode ? 'Tambah Member Manual' : 'Edit Data Member' }}
               </h3>
-              <p class="text-[11px] text-gray-400 font-mono truncate">
+              <p v-if="isCreateMode" class="text-[11px] text-gray-400 font-mono truncate">
+                Input data anggota baru langsung ke database (tanpa alur scan biometrik)
+              </p>
+              <p v-else-if="props.member" class="text-[11px] text-gray-400 font-mono truncate">
                 <span class="text-cyan-300 font-bold">{{ props.member.nickname }}</span>
                 <span> ({{ props.member.name }})</span>
               </p>
@@ -383,8 +455,36 @@ const handleSubmit = async () => {
 
         <!-- Body -->
         <form @submit.prevent="handleSubmit" class="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 space-y-5">
-          <!-- Immutable Keys Banner -->
-          <div class="rounded-xl border border-fuchsia-500/25 bg-fuchsia-950/15 p-3 sm:p-3.5 space-y-2.5">
+          <!-- Code Fields: Editable optional on create, immutable badges on edit -->
+          <div v-if="isCreateMode" class="rounded-xl border border-cyan-500/25 bg-cyan-950/15 p-3 sm:p-3.5 space-y-2.5">
+            <div class="text-[11px] font-mono text-cyan-300">
+              <strong>Kode Anggota &amp; Kunci Edit:</strong> Opsional — kosongkan jika ingin dibuatkan otomatis oleh sistem.
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Member Code (Opsional)</label>
+                <input
+                  v-model="form.member_code"
+                  type="text"
+                  maxlength="50"
+                  placeholder="Auto: X5-MEMBER-XXXXX (atau isi manual)"
+                  class="w-full px-3 py-2 rounded-lg bg-black/60 border border-gray-800 focus:border-cyan-400 text-cyan-300 font-mono text-xs uppercase outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Unique Edit Key (Opsional)</label>
+                <input
+                  v-model="form.unique_code_edit"
+                  type="text"
+                  maxlength="64"
+                  placeholder="Auto: X5-EDIT-XXXXXXXX"
+                  class="w-full px-3 py-2 rounded-lg bg-black/60 border border-gray-800 focus:border-fuchsia-400 text-fuchsia-300 font-mono text-xs uppercase outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div v-else-if="props.member" class="rounded-xl border border-fuchsia-500/25 bg-fuchsia-950/15 p-3 sm:p-3.5 space-y-2.5">
             <div class="flex items-center gap-2 text-[11px] font-mono text-fuchsia-300">
               <ShieldAlert class="w-4 h-4 text-fuchsia-400 shrink-0" />
               <span>
@@ -836,7 +936,8 @@ const handleSubmit = async () => {
             >
               <RefreshCw v-if="isSaving" class="w-3.5 h-3.5 animate-spin" />
               <Save v-else class="w-3.5 h-3.5" />
-              <span>{{ isSaving ? 'Menyimpan...' : 'Simpan Perubahan' }}</span>
+              <span v-if="isSaving">{{ isCreateMode ? 'Menambahkan...' : 'Menyimpan...' }}</span>
+              <span v-else>{{ isCreateMode ? 'Tambah Member' : 'Simpan Perubahan' }}</span>
             </button>
           </div>
         </div>

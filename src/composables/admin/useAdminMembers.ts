@@ -59,6 +59,11 @@ export interface AdminUpdateMemberPayload {
   can_edit_full?: boolean;
 }
 
+export interface AdminCreateMemberPayload extends AdminUpdateMemberPayload {
+  member_code?: string;
+  unique_code_edit?: string;
+}
+
 export interface HistoricalRecord {
   id: number;
   member_code: string;
@@ -131,6 +136,23 @@ export function useAdminMembers() {
     }
   };
 
+  const createMember = async (payload: AdminCreateMemberPayload) => {
+    try {
+      const res = await adminApi.post('/api/v1/admin/members', payload);
+      if (res.data?.success) {
+        await fetchMembers();
+        notifyDataChanged('members');
+        return { success: true, message: res.data?.message, data: res.data?.data as Member | undefined };
+      }
+      return { success: false, message: res.data?.message || 'Gagal menambahkan data member.' };
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err.response?.data?.message || 'Terjadi kesalahan saat menambahkan data member.'
+      };
+    }
+  };
+
   const updateMember = async (memberId: number, payload: AdminUpdateMemberPayload) => {
     try {
       const res = await adminApi.patch(`/api/v1/admin/members/${memberId}`, payload);
@@ -163,6 +185,12 @@ export function useAdminMembers() {
     return [];
   };
 
+  const canCreateMember = (user?: { role?: string } | null): boolean => {
+    if (!user || !user.role) return false;
+    const role = (user.role || '').toLowerCase();
+    return ['superadmin', 'owner', 'admin', 'leader', 'vice_leader', 'staff_tester'].includes(role);
+  };
+
   const canManageMember = (m: Member, user?: { role?: string; tester_name?: string | null } | null): boolean => {
     if (!m || !user || !user.role) return false;
     const role = (user.role || '').toLowerCase();
@@ -190,8 +218,10 @@ export function useAdminMembers() {
     fetchMembers,
     deleteMember,
     toggleEditPermission,
+    createMember,
     updateMember,
     fetchHistory,
+    canCreateMember,
     canManageMember
   };
 }

@@ -18,7 +18,8 @@ import {
   Download,
   AlertTriangle,
   X,
-  Edit
+  Edit,
+  UserPlus
 } from 'lucide-vue-next';
 import { useAdminMembers, type Member, type HistoricalRecord } from '@/composables/admin/useAdminMembers';
 import { useAdminAuth } from '@/composables/admin/useAdminAuth';
@@ -42,6 +43,7 @@ const {
   deleteMember,
   toggleEditPermission,
   fetchHistory,
+  canCreateMember: checkCanCreate,
   canManageMember: checkCanManage,
 } = useAdminMembers();
 
@@ -66,6 +68,7 @@ const historyModalOpen = ref(false);
 const historySearch = ref('');
 
 const editMemberModalOpen = ref(false);
+const memberModalMode = ref<'create' | 'edit'>('edit');
 const memberToEdit = ref<Member | null>(null);
 
 const uniqueDomisiliList = computed(() => {
@@ -110,6 +113,8 @@ const paginatedMembers = computed(() => {
   const start = (currentPage.value - 1) * perPage.value;
   return filteredMembers.value.slice(start, start + perPage.value);
 });
+
+const canCreate = computed(() => checkCanCreate(currentUser));
 
 const canManage = (m: Member) => {
   return checkCanManage(m, currentUser);
@@ -169,8 +174,16 @@ const openHistoryModal = (memberCode?: string) => {
   historyModalOpen.value = true;
 };
 
+const openCreateMemberModal = () => {
+  if (!canCreate.value) return;
+  memberModalMode.value = 'create';
+  memberToEdit.value = null;
+  editMemberModalOpen.value = true;
+};
+
 const openEditMemberModal = (m: Member) => {
   if (!canManage(m)) return;
+  memberModalMode.value = 'edit';
   memberToEdit.value = m;
   editMemberModalOpen.value = true;
 };
@@ -211,6 +224,17 @@ const handleMemberUpdated = () => {
           <option value="all">Semua Domisili</option>
           <option v-for="d in uniqueDomisiliList" :key="d" :value="d">{{ d }}</option>
         </select>
+
+        <button
+          v-if="canCreate"
+          @click="openCreateMemberModal()"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-orbitron font-bold tracking-wider transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-[0_0_15px_rgba(16,185,129,0.12)]"
+          title="Tambahkan data member secara manual ke database"
+        >
+          <UserPlus class="w-3.5 h-3.5" />
+          <span>Tambah Member</span>
+        </button>
 
         <button
           @click="openHistoryModal()"
@@ -744,9 +768,10 @@ const handleMemberUpdated = () => {
       @close="historyModalOpen = false"
     />
 
-    <!-- Modal: Edit Member Data -->
+    <!-- Modal: Create / Edit Member Data -->
     <ModalEditMember
       :show="editMemberModalOpen"
+      :mode="memberModalMode"
       :member="memberToEdit"
       @close="editMemberModalOpen = false"
       @updated="handleMemberUpdated"

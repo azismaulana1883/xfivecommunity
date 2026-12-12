@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAutoSync } from '@/composables/useDataSync';
 import { useAdminAuth, type AdminTab } from '@/composables/admin/useAdminAuth';
@@ -40,7 +40,9 @@ const {
   logout,
   allowedTabs,
   canAccessRegistrations,
-  canAccessStaff
+  canAccessStaff,
+  startIdleWatcher,
+  stopIdleWatcher
 } = useAdminAuth();
 
 const { members, loadingMembers, fetchMembers } = useAdminMembers();
@@ -146,6 +148,7 @@ const syncDb = async () => {
 };
 
 const handleLoginSuccess = async () => {
+  startIdleWatcher();
   await syncInitialData();
   applyRouteTab();
 };
@@ -233,9 +236,14 @@ useAutoSync('registrations', () => {
 onMounted(async () => {
   await checkSession();
   if (isLoggedIn.value) {
+    startIdleWatcher();
     await syncInitialData();
     applyRouteTab();
   }
+});
+
+onUnmounted(() => {
+  stopIdleWatcher();
 });
 </script>
 

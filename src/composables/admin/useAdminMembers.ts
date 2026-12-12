@@ -62,6 +62,7 @@ export interface AdminUpdateMemberPayload {
 export interface AdminCreateMemberPayload extends AdminUpdateMemberPayload {
   member_code?: string;
   unique_code_edit?: string;
+  face_image_path?: string;
 }
 
 export interface HistoricalRecord {

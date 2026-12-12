@@ -25,7 +25,11 @@ adminClient.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('xfive_admin_token');
       localStorage.removeItem('xfive_admin_logged');
+      localStorage.removeItem('xfive_admin_last_activity');
       delete axios.defaults.headers.common['Authorization'];
+      if (typeof window !== 'undefined' && !String(error.config?.url || '').includes('/auth/login')) {
+        window.dispatchEvent(new CustomEvent('xfive:admin-unauthorized'));
+      }
     }
     return Promise.reject(error);
   }

@@ -1,5 +1,12 @@
 import { ref, reactive, computed } from 'vue';
 import { adminClient } from '@/utils/admin/adminApi';
+import { useToast } from '@/composables/useToast';
+
+export const ADMIN_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 menit AFK
+const ADMIN_IDLE_WARNING_MS = 60 * 1000; // Peringatan 60 detik sebelum logout
+const LAST_ACTIVITY_KEY = 'xfive_admin_last_activity';
+const ACTIVITY_THROTTLE_MS = 10 * 1000;
+const IDLE_CHECK_INTERVAL_MS = 15 * 1000;
 
 export type AdminRole = '' | 'superadmin' | 'owner' | 'leader' | 'vice_leader' | 'staff_tester' | 'staff_meet' | 'admin';
 
@@ -20,6 +27,31 @@ const isLoggedIn = ref(false);
 const isCheckingAuth = ref(true);
 const loginLoading = ref(false);
 const loginError = ref('');
+
+let idleWatcherActive = false;
+let idleIntervalId: ReturnType<typeof setInterval> | null = null;
+let lastThrottleUpdate = 0;
+let warningShownForCycle = false;
+
+const recordAdminActivity = () => {
+  if (typeof window === 'undefined' || !isLoggedIn.value) return;
+  const now = Date.now();
+  if (now - lastThrottleUpdate < ACTIVITY_THROTTLE_MS) return;
+  lastThrottleUpdate = now;
+  warningShownForCycle = false;
+  try {
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+  } catch {}
+};
+
+const isSessionIdleExpired = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  const raw = localStorage.getItem(LAST_ACTIVITY_KEY);
+  if (!raw) return false;
+  const last = Number(raw);
+  if (!Number.isFinite(last) || last <= 0) return false;
+  return Date.now() - last >= ADMIN_IDLE_TIMEOUT_MS;
+};
 
 const currentUser = reactive({
   username: '',
@@ -76,11 +108,19 @@ export function useAdminAuth() {
   const checkSession = async () => {
     isCheckingAuth.value = true;
     try {
+      if (isSessionIdleExpired()) {
+        await logout('Sesi admin berakhir otomatis karena tidak ada aktivitas (AFK).');
+        return false;
+      }
+
       const res = await adminClient.get('/api/v1/auth/verify');
       if (res.data?.success || res.data?.authenticated) {
         isLoggedIn.value = true;
         populateCurrentUser(res.data);
         localStorage.setItem('xfive_admin_logged', 'true');
+        if (!localStorage.getItem(LAST_ACTIVITY_KEY)) {
+          localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+        }
         return true;
       } else {
         logoutLocal();
@@ -113,6 +153,9 @@ export function useAdminAuth() {
         isLoggedIn.value = true;
         populateCurrentUser(res.data, usernameVal);
         localStorage.setItem('xfive_admin_logged', 'true');
+        localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+        lastThrottleUpdate = Date.now();
+        warningShownForCycle = false;
         if (res.data?.token) {
           localStorage.setItem('xfive_admin_token', res.data.token);
         }
@@ -138,17 +181,106 @@ export function useAdminAuth() {
   const logoutLocal = () => {
     isLoggedIn.value = false;
     populateCurrentUser(null);
+    warningShownForCycle = false;
     localStorage.removeItem('xfive_admin_logged');
     localStorage.removeItem('xfive_admin_token');
+    localStorage.removeItem(LAST_ACTIVITY_KEY);
     document.cookie = 'admin_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
     document.cookie = 'nf_jwt=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
   };
 
-  const logout = async () => {
+  const logout = async (reason?: string | unknown) => {
+    stopIdleWatcher();
     try {
       await adminClient.post('/api/v1/auth/logout');
     } catch {}
     logoutLocal();
+    if (typeof reason === 'string' && reason.trim()) {
+      loginError.value = reason;
+    }
+  };
+
+  const evaluateIdleStatus = async () => {
+    if (!isLoggedIn.value || typeof window === 'undefined') return;
+    const raw = localStorage.getItem(LAST_ACTIVITY_KEY);
+    const last = raw ? Number(raw) : Date.now();
+    const elapsed = Date.now() - (Number.isFinite(last) && last > 0 ? last : Date.now());
+
+    if (elapsed >= ADMIN_IDLE_TIMEOUT_MS) {
+      const toast = useToast();
+      toast.warning(
+        'Sesi Anda diakhiri otomatis karena tidak ada aktivitas (AFK 30 menit).',
+        'Sesi Berakhir'
+      );
+      await logout('Sesi admin berakhir otomatis karena tidak ada aktivitas (AFK 30 menit). Silakan login kembali.');
+      return;
+    }
+
+    if (elapsed >= ADMIN_IDLE_TIMEOUT_MS - ADMIN_IDLE_WARNING_MS && !warningShownForCycle) {
+      warningShownForCycle = true;
+      const toast = useToast();
+      toast.warning(
+        'Tidak ada aktivitas terdeteksi. Admin Panel akan logout otomatis dalam 1 menit.',
+        'Peringatan AFK'
+      );
+    }
+  };
+
+  const handleVisibilityOrFocus = () => {
+    if (document.visibilityState === 'visible' || document.hasFocus()) {
+      evaluateIdleStatus();
+    }
+  };
+
+  const handleStorageSync = (e: StorageEvent) => {
+    if (e.key === 'xfive_admin_logged' && !e.newValue && isLoggedIn.value) {
+      stopIdleWatcher();
+      logoutLocal();
+    }
+  };
+
+  const handleUnauthorizedEvent = () => {
+    if (isLoggedIn.value) {
+      const toast = useToast();
+      toast.warning('Sesi login admin telah kedaluwarsa. Silakan login kembali.', 'Sesi Kedaluwarsa');
+      stopIdleWatcher();
+      logoutLocal();
+      loginError.value = 'Sesi login admin telah kedaluwarsa. Silakan login kembali.';
+    }
+  };
+
+  const startIdleWatcher = () => {
+    if (typeof window === 'undefined' || idleWatcherActive) return;
+    idleWatcherActive = true;
+    warningShownForCycle = false;
+    if (!localStorage.getItem(LAST_ACTIVITY_KEY)) {
+      localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+    }
+
+    const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+    events.forEach((ev) => window.addEventListener(ev, recordAdminActivity, { passive: true }));
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    window.addEventListener('storage', handleStorageSync);
+    window.addEventListener('xfive:admin-unauthorized', handleUnauthorizedEvent);
+
+    idleIntervalId = setInterval(evaluateIdleStatus, IDLE_CHECK_INTERVAL_MS);
+  };
+
+  const stopIdleWatcher = () => {
+    if (typeof window === 'undefined' || !idleWatcherActive) return;
+    idleWatcherActive = false;
+    const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+    events.forEach((ev) => window.removeEventListener(ev, recordAdminActivity));
+    document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    window.removeEventListener('focus', handleVisibilityOrFocus);
+    window.removeEventListener('storage', handleStorageSync);
+    window.removeEventListener('xfive:admin-unauthorized', handleUnauthorizedEvent);
+
+    if (idleIntervalId) {
+      clearInterval(idleIntervalId);
+      idleIntervalId = null;
+    }
   };
 
   return {
@@ -164,6 +296,8 @@ export function useAdminAuth() {
     canAccessStaff,
     checkSession,
     login,
-    logout
+    logout,
+    startIdleWatcher,
+    stopIdleWatcher
   };
 }

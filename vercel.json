@@ -6,7 +6,7 @@
     },
     {
       "source": "/uploads/:match*",
-      "destination": "https://yuukaa.my.id/uploads/:match*"
+      "destination": "https://yuukaa.my.id/api/v1/uploads/:match*"
     },
     {
       "source": "/sitemap-articles.xml",

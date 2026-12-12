@@ -123,24 +123,28 @@ const birthdaysInSelectedMonth = computed(() => {
 </script>
 
 <template>
-  <div class="space-y-8 animate-fade-in select-none">
+  <div class="space-y-5">
     <!-- Nickname Checker -->
-    <div class="rounded-2xl border border-cyan-500/30 bg-[#0c121e]/80 p-6 backdrop-blur">
-      <h3 class="text-sm font-bold font-orbitron text-cyan-400 flex items-center gap-2 mb-3">
-        <Search class="w-4 h-4" /> VALIDASI &amp; CEK NICKNAME MEMBER
+    <div class="gh-card p-4 sm:p-5">
+      <h3 class="text-sm font-semibold text-[#e6edf3] flex items-center gap-2 mb-1">
+        <Search class="w-4 h-4 text-[#58a6ff]" /> Validasi &amp; Cek Nickname Member
       </h3>
-      <p class="text-xs text-gray-400 mb-4">Cek instan apakah nickname terdaftar aktif atau berada dalam daftar blacklist komunitas.</p>
-      <div class="flex gap-3">
+      <p class="text-xs text-[#8b949e] mb-3.5">
+        Cek instan apakah nickname terdaftar aktif atau berada dalam daftar blacklist komunitas.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-2">
         <input
           v-model="checkNickQuery"
           @keyup.enter="checkNickname"
           type="text"
-          placeholder="Ketik nickname Ayodance..."
-          class="flex-1 px-4 py-2.5 rounded-xl bg-black/60 border border-gray-700 focus:border-cyan-400 text-white text-sm outline-none font-mono"
+          placeholder="Ketik nickname AyoDance..."
+          class="gh-input flex-1 h-9 px-3 text-xs font-mono"
         />
         <button
+          type="button"
           @click="checkNickname"
-          class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-orbitron font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+          class="gh-btn-primary h-9 px-4 text-xs whitespace-nowrap cursor-pointer"
         >
           Cek Validitas
         </button>
@@ -149,52 +153,60 @@ const birthdaysInSelectedMonth = computed(() => {
       <!-- Result Box -->
       <div
         v-if="checkNickResult"
-        class="mt-4 p-3.5 rounded-xl border text-xs font-mono font-bold flex items-center gap-3 transition"
+        class="mt-3 p-3 rounded-md border text-xs flex items-center gap-2.5"
         :class="
-          checkNickResult.status === 'valid' ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300' :
-          checkNickResult.status === 'blacklisted' ? 'bg-red-950/60 border-red-500/50 text-red-300' :
-          'bg-gray-900 border-gray-700 text-gray-400'
+          checkNickResult.status === 'valid' ? 'bg-[#238636]/10 border-[#3fb950]/40 text-[#3fb950]' :
+          checkNickResult.status === 'blacklisted' ? 'bg-[#f85149]/10 border-[#f85149]/40 text-[#ff7b72]' :
+          'bg-[#0d1117] border-[#30363d] text-[#8b949e]'
         "
       >
-        <CheckCircle v-if="checkNickResult.status === 'valid'" class="w-4 h-4 text-emerald-400 flex-shrink-0" />
-        <XCircle v-else-if="checkNickResult.status === 'blacklisted'" class="w-4 h-4 text-red-400 flex-shrink-0" />
-        <AlertTriangle v-else class="w-4 h-4 text-yellow-400 flex-shrink-0" />
-        <span>{{ checkNickResult.message }}</span>
+        <CheckCircle v-if="checkNickResult.status === 'valid'" class="w-4 h-4 shrink-0" />
+        <XCircle v-else-if="checkNickResult.status === 'blacklisted'" class="w-4 h-4 shrink-0" />
+        <AlertTriangle v-else class="w-4 h-4 text-[#d29922] shrink-0" />
+        <span class="font-medium">{{ checkNickResult.message }}</span>
       </div>
     </div>
 
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      <div class="rounded-2xl border border-cyan-500/20 bg-[#0c121e]/80 p-5 relative overflow-hidden">
-        <span class="text-xs font-orbitron uppercase tracking-wider text-cyan-400">Total Members</span>
-        <div class="text-3xl font-extrabold font-orbitron text-white mt-2">{{ totalCount }}</div>
-        <Users class="absolute right-3 bottom-3 w-16 h-16 text-cyan-500/5" />
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="gh-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#8b949e]">
+          <span>Total Members</span>
+          <Users class="w-4 h-4 text-[#58a6ff]" />
+        </div>
+        <div class="text-2xl sm:text-3xl font-semibold text-[#e6edf3] mt-2 tabular-nums">{{ totalCount }}</div>
       </div>
 
-      <div class="rounded-2xl border border-pink-500/20 bg-[#0c121e]/80 p-5 relative overflow-hidden">
-        <span class="text-xs font-orbitron uppercase tracking-wider text-pink-400">Female Members</span>
-        <div class="text-3xl font-extrabold font-orbitron text-white mt-2">{{ femaleCount }}</div>
-        <Users class="absolute right-3 bottom-3 w-16 h-16 text-pink-500/5" />
+      <div class="gh-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#8b949e]">
+          <span>Female Members</span>
+          <Users class="w-4 h-4 text-[#d2a8ff]" />
+        </div>
+        <div class="text-2xl sm:text-3xl font-semibold text-[#e6edf3] mt-2 tabular-nums">{{ femaleCount }}</div>
       </div>
 
-      <div class="rounded-2xl border border-blue-500/20 bg-[#0c121e]/80 p-5 relative overflow-hidden">
-        <span class="text-xs font-orbitron uppercase tracking-wider text-blue-400">Male Members</span>
-        <div class="text-3xl font-extrabold font-orbitron text-white mt-2">{{ maleCount }}</div>
-        <Users class="absolute right-3 bottom-3 w-16 h-16 text-blue-500/5" />
+      <div class="gh-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#8b949e]">
+          <span>Male Members</span>
+          <Users class="w-4 h-4 text-[#3fb950]" />
+        </div>
+        <div class="text-2xl sm:text-3xl font-semibold text-[#e6edf3] mt-2 tabular-nums">{{ maleCount }}</div>
       </div>
 
-      <div class="rounded-2xl border border-yellow-500/20 bg-[#0c121e]/80 p-5 relative overflow-hidden">
-        <span class="text-xs font-orbitron uppercase tracking-wider text-yellow-400">Top Region</span>
-        <div class="text-lg font-bold font-orbitron text-white mt-3 truncate">{{ topRegion }}</div>
-        <MapPin class="absolute right-3 bottom-3 w-16 h-16 text-yellow-500/5" />
+      <div class="gh-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#8b949e]">
+          <span>Top Region</span>
+          <MapPin class="w-4 h-4 text-[#e3b341]" />
+        </div>
+        <div class="text-base sm:text-lg font-semibold text-[#e6edf3] mt-2.5 truncate">{{ topRegion }}</div>
       </div>
     </div>
 
     <!-- Birthday Section -->
-    <div class="rounded-2xl border border-white/5 bg-[#0c121e]/80 p-6">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-3">
-        <h3 class="text-sm font-bold font-orbitron text-pink-400 flex items-center gap-2">
-          <Calendar class="w-4 h-4" /> ULANG TAHUN BULAN: {{ monthNames[selectedMonth].toUpperCase() }}
+    <div class="gh-card p-4 sm:p-5">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
+        <h3 class="text-sm font-semibold text-[#e6edf3] flex items-center gap-2">
+          <Calendar class="w-4 h-4 text-[#d2a8ff]" /> Ulang Tahun Bulan: {{ monthNames[selectedMonth] }}
         </h3>
 
         <!-- Month Tabs -->
@@ -202,9 +214,12 @@ const birthdaysInSelectedMonth = computed(() => {
           <button
             v-for="(mName, idx) in monthNames"
             :key="idx"
+            type="button"
             @click="selectedMonth = idx"
-            class="px-2.5 py-1 rounded text-[11px] font-mono transition cursor-pointer"
-            :class="selectedMonth === idx ? 'bg-pink-600 text-white font-bold' : 'bg-black/40 text-gray-400 hover:bg-white/10'"
+            class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer border"
+            :class="selectedMonth === idx
+              ? 'bg-[#1f6feb] border-[#388bfd] text-white'
+              : 'bg-[#0d1117] border-[#30363d] text-[#8b949e] hover:text-[#e6edf3] hover:bg-[#21262d]'"
           >
             {{ mName.slice(0, 3) }}
           </button>
@@ -212,20 +227,20 @@ const birthdaysInSelectedMonth = computed(() => {
       </div>
 
       <!-- Birthday List -->
-      <div v-if="birthdaysInSelectedMonth.length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+      <div v-if="birthdaysInSelectedMonth.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         <div
           v-for="m in birthdaysInSelectedMonth"
           :key="m.id"
-          class="p-3 rounded-xl bg-black/40 border border-pink-500/20 flex items-center gap-3"
+          class="p-2.5 rounded-md bg-[#0d1117] border border-[#30363d] flex items-center gap-2.5"
         >
-          <img :src="m.avatar || '/img/default-avatar.png'" class="w-9 h-9 rounded-full object-cover border border-pink-500/30" />
+          <img :src="m.avatar || '/img/default-avatar.png'" class="w-9 h-9 rounded-full object-cover border border-[#30363d] shrink-0" />
           <div class="min-w-0">
-            <div class="font-bold text-xs text-white truncate font-orbitron">{{ m.nickname }}</div>
-            <div class="text-[11px] text-pink-300 font-mono mt-0.5">🎂 {{ formatBirthDate(m.dob) }}</div>
+            <div class="font-semibold text-xs text-[#e6edf3] truncate">{{ m.nickname }}</div>
+            <div class="text-[11px] text-[#d2a8ff] font-mono mt-0.5">🎂 {{ formatBirthDate(m.dob) }}</div>
           </div>
         </div>
       </div>
-      <div v-else class="text-center py-8 text-gray-500 text-xs font-mono border border-dashed border-gray-800 rounded-xl">
+      <div v-else class="text-center py-8 text-[#8b949e] text-xs border border-dashed border-[#30363d] rounded-md bg-[#0d1117]">
         Tidak ada data ulang tahun di bulan {{ monthNames[selectedMonth] }}.
       </div>
     </div>

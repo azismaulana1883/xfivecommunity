@@ -185,166 +185,170 @@ const executeDeleteRegistration = async () => {
 </script>
 
 <template>
-  <div class="space-y-6 animate-fade-in">
+  <div class="space-y-4">
     <!-- Top Header & Action -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl border border-cyan-500/20 bg-[#0d121c]/90 backdrop-blur-md">
-      <div class="space-y-1">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-            <ShieldCheck class="w-5 h-5" />
-          </div>
-          <h2 class="text-base sm:text-lg font-bold font-orbitron text-white tracking-wide">
+    <div class="gh-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-0.5">
+        <div class="flex items-center gap-2">
+          <ShieldCheck class="w-4 h-4 text-[#58a6ff]" />
+          <h2 class="text-sm font-semibold text-[#e6edf3]">
             Audit Pendaftaran &amp; Verifikasi Biometrik
           </h2>
         </div>
-        <p class="text-xs text-gray-400 font-mono">
-          Audit log pendaftaran online, verifikasi foto biometrik wajah, rekam jejak IP address, dan analisis keamanan VPN/Proxy.
+        <p class="text-xs text-[#8b949e]">
+          Audit log pendaftaran online, verifikasi foto wajah biometrik, IP address, dan deteksi VPN/Proxy.
         </p>
       </div>
-      <div class="flex items-center gap-2.5 flex-wrap">
+      <div class="flex items-center gap-2 flex-wrap">
         <button
+          type="button"
           @click="exportRegistrationsToExcel"
           :disabled="registrationsList.length === 0"
-          class="px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 text-emerald-400 text-xs font-orbitron font-bold transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
+          class="gh-btn-primary h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         >
-          <FileSpreadsheet class="w-4 h-4" />
+          <FileSpreadsheet class="w-3.5 h-3.5" />
           <span>Export XLSX</span>
         </button>
         <button
+          type="button"
           @click="fetchRegistrationsAdmin"
           :disabled="loadingRegistrations"
-          class="px-3.5 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-400 text-xs font-orbitron font-bold transition flex items-center gap-2 cursor-pointer"
+          class="gh-btn h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loadingRegistrations }" />
+          <RefreshCw class="w-3.5 h-3.5 text-[#8b949e]" :class="{ 'animate-spin text-[#58a6ff]': loadingRegistrations }" />
           <span>Refresh</span>
         </button>
       </div>
     </div>
 
     <!-- Metric Stats Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 font-mono">
-      <div class="p-4 rounded-xl border border-cyan-500/20 bg-[#0d121c]/90 backdrop-blur-md relative overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="text-xs text-gray-400 font-semibold uppercase tracking-wider">Total Pendaftar</span>
-          <Users class="w-5 h-5 text-cyan-400" />
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="gh-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#8b949e]">
+          <span>Total Pendaftar</span>
+          <Users class="w-4 h-4 text-[#58a6ff]" />
         </div>
-        <div class="text-2xl sm:text-3xl font-black font-orbitron text-white mt-2">
+        <div class="text-2xl font-semibold text-[#e6edf3] mt-1.5 tabular-nums">
           {{ registrationsList.length }}
         </div>
-        <div class="text-[11px] text-gray-400 mt-1">Seluruh arsip registrasi</div>
+        <div class="text-[11px] text-[#8b949e] mt-1">Seluruh arsip registrasi</div>
       </div>
 
-      <div class="p-4 rounded-xl border border-purple-500/20 bg-[#0d121c]/90 backdrop-blur-md relative overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="text-xs text-gray-400 font-semibold uppercase tracking-wider">Hari Ini</span>
-          <Clock class="w-5 h-5 text-purple-400" />
+      <div class="gh-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#8b949e]">
+          <span>Hari Ini</span>
+          <Clock class="w-4 h-4 text-[#d2a8ff]" />
         </div>
-        <div class="text-2xl sm:text-3xl font-black font-orbitron text-purple-300 mt-2">
+        <div class="text-2xl font-semibold text-[#e6edf3] mt-1.5 tabular-nums">
           {{ todayRegistrationsCount }}
         </div>
-        <div class="text-[11px] text-purple-400/70 mt-1">Pendaftaran 24 jam ini</div>
+        <div class="text-[11px] text-[#8b949e] mt-1">Pendaftaran 24 jam ini</div>
       </div>
 
-      <div class="p-4 rounded-xl border border-emerald-500/20 bg-[#0d121c]/90 backdrop-blur-md relative overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="text-xs text-gray-400 font-semibold uppercase tracking-wider">Foto Biometrik</span>
-          <Camera class="w-5 h-5 text-emerald-400" />
+      <div class="gh-card p-4">
+        <div class="flex items-center justify-between text-xs text-[#8b949e]">
+          <span>Foto Biometrik</span>
+          <Camera class="w-4 h-4 text-[#3fb950]" />
         </div>
-        <div class="text-2xl sm:text-3xl font-black font-orbitron text-emerald-400 mt-2">
+        <div class="text-2xl font-semibold text-[#3fb950] mt-1.5 tabular-nums">
           {{ faceRegistrationsCount }}
         </div>
-        <div class="text-[11px] text-emerald-400/70 mt-1">Verifikasi scan wajah</div>
+        <div class="text-[11px] text-[#8b949e] mt-1">Verifikasi scan wajah</div>
       </div>
 
       <div
-        class="p-4 rounded-xl border bg-[#0d121c]/90 backdrop-blur-md relative overflow-hidden"
-        :class="vpnRegistrationsCount > 0 ? 'border-red-500/30' : 'border-gray-800'"
+        class="gh-card p-4"
+        :class="vpnRegistrationsCount > 0 ? '!border-[#f85149]/40' : ''"
       >
-        <div class="flex items-center justify-between">
-          <span class="text-xs text-gray-400 font-semibold uppercase tracking-wider">VPN / Proxy</span>
-          <Shield class="w-5 h-5" :class="vpnRegistrationsCount > 0 ? 'text-red-400' : 'text-gray-500'" />
+        <div class="flex items-center justify-between text-xs text-[#8b949e]">
+          <span>VPN / Proxy</span>
+          <Shield class="w-4 h-4" :class="vpnRegistrationsCount > 0 ? 'text-[#f85149]' : 'text-[#8b949e]'" />
         </div>
         <div
-          class="text-2xl sm:text-3xl font-black font-orbitron mt-2"
-          :class="vpnRegistrationsCount > 0 ? 'text-red-400' : 'text-white'"
+          class="text-2xl font-semibold mt-1.5 tabular-nums"
+          :class="vpnRegistrationsCount > 0 ? 'text-[#ff7b72]' : 'text-[#e6edf3]'"
         >
           {{ vpnRegistrationsCount }}
         </div>
-        <div class="text-[11px] mt-1" :class="vpnRegistrationsCount > 0 ? 'text-red-400/80 font-bold' : 'text-gray-400'">
+        <div class="text-[11px] mt-1" :class="vpnRegistrationsCount > 0 ? 'text-[#ff7b72] font-medium' : 'text-[#8b949e]'">
           {{ vpnRegistrationsCount > 0 ? 'Perlu diaudit teliti' : 'Koneksi bersih terdeteksi' }}
         </div>
       </div>
     </div>
 
     <!-- Search & Filter Controls -->
-    <div class="p-4 rounded-xl border border-white/10 bg-[#0d121c]/90 backdrop-blur-md flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 font-mono">
+    <div class="gh-card p-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
       <div class="relative flex-1">
-        <Search class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        <Search class="w-4 h-4 text-[#6e7681] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           v-model="registrationSearch"
           type="text"
           placeholder="Cari nama, nickname, kode member, no WA, email, IP, lokasi, tester..."
-          class="w-full bg-black/40 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 transition"
+          class="gh-input w-full h-8 pl-9 pr-8 text-xs"
         />
         <button
           v-if="registrationSearch"
+          type="button"
           @click="registrationSearch = ''"
-          class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs cursor-pointer"
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8b949e] hover:text-[#e6edf3] text-xs cursor-pointer"
         >
           ✕
         </button>
       </div>
 
-      <div class="flex items-center gap-1.5 bg-black/40 p-1 rounded-xl border border-white/10 shrink-0">
+      <div class="flex items-center gap-1 bg-[#0d1117] p-0.5 rounded-md border border-[#30363d] shrink-0 overflow-x-auto">
         <button
+          type="button"
           @click="registrationVpnFilter = 'all'"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer"
-          :class="registrationVpnFilter === 'all' ? 'bg-cyan-500 text-black' : 'text-gray-400 hover:text-white'"
+          class="px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
+          :class="registrationVpnFilter === 'all' ? 'bg-[#21262d] text-[#e6edf3]' : 'text-[#8b949e] hover:text-[#e6edf3]'"
         >
           Semua ({{ registrationsList.length }})
         </button>
         <button
+          type="button"
           @click="registrationVpnFilter = 'clean'"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
-          :class="registrationVpnFilter === 'clean' ? 'bg-emerald-500 text-black' : 'text-gray-400 hover:text-emerald-400'"
+          class="px-2.5 py-1 rounded text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          :class="registrationVpnFilter === 'clean' ? 'bg-[#238636] text-white' : 'text-[#8b949e] hover:text-[#3fb950]'"
         >
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
           Clean
         </button>
         <button
+          type="button"
           @click="registrationVpnFilter = 'vpn'"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
-          :class="registrationVpnFilter === 'vpn' ? 'bg-red-500 text-white' : 'text-gray-400 hover:text-red-400'"
+          class="px-2.5 py-1 rounded text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          :class="registrationVpnFilter === 'vpn' ? 'bg-[#da3633] text-white' : 'text-[#8b949e] hover:text-[#ff7b72]'"
         >
-          <span class="w-2 h-2 rounded-full bg-red-400"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
           VPN ({{ vpnRegistrationsCount }})
         </button>
       </div>
     </div>
 
     <!-- Loading State -->
-    <div v-if="loadingRegistrations" class="p-12 text-center rounded-2xl border border-white/10 bg-[#0d121c]/90">
-      <RefreshCw class="w-8 h-8 text-cyan-400 animate-spin mx-auto mb-3" />
-      <p class="text-xs font-orbitron text-cyan-400 tracking-wider">MEMUAT DATA AUDIT REGISTRASI...</p>
+    <div v-if="loadingRegistrations" class="gh-box p-12 text-center">
+      <RefreshCw class="w-6 h-6 text-[#58a6ff] animate-spin mx-auto mb-2.5" />
+      <p class="text-xs text-[#8b949e]">Memuat data audit registrasi...</p>
     </div>
 
     <!-- Empty State -->
-    <div v-else-if="filteredRegistrations.length === 0" class="p-12 text-center rounded-2xl border border-white/10 bg-[#0d121c]/90">
-      <Users class="w-12 h-12 text-gray-600 mx-auto mb-3" />
-      <p class="text-sm font-orbitron text-gray-400">
+    <div v-else-if="filteredRegistrations.length === 0" class="gh-box p-12 text-center">
+      <Users class="w-10 h-10 text-[#6e7681] mx-auto mb-2.5" />
+      <p class="text-sm text-[#8b949e]">
         {{ registrationSearch ? 'Tidak ada data registrasi yang sesuai pencarian' : 'Belum ada data registrasi tersimpan' }}
       </p>
     </div>
 
-    <!-- Registrations Card List -->
-    <div v-else class="space-y-3 font-mono">
+    <!-- Registrations List -->
+    <div v-else class="gh-box divide-y divide-[#21262d] overflow-hidden">
       <div
         v-for="(reg, index) in filteredRegistrations"
         :key="reg.id"
-        class="rounded-xl border border-white/10 hover:border-cyan-500/50 bg-[#0d121c]/90 p-4 transition-all duration-200"
+        class="p-3.5 sm:p-4 hover:bg-[#161b22]/50 transition-colors"
       >
-        <div class="flex items-center gap-3 sm:gap-4 cursor-pointer select-none" @click="toggleExpandRegistration(reg.id)">
-          <div class="text-gray-500 font-orbitron text-xs w-7 sm:w-8 text-center shrink-0">
+        <div class="flex items-center gap-3 cursor-pointer select-none" @click="toggleExpandRegistration(reg.id)">
+          <div class="text-[#6e7681] font-mono text-xs w-7 text-center shrink-0 tabular-nums">
             #{{ index + 1 }}
           </div>
 
@@ -352,95 +356,96 @@ const executeDeleteRegistration = async () => {
             <div
               v-if="getRegistrationFaceUrl(reg)"
               @click.stop="selectedRegistrationFaceModal = getRegistrationFaceUrl(reg)"
-              class="w-12 h-12 rounded-full border-2 border-purple-500/70 hover:border-cyan-400 p-0.5 overflow-hidden transition cursor-pointer group shadow-[0_0_10px_rgba(168,85,247,0.3)]"
+              class="w-10 h-10 rounded-full border border-[#30363d] hover:border-[#58a6ff] overflow-hidden transition-colors cursor-pointer"
               title="Klik untuk memperbesar foto wajah biometrik"
             >
               <img
                 :src="getRegistrationFaceUrl(reg)!"
                 :alt="reg.nama_panggilan"
-                class="w-full h-full object-cover rounded-full group-hover:scale-110 transition duration-300"
+                class="w-full h-full object-cover"
                 loading="lazy"
               />
             </div>
-            <div v-else class="w-12 h-12 rounded-full border border-gray-700 bg-gray-900 flex items-center justify-center text-gray-600">
-              <ImageIcon class="w-5 h-5" />
+            <div v-else class="w-10 h-10 rounded-full border border-[#30363d] bg-[#161b22] flex items-center justify-center text-[#6e7681]">
+              <ImageIcon class="w-4 h-4" />
             </div>
           </div>
 
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="font-orbitron font-bold text-cyan-300 text-xs sm:text-sm truncate">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h3 class="font-semibold text-[#e6edf3] text-xs sm:text-sm truncate">
                 {{ reg.nama_panggilan }}
               </h3>
-              <span v-if="reg.member_code || reg.upload_code" class="text-[10px] bg-purple-500/15 text-purple-300 border border-purple-500/30 px-2 py-0.5 rounded-full font-mono font-bold">
+              <code v-if="reg.member_code || reg.upload_code" class="text-[11px] bg-[#161b22] text-[#58a6ff] border border-[#30363d] px-1.5 py-0.5 rounded">
                 {{ reg.member_code || reg.upload_code }}
-              </span>
+              </code>
               <span
                 v-if="reg.is_vpn"
-                class="text-[9px] px-2 py-0.5 rounded-full border font-bold uppercase tracking-wider"
-                :class="reg.is_vpn.toLowerCase().includes('terdeteksi') ? 'border-red-500/40 text-red-400 bg-red-500/10' : 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10'"
+                class="text-[10px] px-2 py-0.5 rounded-full border font-medium whitespace-nowrap"
+                :class="reg.is_vpn.toLowerCase().includes('terdeteksi') ? 'border-[#f85149]/30 text-[#ff7b72] bg-[#f85149]/10' : 'border-[#3fb950]/30 text-[#3fb950] bg-[#238636]/15'"
               >
                 {{ reg.is_vpn.toLowerCase().includes('terdeteksi') ? 'VPN Terdeteksi' : 'Clean IP' }}
               </span>
               <span
                 v-if="reg.email_status"
-                class="text-[9px] px-2 py-0.5 rounded-full border font-mono"
-                :class="reg.email_status === 'sent' ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10' : 'border-gray-700 text-gray-400 bg-black/40'"
+                class="text-[10px] px-2 py-0.5 rounded-full border whitespace-nowrap"
+                :class="reg.email_status === 'sent' ? 'border-[#3fb950]/30 text-[#3fb950] bg-[#238636]/15' : 'border-[#30363d] text-[#8b949e] bg-[#161b22]'"
               >
                 Email: {{ reg.email_status }}
               </span>
             </div>
-            <div class="flex items-center gap-2 mt-0.5 text-xs text-gray-400 truncate">
-              <span class="text-white font-semibold font-orbitron text-[11px]">{{ reg.nickname_ayodance }}</span>
-              <span v-if="reg.divisi_community" class="text-gray-500">• {{ reg.divisi_community }}</span>
-              <span v-if="reg.tester" class="text-purple-300 font-mono text-[10px]">• Tester: {{ getTesterDisplayName(reg.tester) }}</span>
+            <div class="flex items-center gap-1.5 mt-0.5 text-xs text-[#8b949e] truncate">
+              <span class="text-[#e6edf3] font-medium">{{ reg.nickname_ayodance }}</span>
+              <span v-if="reg.divisi_community">• {{ reg.divisi_community }}</span>
+              <span v-if="reg.tester" class="text-[#d2a8ff]">• Tester: {{ getTesterDisplayName(reg.tester) }}</span>
             </div>
           </div>
 
-          <div class="hidden lg:flex items-center gap-4 text-xs text-gray-400 shrink-0">
-            <div v-if="reg.user_ip" class="flex items-center gap-1.5" :title="'IP Address: ' + reg.user_ip">
-              <Globe class="w-3.5 h-3.5 text-cyan-400" />
-              <span class="font-mono text-[11px]">{{ reg.user_ip }}</span>
+          <div class="hidden lg:flex items-center gap-4 text-xs text-[#8b949e] shrink-0">
+            <div v-if="reg.user_ip" class="flex items-center gap-1" :title="'IP Address: ' + reg.user_ip">
+              <Globe class="w-3.5 h-3.5 text-[#58a6ff]" />
+              <span class="font-mono text-xs">{{ reg.user_ip }}</span>
             </div>
-            <div v-if="reg.user_location && reg.user_location !== 'Unknown'" class="flex items-center gap-1.5" :title="'Lokasi: ' + reg.user_location">
-              <MapPin class="w-3.5 h-3.5 text-pink-400" />
-              <span class="text-[11px] max-w-[120px] truncate">{{ reg.user_location }}</span>
+            <div v-if="reg.user_location && reg.user_location !== 'Unknown'" class="flex items-center gap-1" :title="'Lokasi: ' + reg.user_location">
+              <MapPin class="w-3.5 h-3.5 text-[#8b949e]" />
+              <span class="text-xs max-w-[120px] truncate">{{ reg.user_location }}</span>
             </div>
           </div>
 
-          <div class="flex items-center gap-3 shrink-0">
+          <div class="flex items-center gap-2.5 shrink-0">
             <div class="text-right hidden sm:block">
-              <div class="text-[11px] text-gray-300 font-semibold">{{ formatRegDate(reg.created_at) }}</div>
-              <div class="text-[10px] text-gray-500">{{ formatRegTime(reg.created_at) }}</div>
+              <div class="text-xs text-[#e6edf3] font-mono">{{ formatRegDate(reg.created_at) }}</div>
+              <div class="text-[11px] text-[#8b949e] font-mono">{{ formatRegTime(reg.created_at) }}</div>
             </div>
             <button
-              class="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition cursor-pointer"
+              type="button"
+              class="gh-btn w-7 h-7 flex items-center justify-center cursor-pointer"
               :title="expandedRegistrationId === reg.id ? 'Tutup Rincian' : 'Buka Rincian'"
             >
-              <component :is="expandedRegistrationId === reg.id ? ChevronUp : ChevronDown" class="w-4 h-4" />
+              <component :is="expandedRegistrationId === reg.id ? ChevronUp : ChevronDown" class="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
         <!-- Expanded Detailed Audit Panel -->
-        <div v-if="expandedRegistrationId === reg.id" class="mt-4 pt-4 border-t border-white/10 space-y-4 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1">
-              <div class="flex items-center gap-1.5 text-gray-500 text-[10px] uppercase tracking-wider">
-                <Hash class="w-3 h-3 text-purple-400" />
+        <div v-if="expandedRegistrationId === reg.id" class="mt-3.5 pt-3.5 border-t border-[#30363d] space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <div class="gh-card p-3 space-y-1">
+              <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
+                <Hash class="w-3 h-3 text-[#d2a8ff]" />
                 <span>Kode Member Resmi</span>
               </div>
-              <div class="font-orbitron font-bold text-purple-300 text-sm">
+              <div class="font-mono font-semibold text-[#58a6ff] text-sm">
                 {{ reg.member_code || reg.upload_code || '-' }}
               </div>
-              <div v-if="reg.unique_code_edit" class="text-[10px] text-gray-500 font-mono">
-                Kunci Edit: <span class="text-gray-400">{{ reg.unique_code_edit }}</span>
+              <div v-if="reg.unique_code_edit" class="text-[11px] text-[#8b949e] font-mono">
+                Kunci Edit: <span class="text-[#e6edf3]">{{ reg.unique_code_edit }}</span>
               </div>
             </div>
 
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1">
-              <div class="flex items-center gap-1.5 text-gray-500 text-[10px] uppercase tracking-wider">
-                <Phone class="w-3 h-3 text-emerald-400" />
+            <div class="gh-card p-3 space-y-1">
+              <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
+                <Phone class="w-3 h-3 text-[#3fb950]" />
                 <span>Nomor WhatsApp</span>
               </div>
               <div v-if="reg.nomor_wa">
@@ -448,131 +453,134 @@ const executeDeleteRegistration = async () => {
                   :href="`https://wa.me/${reg.nomor_wa.replace(/[^0-9]/g, '')}`"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="font-bold text-emerald-400 hover:underline flex items-center gap-1"
+                  class="font-medium text-[#3fb950] hover:underline inline-flex items-center gap-1"
                   @click.stop
                 >
                   {{ reg.nomor_wa }}
                   <ExternalLink class="w-3 h-3" />
                 </a>
               </div>
-              <div v-else class="text-gray-400">-</div>
+              <div v-else class="text-[#8b949e]">-</div>
             </div>
 
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1">
-              <div class="flex items-center gap-1.5 text-gray-500 text-[10px] uppercase tracking-wider">
-                <Mail class="w-3 h-3 text-cyan-400" />
+            <div class="gh-card p-3 space-y-1">
+              <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
+                <Mail class="w-3 h-3 text-[#58a6ff]" />
                 <span>Email Pendaftar</span>
               </div>
-              <div class="text-gray-200 truncate font-semibold">{{ reg.email || '-' }}</div>
-              <div class="text-[10px] text-gray-500">Status: {{ reg.email_status || 'pending' }}</div>
+              <div class="text-[#e6edf3] truncate font-medium">{{ reg.email || '-' }}</div>
+              <div class="text-[11px] text-[#8b949e]">Status: {{ reg.email_status || 'pending' }}</div>
             </div>
 
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1">
-              <div class="flex items-center gap-1.5 text-gray-500 text-[10px] uppercase tracking-wider">
-                <AtSign class="w-3 h-3 text-pink-400" />
+            <div class="gh-card p-3 space-y-1">
+              <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
+                <AtSign class="w-3 h-3 text-[#d2a8ff]" />
                 <span>Media Sosial</span>
               </div>
-              <div class="text-gray-200 font-semibold truncate">
+              <div class="text-[#e6edf3] font-medium truncate">
                 {{ reg.username_sosmed ? '@' + reg.username_sosmed : (reg.sosial_media_name || '-') }}
               </div>
-              <div v-if="reg.social_confirmed" class="text-[10px] text-emerald-400">Konfirmasi Follow: YA</div>
+              <div v-if="reg.social_confirmed" class="text-[11px] text-[#3fb950]">Konfirmasi Follow: YA</div>
             </div>
 
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1">
-              <div class="flex items-center gap-1.5 text-gray-500 text-[10px] uppercase tracking-wider">
-                <Clock class="w-3 h-3 text-purple-400" />
+            <div class="gh-card p-3 space-y-1">
+              <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
+                <Clock class="w-3 h-3 text-[#8b949e]" />
                 <span>Waktu Registrasi</span>
               </div>
-              <div class="text-gray-200 font-semibold">{{ formatRegDate(reg.created_at) }} {{ formatRegTime(reg.created_at) }}</div>
+              <div class="text-[#e6edf3] font-mono">{{ formatRegDate(reg.created_at) }} {{ formatRegTime(reg.created_at) }}</div>
             </div>
 
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1">
-              <div class="flex items-center gap-1.5 text-gray-500 text-[10px] uppercase tracking-wider">
-                <Globe class="w-3 h-3 text-cyan-400" />
+            <div class="gh-card p-3 space-y-1">
+              <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
+                <Globe class="w-3 h-3 text-[#58a6ff]" />
                 <span>IP Address Klien</span>
               </div>
-              <div class="font-mono text-cyan-300 font-bold">{{ reg.user_ip || '-' }}</div>
+              <div class="font-mono text-[#58a6ff]">{{ reg.user_ip || '-' }}</div>
             </div>
 
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1">
-              <div class="flex items-center gap-1.5 text-gray-500 text-[10px] uppercase tracking-wider">
-                <MapPin class="w-3 h-3 text-pink-400" />
+            <div class="gh-card p-3 space-y-1">
+              <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
+                <MapPin class="w-3 h-3 text-[#8b949e]" />
                 <span>Lokasi Terdeteksi</span>
               </div>
-              <div class="text-gray-200 font-semibold">{{ reg.user_location || '-' }}</div>
+              <div class="text-[#e6edf3]">{{ reg.user_location || '-' }}</div>
             </div>
 
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1">
-              <div class="flex items-center gap-1.5 text-gray-500 text-[10px] uppercase tracking-wider">
-                <Shield class="w-3 h-3 text-amber-400" />
+            <div class="gh-card p-3 space-y-1">
+              <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
+                <Shield class="w-3 h-3 text-[#e3b341]" />
                 <span>Deteksi VPN / Proxy</span>
               </div>
               <div
-                class="font-bold"
-                :class="reg.is_vpn && reg.is_vpn.toLowerCase().includes('terdeteksi') ? 'text-red-400' : 'text-emerald-400'"
+                class="font-medium"
+                :class="reg.is_vpn && reg.is_vpn.toLowerCase().includes('terdeteksi') ? 'text-[#ff7b72]' : 'text-[#3fb950]'"
               >
                 {{ reg.is_vpn || '-' }}
               </div>
             </div>
 
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1 sm:col-span-2 lg:col-span-1">
-              <div class="flex items-center gap-1.5 text-gray-500 text-[10px] uppercase tracking-wider">
-                <Monitor class="w-3 h-3 text-blue-400" />
+            <div class="gh-card p-3 space-y-1 sm:col-span-2 lg:col-span-1">
+              <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
+                <Monitor class="w-3 h-3 text-[#8b949e]" />
                 <span>Perangkat / User Agent</span>
               </div>
-              <div class="text-[11px] text-gray-300 truncate" :title="reg.user_agent || ''">
+              <div class="text-[11px] text-[#8b949e] truncate" :title="reg.user_agent || ''">
                 {{ reg.user_agent || '-' }}
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1" v-if="reg.tanggal_lahir">
-              <div class="text-[10px] text-gray-500 uppercase tracking-wider">Tanggal Lahir</div>
-              <div class="text-gray-200 font-semibold">{{ reg.tanggal_lahir }}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div class="gh-card p-3 space-y-1" v-if="reg.tanggal_lahir">
+              <div class="text-[11px] text-[#8b949e]">Tanggal Lahir</div>
+              <div class="text-[#e6edf3] font-mono">{{ reg.tanggal_lahir }}</div>
             </div>
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1" v-if="reg.domisili">
-              <div class="text-[10px] text-gray-500 uppercase tracking-wider">Domisili</div>
-              <div class="text-gray-200 font-semibold">{{ reg.domisili }}</div>
+            <div class="gh-card p-3 space-y-1" v-if="reg.domisili">
+              <div class="text-[11px] text-[#8b949e]">Domisili</div>
+              <div class="text-[#e6edf3]">{{ reg.domisili }}</div>
             </div>
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1" v-if="reg.divisi_community">
-              <div class="text-[10px] text-gray-500 uppercase tracking-wider">Divisi Komunitas</div>
-              <div class="text-gray-200 font-semibold">{{ reg.divisi_community }}</div>
+            <div class="gh-card p-3 space-y-1" v-if="reg.divisi_community">
+              <div class="text-[11px] text-[#8b949e]">Divisi Komunitas</div>
+              <div class="text-[#e6edf3]">{{ reg.divisi_community }}</div>
             </div>
-            <div class="p-3 rounded-lg bg-black/40 border border-white/5 space-y-1" v-if="reg.tester">
-              <div class="text-[10px] text-gray-500 uppercase tracking-wider">Staff Tester</div>
-              <div class="text-purple-300 font-semibold font-mono">{{ getTesterDisplayName(reg.tester) }}</div>
+            <div class="gh-card p-3 space-y-1" v-if="reg.tester">
+              <div class="text-[11px] text-[#8b949e]">Staff Tester</div>
+              <div class="text-[#d2a8ff]">{{ getTesterDisplayName(reg.tester) }}</div>
             </div>
           </div>
 
-          <div v-if="reg.quote" class="p-3 rounded-lg bg-black/40 border border-white/5 italic text-gray-300">
+          <div v-if="reg.quote" class="gh-card p-3 italic text-[#8b949e]">
             &ldquo;{{ reg.quote }}&rdquo;
           </div>
 
-          <div class="flex items-center justify-between gap-3 pt-2 flex-wrap">
+          <div class="flex items-center justify-between gap-2.5 pt-2 flex-wrap">
             <div class="flex items-center gap-2 flex-wrap">
               <button
                 v-if="getRegistrationFaceUrl(reg)"
+                type="button"
                 @click.stop="selectedRegistrationFaceModal = getRegistrationFaceUrl(reg)"
-                class="px-3 py-1.5 rounded-lg bg-purple-500/15 border border-purple-500/30 hover:bg-purple-500/25 text-purple-300 text-xs font-orbitron font-bold transition flex items-center gap-1.5 cursor-pointer"
+                class="gh-btn h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Camera class="w-3.5 h-3.5" />
+                <Camera class="w-3.5 h-3.5 text-[#d2a8ff]" />
                 <span>Lihat Foto Biometrik</span>
               </button>
               <button
                 v-if="reg.avatar_image_path"
+                type="button"
                 @click.stop="selectedRegistrationFaceModal = reg.avatar_image_path"
-                class="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 hover:bg-cyan-500/25 text-cyan-300 text-xs font-orbitron font-bold transition flex items-center gap-1.5 cursor-pointer"
+                class="gh-btn h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <ImageIcon class="w-3.5 h-3.5" />
+                <ImageIcon class="w-3.5 h-3.5 text-[#58a6ff]" />
                 <span>Lihat Foto Profil</span>
               </button>
             </div>
 
             <button
               v-if="currentUser.role === 'superadmin' || currentUser.role === 'owner' || currentUser.role === 'admin' || currentUser.role === 'leader'"
+              type="button"
               @click.stop="confirmDeleteRegistration(reg)"
-              class="px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-red-400 text-xs font-orbitron font-bold transition flex items-center gap-1.5 cursor-pointer ml-auto"
+              class="gh-btn-danger h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer ml-auto"
             >
               <Trash2 class="w-3.5 h-3.5" />
               <span>Hapus Data</span>
@@ -586,56 +594,61 @@ const executeDeleteRegistration = async () => {
     <Teleport to="body">
       <div
         v-if="selectedRegistrationFaceModal"
-        class="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 cursor-pointer backdrop-blur-sm animate-fade-in"
+        class="admin-primer fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 cursor-pointer backdrop-blur-sm"
         @click="selectedRegistrationFaceModal = null"
       >
         <button
-          class="absolute top-4 right-4 text-white hover:text-cyan-400 transition-colors p-2"
+          type="button"
+          class="gh-btn fixed top-4 right-4 px-3 py-1.5 text-xs cursor-pointer"
           @click="selectedRegistrationFaceModal = null"
         >
-          <X class="w-7 h-7" />
+          ✕ Tutup
         </button>
-        <div class="relative max-w-2xl max-h-[85vh] p-1 rounded-2xl border-2 border-purple-500 shadow-[0_0_40px_rgba(168,85,247,0.5)] overflow-hidden bg-black" @click.stop>
+        <div class="relative max-w-2xl max-h-[85vh] rounded-md border border-[#30363d] overflow-hidden bg-[#0d1117]" @click.stop>
           <img
             :src="selectedRegistrationFaceModal"
             alt="Foto Biometrik / Profil"
-            class="max-w-full max-h-[82vh] object-contain rounded-xl"
+            class="max-w-full max-h-[82vh] object-contain"
           />
         </div>
       </div>
     </Teleport>
 
     <!-- Modal: Confirm Delete Registrasi -->
-    <div
-      v-if="deleteRegistrationModalOpen && registrationToDelete"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
-      @click.self="deleteRegistrationModalOpen = false"
-    >
-      <div class="rounded-2xl border border-red-500/40 bg-[#0d121c] p-6 max-w-md w-full shadow-[0_0_40px_rgba(239,68,68,0.2)]">
-        <div class="flex items-center gap-3 text-red-400 mb-3">
-          <AlertTriangle class="w-6 h-6 shrink-0" />
-          <h3 class="font-bold font-orbitron text-base text-white">HAPUS DATA REGISTRASI</h3>
-        </div>
-        <p class="text-xs text-gray-300 font-mono mb-6 leading-relaxed">
-          Apakah Anda yakin ingin menghapus data pendaftaran <span class="text-cyan-400 font-bold">{{ registrationToDelete.nickname_ayodance }}</span> ({{ registrationToDelete.nama_panggilan }})? Data yang dihapus tidak dapat dipulihkan.
-        </p>
-        <div class="flex justify-end gap-3 font-orbitron text-xs">
-          <button
-            @click="deleteRegistrationModalOpen = false"
-            class="px-4 py-2 rounded-xl border border-white/10 hover:bg-white/5 text-gray-400 hover:text-white transition cursor-pointer"
-          >
-            BATAL
-          </button>
-          <button
-            @click="executeDeleteRegistration"
-            :disabled="isDeletingRegistration"
-            class="px-4 py-2 rounded-xl bg-red-500/20 border border-red-500/40 hover:bg-red-500/30 text-red-400 font-bold transition flex items-center gap-2 cursor-pointer disabled:opacity-50"
-          >
-            <Trash2 class="w-4 h-4" />
-            <span>{{ isDeletingRegistration ? 'MENGHAPUS...' : 'HAPUS PERMANEN' }}</span>
-          </button>
+    <Teleport to="body">
+      <div
+        v-if="deleteRegistrationModalOpen && registrationToDelete"
+        class="admin-primer fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+        @click.self="deleteRegistrationModalOpen = false"
+      >
+        <div class="rounded-md border border-[#30363d] bg-[#161b22] p-5 max-w-md w-full shadow-2xl">
+          <div class="flex items-center gap-2.5 text-[#f85149] mb-3">
+            <AlertTriangle class="w-5 h-5 shrink-0" />
+            <h3 class="font-semibold text-sm text-[#e6edf3]">Hapus Data Registrasi</h3>
+          </div>
+          <p class="text-xs text-[#8b949e] mb-5 leading-relaxed">
+            Apakah Anda yakin ingin menghapus data pendaftaran <strong class="text-[#e6edf3]">{{ registrationToDelete.nickname_ayodance }}</strong> ({{ registrationToDelete.nama_panggilan }})? Data yang dihapus tidak dapat dipulihkan.
+          </p>
+          <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 text-xs">
+            <button
+              type="button"
+              @click="deleteRegistrationModalOpen = false"
+              class="gh-btn h-8 px-4 cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              @click="executeDeleteRegistration"
+              :disabled="isDeletingRegistration"
+              class="h-8 px-4 rounded-md bg-[#da3633] hover:bg-[#f85149] text-white font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Trash2 class="w-3.5 h-3.5" />
+              <span>{{ isDeletingRegistration ? 'Menghapus...' : 'Hapus Permanen' }}</span>
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </Teleport>
   </div>
 </template>

@@ -562,79 +562,70 @@ const previewRenderedContent = computed(() => {
 </script>
 
 <template>
-  <div class="space-y-6 animate-fade-in">
+  <div class="space-y-4">
     <!-- Top Header & Action -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl border border-cyan-500/20 bg-[#0d121c]/90 backdrop-blur-md">
-      <div class="space-y-1">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-            <BookOpen class="w-5 h-5" />
-          </div>
-          <h2 class="text-base sm:text-lg font-bold font-orbitron text-white tracking-wide">
+    <div class="gh-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-0.5">
+        <div class="flex items-center gap-2">
+          <BookOpen class="w-4 h-4 text-[#58a6ff]" />
+          <h2 class="text-sm font-semibold text-[#e6edf3]">
             XFIVE Articles &amp; Media Management
           </h2>
         </div>
-        <p class="text-xs text-gray-400 font-mono">
+        <p class="text-xs text-[#8b949e]">
           Warta resmi, pengumuman turnamen, tips gameplay, dan dokumentasi komunitas AyoDance XFIVE.
         </p>
       </div>
 
       <button
+        type="button"
         @click="openAddArticleModal"
-        class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-orbitron font-bold text-xs uppercase tracking-wider transition shadow-[0_0_20px_rgba(0,255,255,0.3)] flex items-center justify-center gap-2 cursor-pointer shrink-0"
+        class="gh-btn-primary h-8 px-3.5 text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
       >
-        <Plus class="w-4 h-4" />
+        <Plus class="w-3.5 h-3.5" />
         <span>Tulis Artikel Baru</span>
       </button>
     </div>
 
     <!-- Stats Grid -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="p-4 rounded-xl border border-cyan-500/20 bg-[#0d121c]/60">
-        <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Total Artikel</div>
-        <div class="text-xl sm:text-2xl font-bold font-orbitron text-cyan-400 mt-1">
-          {{ articleStats.total }}
-        </div>
+      <div class="gh-card p-4">
+        <div class="text-xs text-[#8b949e]">Total Artikel</div>
+        <div class="text-2xl font-semibold text-[#e6edf3] mt-1 tabular-nums">{{ articleStats.total }}</div>
       </div>
 
-      <div class="p-4 rounded-xl border border-emerald-500/20 bg-[#0d121c]/60">
-        <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Terbit (Published)</div>
-        <div class="text-xl sm:text-2xl font-bold font-orbitron text-emerald-400 mt-1">
-          {{ articleStats.published }}
-        </div>
+      <div class="gh-card p-4">
+        <div class="text-xs text-[#8b949e]">Published</div>
+        <div class="text-2xl font-semibold text-[#3fb950] mt-1 tabular-nums">{{ articleStats.published }}</div>
       </div>
 
-      <div class="p-4 rounded-xl border border-amber-500/20 bg-[#0d121c]/60">
-        <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Draft / Konsep</div>
-        <div class="text-xl sm:text-2xl font-bold font-orbitron text-amber-400 mt-1">
-          {{ articleStats.draft }}
-        </div>
+      <div class="gh-card p-4">
+        <div class="text-xs text-[#8b949e]">Draft / Konsep</div>
+        <div class="text-2xl font-semibold text-[#e3b341] mt-1 tabular-nums">{{ articleStats.draft }}</div>
       </div>
 
-      <div class="p-4 rounded-xl border border-purple-500/20 bg-[#0d121c]/60">
-        <div class="text-[10px] font-mono uppercase tracking-wider text-gray-400">Total Pembaca (Views)</div>
-        <div class="text-xl sm:text-2xl font-bold font-orbitron text-purple-400 mt-1">
-          {{ articleStats.totalViews.toLocaleString('id-ID') }}
-        </div>
+      <div class="gh-card p-4">
+        <div class="text-xs text-[#8b949e]">Total Pembaca</div>
+        <div class="text-2xl font-semibold text-[#58a6ff] mt-1 tabular-nums">{{ articleStats.totalViews.toLocaleString('id-ID') }}</div>
       </div>
     </div>
 
     <!-- Filter Toolbar -->
-    <div class="p-4 rounded-2xl border border-white/10 bg-[#0d121c]/80 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+    <div class="gh-card p-3.5 flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
       <div class="relative flex-1">
-        <Search class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6e7681] pointer-events-none" />
         <input
           v-model="articleSearch"
           type="text"
           placeholder="Cari artikel judul / slug / ringkasan / tags..."
-          class="w-full pl-10 pr-4 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 font-mono transition"
+          class="gh-input w-full h-8 pl-9 pr-3 text-xs"
         />
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <select
           v-model="articleCategoryFilter"
-          class="px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono cursor-pointer"
+          class="gh-input h-8 px-2.5 text-xs cursor-pointer"
         >
           <option value="all">Semua Kategori</option>
           <option v-for="cat in uniqueArticleCategories" :key="cat" :value="cat">{{ cat }}</option>
@@ -642,60 +633,60 @@ const previewRenderedContent = computed(() => {
 
         <select
           v-model="articleStatusFilter"
-          class="px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono cursor-pointer"
+          class="gh-input h-8 px-2.5 text-xs cursor-pointer"
         >
           <option value="all">Semua Status</option>
-          <option value="PUBLISHED">Terbit (PUBLISHED)</option>
-          <option value="DRAFT">Konsep (DRAFT)</option>
+          <option value="PUBLISHED">PUBLISHED</option>
+          <option value="DRAFT">DRAFT</option>
         </select>
 
         <button
+          type="button"
           @click="fetchArticlesAdmin"
-          class="p-2 rounded-xl border border-white/10 hover:border-cyan-400 text-gray-400 hover:text-white transition cursor-pointer"
+          class="gh-btn h-8 px-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
           title="Refresh Daftar Artikel"
         >
-          <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loadingArticles }" />
+          <RefreshCw class="w-3.5 h-3.5 text-[#8b949e]" :class="{ 'animate-spin text-[#58a6ff]': loadingArticles }" />
         </button>
       </div>
     </div>
 
     <!-- Loading State -->
-    <div v-if="loadingArticles" class="p-12 text-center text-gray-400 font-mono text-xs flex flex-col items-center justify-center gap-3">
-      <RefreshCw class="w-6 h-6 animate-spin text-cyan-400" />
+    <div v-if="loadingArticles" class="gh-box p-12 text-center text-[#8b949e] text-xs flex flex-col items-center justify-center gap-2.5">
+      <RefreshCw class="w-5 h-5 animate-spin text-[#58a6ff]" />
       <span>Memuat data warta &amp; artikel XFIVE...</span>
     </div>
 
     <!-- Empty State -->
     <div
       v-else-if="filteredArticles.length === 0"
-      class="p-12 text-center rounded-2xl border border-dashed border-white/10 bg-[#0d121c]/40 flex flex-col items-center justify-center gap-3"
+      class="gh-box p-12 text-center flex flex-col items-center justify-center gap-2.5"
     >
-      <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
-        <BookOpen class="w-6 h-6" />
-      </div>
-      <h3 class="font-bold font-orbitron text-sm text-white">Tidak Ada Artikel Ditemukan</h3>
-      <p class="text-xs text-gray-400 max-w-md font-mono">
+      <BookOpen class="w-9 h-9 text-[#6e7681]" />
+      <h3 class="font-semibold text-sm text-[#e6edf3]">Tidak Ada Artikel Ditemukan</h3>
+      <p class="text-xs text-[#8b949e] max-w-md">
         Belum ada artikel yang sesuai kriteria pencarian atau belum dibuat sama sekali.
       </p>
       <button
+        type="button"
         @click="openAddArticleModal"
-        class="mt-2 px-4 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/40 text-cyan-400 text-xs font-orbitron font-bold hover:bg-cyan-500/20 transition cursor-pointer"
+        class="gh-btn-primary mt-2 h-8 px-3.5 text-xs cursor-pointer"
       >
         + Tulis Artikel Baru
       </button>
     </div>
 
     <!-- Articles List -->
-    <div v-else class="space-y-4">
+    <div v-else class="space-y-3">
       <!-- Mobile Cards View (< lg) -->
-      <div class="grid grid-cols-1 gap-3.5 lg:hidden">
+      <div class="gh-box divide-y divide-[#21262d] lg:hidden overflow-hidden">
         <div
           v-for="art in filteredArticles"
           :key="art.id"
-          class="p-4 rounded-2xl border border-white/10 bg-[#0d121c]/80 space-y-3"
+          class="p-3.5 space-y-2.5 bg-[#0d1117]"
         >
           <div class="flex items-start gap-3">
-            <div class="w-20 h-14 rounded-lg overflow-hidden bg-black/60 border border-white/10 shrink-0">
+            <div class="w-20 h-14 rounded-md overflow-hidden bg-[#161b22] border border-[#30363d] shrink-0">
               <img
                 :src="art.cover_image || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80'"
                 :alt="art.title"
@@ -705,52 +696,55 @@ const previewRenderedContent = computed(() => {
             </div>
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 uppercase">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#2f81f7]/10 border border-[#2f81f7]/30 text-[#58a6ff]">
                   {{ art.category }}
                 </span>
                 <button
+                  type="button"
                   @click="quickToggleArticleStatus(art)"
-                  :class="art.status === 'PUBLISHED' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-amber-500/10 border-amber-500/30 text-amber-400'"
-                  class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border transition cursor-pointer"
+                  :class="art.status === 'PUBLISHED' ? 'bg-[#238636]/15 border-[#3fb950]/30 text-[#3fb950]' : 'bg-[#d29922]/10 border-[#d29922]/30 text-[#e3b341]'"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-medium border transition-colors cursor-pointer"
                   title="Klik untuk ubah status"
                 >
                   {{ art.status }}
                 </button>
               </div>
-              <h4 class="font-bold font-orbitron text-xs text-white line-clamp-2 leading-snug">
+              <h4 class="font-semibold text-xs sm:text-sm text-[#e6edf3] line-clamp-2 leading-snug">
                 {{ art.title }}
               </h4>
             </div>
           </div>
 
-          <p v-if="art.excerpt" class="text-[11px] text-gray-400 font-sans line-clamp-2 leading-relaxed">
+          <p v-if="art.excerpt" class="text-xs text-[#8b949e] line-clamp-2 leading-relaxed">
             {{ art.excerpt }}
           </p>
 
-          <div class="pt-2 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-gray-400">
+          <div class="flex items-center justify-between text-xs text-[#8b949e]">
             <span>{{ art.author_name }}</span>
-            <span>{{ formatDate(art.created_at) }}</span>
+            <span class="font-mono">{{ formatDate(art.created_at) }}</span>
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-1">
+          <div class="flex items-center justify-end gap-1.5 pt-1">
             <a
               :href="`/article/${art.slug}`"
               target="_blank"
-              class="px-2.5 py-1.5 rounded-lg border border-white/10 hover:border-cyan-400 text-gray-300 hover:text-white text-[11px] font-mono flex items-center gap-1 transition"
+              class="gh-btn h-7 px-2.5 text-xs inline-flex items-center gap-1"
             >
-              <ExternalLink class="w-3 h-3 text-cyan-400" />
+              <ExternalLink class="w-3 h-3 text-[#58a6ff]" />
               <span>Lihat</span>
             </a>
             <button
+              type="button"
               @click="openEditArticleModal(art)"
-              class="px-2.5 py-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 text-[11px] font-mono flex items-center gap-1 transition cursor-pointer"
+              class="gh-btn h-7 px-2.5 text-xs inline-flex items-center gap-1 cursor-pointer"
             >
               <Edit class="w-3 h-3" />
               <span>Edit</span>
             </button>
             <button
+              type="button"
               @click="promptDeleteArticle(art)"
-              class="px-2.5 py-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-[11px] font-mono flex items-center gap-1 transition cursor-pointer"
+              class="gh-btn-danger h-7 px-2.5 text-xs inline-flex items-center gap-1 cursor-pointer"
             >
               <Trash2 class="w-3 h-3" />
               <span>Hapus</span>
@@ -760,28 +754,28 @@ const previewRenderedContent = computed(() => {
       </div>
 
       <!-- Desktop Table View (>= lg) -->
-      <div class="hidden lg:block overflow-x-auto rounded-2xl border border-white/10 bg-[#0d121c]/80">
-        <table class="w-full text-left text-xs font-mono">
-          <thead class="bg-black/50 text-[10px] text-gray-400 uppercase tracking-wider border-b border-white/10">
+      <div class="hidden lg:block overflow-x-auto gh-box">
+        <table class="w-full text-left text-[13px] border-collapse">
+          <thead class="bg-[#161b22] text-xs font-semibold text-[#8b949e] border-b border-[#30363d]">
             <tr>
-              <th class="py-3.5 px-4 font-orbitron">Artikel &amp; Cover</th>
-              <th class="py-3.5 px-4 font-orbitron">Kategori</th>
-              <th class="py-3.5 px-4 font-orbitron">Penulis</th>
-              <th class="py-3.5 px-4 font-orbitron">Status</th>
-              <th class="py-3.5 px-4 font-orbitron">Statistik</th>
-              <th class="py-3.5 px-4 font-orbitron">Tanggal</th>
-              <th class="py-3.5 px-4 font-orbitron text-right">Aksi</th>
+              <th class="py-2.5 px-3.5 whitespace-nowrap">Artikel &amp; Cover</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Kategori</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Penulis</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Status</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Statistik</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Tanggal</th>
+              <th class="py-2.5 px-3.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-white/5">
+          <tbody class="divide-y divide-[#21262d]">
             <tr
               v-for="art in filteredArticles"
               :key="art.id"
-              class="hover:bg-white/[0.02] transition"
+              class="hover:bg-[#161b22]/70 transition-colors"
             >
-              <td class="py-3.5 px-4">
+              <td class="py-2.5 px-3.5">
                 <div class="flex items-center gap-3">
-                  <div class="w-16 h-11 rounded-lg overflow-hidden bg-black/60 border border-white/10 shrink-0">
+                  <div class="w-14 h-10 rounded-md overflow-hidden bg-[#161b22] border border-[#30363d] shrink-0">
                     <img
                       :src="art.cover_image || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80'"
                       :alt="art.title"
@@ -790,66 +784,65 @@ const previewRenderedContent = computed(() => {
                     />
                   </div>
                   <div class="min-w-0 max-w-sm space-y-0.5">
-                    <h4 class="font-bold font-orbitron text-xs text-white truncate" :title="art.title">
+                    <h4 class="font-semibold text-xs text-[#e6edf3] truncate" :title="art.title">
                       {{ art.title }}
                     </h4>
-                    <p class="text-[10px] text-cyan-400/80 truncate">/article/{{ art.slug }}</p>
-                    <p v-if="art.excerpt" class="text-[10px] text-gray-400 truncate">{{ art.excerpt }}</p>
+                    <p class="text-[11px] font-mono text-[#58a6ff] truncate">/article/{{ art.slug }}</p>
+                    <p v-if="art.excerpt" class="text-[11px] text-[#8b949e] truncate">{{ art.excerpt }}</p>
                   </div>
                 </div>
               </td>
-              <td class="py-3.5 px-4">
-                <span class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 uppercase">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#2f81f7]/10 border border-[#2f81f7]/30 text-[#58a6ff]">
                   {{ art.category }}
                 </span>
               </td>
-              <td class="py-3.5 px-4">
-                <div class="space-y-0.5">
-                  <div class="font-bold text-white text-xs">{{ art.author_name }}</div>
-                  <span class="text-[10px] text-gray-400 uppercase">{{ art.author_role }}</span>
-                </div>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="font-medium text-[#e6edf3] text-xs">{{ art.author_name }}</div>
+                <span class="text-[11px] text-[#8b949e]">{{ art.author_role }}</span>
               </td>
-              <td class="py-3.5 px-4">
+              <td class="py-2.5 px-3 whitespace-nowrap">
                 <button
+                  type="button"
                   @click="quickToggleArticleStatus(art)"
-                  :class="art.status === 'PUBLISHED' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20' : 'bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20'"
-                  class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold border transition cursor-pointer"
+                  :class="art.status === 'PUBLISHED' ? 'bg-[#238636]/15 border-[#3fb950]/30 text-[#3fb950]' : 'bg-[#d29922]/10 border-[#d29922]/30 text-[#e3b341]'"
+                  class="px-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors cursor-pointer whitespace-nowrap"
                   title="Klik untuk ubah cepat PUBLISHED / DRAFT"
                 >
                   {{ art.status }}
                 </button>
               </td>
-              <td class="py-3.5 px-4">
-                <div class="space-y-0.5 text-[11px]">
-                  <div class="text-gray-300 flex items-center gap-1">
-                    <Eye class="w-3 h-3 text-cyan-400" />
-                    <span>{{ art.views }} views</span>
-                  </div>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="text-xs text-[#8b949e] flex items-center gap-1 tabular-nums">
+                  <Eye class="w-3.5 h-3.5 text-[#8b949e]" />
+                  <span>{{ art.views }} views</span>
                 </div>
               </td>
-              <td class="py-3.5 px-4 text-gray-400 text-[11px]">
+              <td class="py-2.5 px-3 text-[#8b949e] font-mono text-xs whitespace-nowrap">
                 {{ formatDate(art.created_at) }}
               </td>
-              <td class="py-3.5 px-4 text-right">
-                <div class="flex items-center justify-end gap-1.5">
+              <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
                   <a
                     :href="`/article/${art.slug}`"
                     target="_blank"
-                    class="p-1.5 rounded-lg border border-white/10 hover:border-cyan-400 text-gray-400 hover:text-white transition"
+                    class="gh-btn h-7 w-7 inline-flex items-center justify-center"
                     title="Lihat Pratinjau Publik"
                   >
-                    <ExternalLink class="w-3.5 h-3.5 text-cyan-400" />
+                    <ExternalLink class="w-3.5 h-3.5 text-[#58a6ff]" />
                   </a>
                   <button
+                    type="button"
                     @click="openEditArticleModal(art)"
-                    class="p-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 transition cursor-pointer"
+                    class="gh-btn h-7 w-7 inline-flex items-center justify-center cursor-pointer"
                     title="Edit Artikel"
                   >
                     <Edit class="w-3.5 h-3.5" />
                   </button>
                   <button
+                    type="button"
                     @click="promptDeleteArticle(art)"
-                    class="p-1.5 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 transition cursor-pointer"
+                    class="gh-btn-danger h-7 w-7 inline-flex items-center justify-center cursor-pointer"
                     title="Hapus Artikel"
                   >
                     <Trash2 class="w-3.5 h-3.5" />
@@ -863,455 +856,460 @@ const previewRenderedContent = computed(() => {
     </div>
 
     <!-- Modal: Write / Edit Article -->
-    <div
-      v-if="articleModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in"
-      @click.self="articleModalOpen = false"
-    >
-      <div class="rounded-2xl border border-cyan-500/40 bg-[#0d121c] p-4 sm:p-6 w-full max-w-4xl shadow-[0_0_50px_rgba(0,255,255,0.15)] max-h-[94vh] flex flex-col">
-        <div class="flex items-center justify-between pb-3 sm:pb-4 border-b border-white/10 mb-4 shrink-0">
-          <div class="flex items-center gap-2.5 text-cyan-400 font-orbitron font-bold text-sm sm:text-base">
-            <BookOpen class="w-5 h-5 text-cyan-400" />
-            <span>{{ articleForm.id ? 'EDIT ARTIKEL WARTA' : 'TULIS ARTIKEL BARU' }}</span>
-          </div>
-          <button @click="articleModalOpen = false" class="text-gray-400 hover:text-white cursor-pointer text-sm sm:text-base">✕</button>
-        </div>
-
-        <form @submit.prevent="handleSaveArticle" class="space-y-4 overflow-y-auto pr-1 flex-1 text-xs">
-          <!-- Row 1: Title & Slug -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">Judul Artikel *</label>
-              <input
-                v-model="articleForm.title"
-                @input="onArticleTitleChange"
-                type="text"
-                required
-                placeholder="Contoh: Keseruan Turnamen AyoDance XFIVE Cup Season 3"
-                class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white font-mono text-xs outline-none transition"
-              />
+    <Teleport to="body">
+      <div
+        v-if="articleModalOpen"
+        class="admin-primer fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-sm"
+        @click.self="articleModalOpen = false"
+      >
+        <div class="rounded-md border border-[#30363d] bg-[#161b22] w-full max-w-4xl shadow-2xl max-h-[94vh] flex flex-col overflow-hidden">
+          <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[#30363d] bg-[#0d1117] shrink-0">
+            <div class="flex items-center gap-2 text-[#e6edf3] font-semibold text-sm">
+              <BookOpen class="w-4 h-4 text-[#58a6ff]" />
+              <span>{{ articleForm.id ? 'Edit Artikel Warta' : 'Tulis Artikel Baru' }}</span>
             </div>
-            <div>
-              <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">URL Slug *</label>
-              <input
-                v-model="articleForm.slug"
-                type="text"
-                required
-                placeholder="turnamen-ayodance-xfive-cup-season-3"
-                class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-cyan-300 font-mono text-xs outline-none transition"
-              />
-            </div>
+            <button type="button" @click="articleModalOpen = false" class="gh-btn w-7 h-7 flex items-center justify-center text-xs cursor-pointer">✕</button>
           </div>
 
-          <!-- Row 2: Category & Status -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <form @submit.prevent="handleSaveArticle" class="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1 text-xs bg-[#0d1117]">
+            <!-- Row 1: Title & Slug -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-medium text-[#e6edf3] mb-1">Judul Artikel *</label>
+                <input
+                  v-model="articleForm.title"
+                  @input="onArticleTitleChange"
+                  type="text"
+                  required
+                  placeholder="Contoh: Keseruan Turnamen AyoDance XFIVE Cup Season 3"
+                  class="gh-input w-full h-9 px-3 text-xs"
+                />
+              </div>
+              <div>
+                <label class="block font-medium text-[#e6edf3] mb-1">URL Slug *</label>
+                <input
+                  v-model="articleForm.slug"
+                  type="text"
+                  required
+                  placeholder="turnamen-ayodance-xfive-cup-season-3"
+                  class="gh-input w-full h-9 px-3 text-[#58a6ff] font-mono text-xs"
+                />
+              </div>
+            </div>
+
+            <!-- Row 2: Category & Status -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-medium text-[#e6edf3] mb-1">Kategori *</label>
+                <input
+                  v-model="articleForm.category"
+                  type="text"
+                  required
+                  placeholder="Komunitas, Turnamen, Tutorial, Warta..."
+                  class="gh-input w-full h-9 px-3 text-xs"
+                />
+              </div>
+              <div>
+                <label class="block font-medium text-[#e6edf3] mb-1">Status Publikasi</label>
+                <select
+                  v-model="articleForm.status"
+                  class="gh-input w-full h-9 px-3 text-xs"
+                >
+                  <option value="PUBLISHED">PUBLISHED (Tampil di Warta Publik)</option>
+                  <option value="DRAFT">DRAFT (Konsep / Disimpan Sementara)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Cover Image Section -->
             <div>
-              <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">Kategori *</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block font-medium text-[#e6edf3]">Foto Cover Utama</label>
+                <div class="inline-flex rounded-md bg-[#161b22] border border-[#30363d] p-0.5">
+                  <button
+                    type="button"
+                    @click="coverInputMode = 'url'"
+                    :class="coverInputMode === 'url' ? 'bg-[#21262d] text-[#e6edf3] font-medium' : 'text-[#8b949e] hover:text-[#e6edf3]'"
+                    class="px-2 py-0.5 rounded text-[11px] transition cursor-pointer"
+                  >
+                    URL Link
+                  </button>
+                  <button
+                    type="button"
+                    @click="coverInputMode = 'upload'"
+                    :class="coverInputMode === 'upload' ? 'bg-[#21262d] text-[#e6edf3] font-medium' : 'text-[#8b949e] hover:text-[#e6edf3]'"
+                    class="px-2 py-0.5 rounded text-[11px] transition cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <Sparkles class="w-3 h-3 text-[#58a6ff]" />
+                    <span>Upload WebP</span>
+                  </button>
+                </div>
+              </div>
+
+              <div v-if="coverInputMode === 'url'" class="space-y-1.5">
+                <input
+                  v-model="articleForm.cover_image"
+                  type="url"
+                  placeholder="https://images.unsplash.com/... atau URL gambar"
+                  class="gh-input w-full h-9 px-3 font-mono text-xs"
+                />
+              </div>
+
+              <div v-else class="space-y-2">
+                <div
+                  v-if="!articleForm.cover_image"
+                  @dragover.prevent="coverDragOver = true"
+                  @dragleave.prevent="coverDragOver = false"
+                  @drop.prevent="handleCoverDrop"
+                  :class="coverDragOver ? 'border-[#58a6ff] bg-[#1c2128]' : 'border-[#30363d] bg-[#161b22]'"
+                  class="border border-dashed hover:border-[#58a6ff] rounded-md p-4 text-center transition cursor-pointer relative"
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    @change="handleCoverFileSelect"
+                    class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  />
+                  <div v-if="isUploadingCover" class="space-y-1.5 py-2">
+                    <RefreshCw class="w-5 h-5 text-[#58a6ff] animate-spin mx-auto" />
+                    <p class="text-xs text-[#58a6ff]">Mengompresi ke WebP &amp; mengunggah...</p>
+                  </div>
+                  <div v-else class="space-y-1 py-1">
+                    <Upload class="w-5 h-5 text-[#58a6ff] mx-auto mb-1" />
+                    <p class="text-xs text-[#e6edf3]">Tarik &amp; lepas cover atau <span class="text-[#58a6ff] underline">Pilih File</span></p>
+                    <p class="text-[11px] text-[#8b949e]">Otomatis di-convert ke WebP 16:9 (~70KB).</p>
+                  </div>
+                </div>
+
+                <div
+                  v-if="coverCompressionStats"
+                  class="p-2.5 rounded-md bg-[#161b22] border border-[#30363d] flex items-center justify-between text-xs"
+                >
+                  <div class="flex items-center gap-2 text-[#8b949e]">
+                    <Sparkles class="w-3.5 h-3.5 text-[#58a6ff]" />
+                    <span>Kompresi: {{ coverCompressionStats.original }} &rarr; <strong class="text-[#e6edf3]">{{ coverCompressionStats.compressed }}</strong></span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full bg-[#238636]/15 text-[#3fb950] text-[11px] font-medium">
+                    Hemat {{ coverCompressionStats.reduction }}%
+                  </span>
+                </div>
+
+                <div v-if="coverUploadError" class="p-2.5 rounded-md bg-[#f85149]/10 border border-[#f85149]/40 text-[#ff7b72] text-xs flex items-center gap-2">
+                  <AlertTriangle class="w-3.5 h-3.5 shrink-0" />
+                  <span>{{ coverUploadError }}</span>
+                </div>
+              </div>
+
+              <div v-if="articleForm.cover_image" class="relative mt-2 rounded-md overflow-hidden border border-[#30363d] bg-[#010409] aspect-video max-h-48 group">
+                <img :src="articleForm.cover_image" alt="Cover Preview" class="w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <button
+                    type="button"
+                    @click="resetCoverImage"
+                    class="h-8 px-3 rounded-md bg-[#da3633] hover:bg-[#f85149] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 class="w-3.5 h-3.5" />
+                    <span>Ganti Cover</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Excerpt & Tags -->
+            <div>
+              <label class="block font-medium text-[#e6edf3] mb-1">Ringkasan / Excerpt Singkat</label>
+              <textarea
+                v-model="articleForm.excerpt"
+                rows="2"
+                placeholder="Deskripsi ringkas yang muncul pada preview kartu warta..."
+                class="gh-input w-full p-2.5 text-xs resize-none"
+              ></textarea>
+            </div>
+
+            <div>
+              <label class="block font-medium text-[#e6edf3] mb-1">Tags (Pisahkan dengan koma)</label>
               <input
-                v-model="articleForm.category"
+                v-model="articleForm.tags"
                 type="text"
-                required
-                placeholder="Komunitas, Turnamen, Tutorial, Warta..."
-                class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white font-mono text-xs outline-none transition"
+                placeholder="ayodance, turnamen, gath, komunitas, tips"
+                class="gh-input w-full h-9 px-3 text-xs"
               />
             </div>
-            <div>
-              <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">Status Publikasi</label>
-              <select
-                v-model="articleForm.status"
-                class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white font-mono text-xs outline-none transition"
-              >
-                <option value="PUBLISHED">PUBLISHED (Tampil di Warta Publik)</option>
-                <option value="DRAFT">DRAFT (Konsep / Disimpan Sementara)</option>
-              </select>
-            </div>
-          </div>
 
-          <!-- Cover Image Section -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="block font-orbitron text-gray-300 uppercase tracking-wider font-bold">Foto Cover Utama</label>
-              <div class="flex items-center gap-1 bg-black/60 p-0.5 rounded-lg border border-white/5">
+            <!-- Dual Tab Content Editor -->
+            <div class="space-y-2 border-t border-[#30363d] pt-3">
+              <div class="flex items-center justify-between">
+                <label class="block font-medium text-[#e6edf3]">Konten Artikel (Markdown) *</label>
+                <div class="inline-flex rounded-md bg-[#161b22] border border-[#30363d] p-0.5">
+                  <button
+                    type="button"
+                    @click="articleEditorTab = 'edit'"
+                    :class="articleEditorTab === 'edit' ? 'bg-[#21262d] text-[#e6edf3] font-medium' : 'text-[#8b949e] hover:text-[#e6edf3]'"
+                    class="px-2.5 py-0.5 rounded text-[11px] transition cursor-pointer"
+                  >
+                    Tulis (Markdown)
+                  </button>
+                  <button
+                    type="button"
+                    @click="articleEditorTab = 'preview'"
+                    :class="articleEditorTab === 'preview' ? 'bg-[#21262d] text-[#e6edf3] font-medium' : 'text-[#8b949e] hover:text-[#e6edf3]'"
+                    class="px-2.5 py-0.5 rounded text-[11px] transition cursor-pointer"
+                  >
+                    Pratinjau
+                  </button>
+                </div>
+              </div>
+
+              <!-- Markdown Toolbar -->
+              <div v-if="articleEditorTab === 'edit'" class="flex items-center gap-1 flex-wrap p-1.5 rounded-md bg-[#161b22] border border-[#30363d]">
+                <button type="button" @click="insertMarkdown('bold')" class="p-1.5 rounded hover:bg-[#21262d] text-[#8b949e] hover:text-[#e6edf3]" title="Tebal">
+                  <Bold class="w-3.5 h-3.5" />
+                </button>
+                <button type="button" @click="insertMarkdown('italic')" class="p-1.5 rounded hover:bg-[#21262d] text-[#8b949e] hover:text-[#e6edf3]" title="Miring">
+                  <Italic class="w-3.5 h-3.5" />
+                </button>
+                <span class="w-px h-4 bg-[#30363d] mx-1"></span>
+                <button type="button" @click="insertMarkdown('h2')" class="p-1.5 rounded hover:bg-[#21262d] text-[#8b949e] hover:text-[#e6edf3]" title="Sub-Judul H2">
+                  <Heading2 class="w-3.5 h-3.5" />
+                </button>
+                <button type="button" @click="insertMarkdown('h3')" class="p-1.5 rounded hover:bg-[#21262d] text-[#8b949e] hover:text-[#e6edf3]" title="Poin H3">
+                  <Heading3 class="w-3.5 h-3.5" />
+                </button>
+                <span class="w-px h-4 bg-[#30363d] mx-1"></span>
+                <button type="button" @click="insertMarkdown('quote')" class="p-1.5 rounded hover:bg-[#21262d] text-[#8b949e] hover:text-[#e6edf3]" title="Kutipan">
+                  <Quote class="w-3.5 h-3.5" />
+                </button>
+                <button type="button" @click="insertMarkdown('list')" class="p-1.5 rounded hover:bg-[#21262d] text-[#8b949e] hover:text-[#e6edf3]" title="Daftar List">
+                  <List class="w-3.5 h-3.5" />
+                </button>
+                <button type="button" @click="insertMarkdown('link')" class="p-1.5 rounded hover:bg-[#21262d] text-[#8b949e] hover:text-[#e6edf3]" title="Tautan Link">
+                  <LinkIcon class="w-3.5 h-3.5" />
+                </button>
+                <button type="button" @click="insertMarkdown('hr')" class="p-1.5 rounded hover:bg-[#21262d] text-[#8b949e] hover:text-[#e6edf3]" title="Garis Pemisah">
+                  <Minus class="w-3.5 h-3.5" />
+                </button>
+                <span class="w-px h-4 bg-[#30363d] mx-1"></span>
                 <button
                   type="button"
-                  @click="coverInputMode = 'url'"
-                  :class="coverInputMode === 'url' ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'text-gray-400 hover:text-white'"
-                  class="px-2 py-0.5 rounded text-[10px] font-mono transition cursor-pointer"
+                  @click="insertMarkdown('image')"
+                  class="gh-btn h-7 px-2 text-xs inline-flex items-center gap-1 cursor-pointer"
+                  title="Sisipkan Foto / Ilustrasi ke Paragraf"
                 >
-                  URL Link
+                  <ImageIcon class="w-3.5 h-3.5 text-[#58a6ff]" />
+                  <span>+ Sisipkan Foto</span>
+                </button>
+              </div>
+
+              <!-- Content Input Area -->
+              <textarea
+                v-show="articleEditorTab === 'edit'"
+                ref="articleContentInputRef"
+                v-model="articleForm.content"
+                rows="12"
+                placeholder="Tuliskan isi warta atau artikel lengkap di sini dengan format Markdown..."
+                class="gh-input w-full p-3 font-mono text-xs leading-relaxed"
+              ></textarea>
+
+              <!-- Content Live Preview Area -->
+              <div
+                v-show="articleEditorTab === 'preview'"
+                v-html="previewRenderedContent"
+                class="p-4 rounded-md bg-[#161b22] border border-[#30363d] min-h-[250px] max-h-[450px] overflow-y-auto"
+              ></div>
+            </div>
+
+            <div v-if="articleFormError" class="p-2.5 rounded-md bg-[#f85149]/10 border border-[#f85149]/40 text-[#ff7b72] text-xs flex items-center gap-2">
+              <AlertTriangle class="w-4 h-4 shrink-0" />
+              <span>{{ articleFormError }}</span>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-[#30363d] shrink-0">
+              <button
+                type="button"
+                @click="articleModalOpen = false"
+                class="gh-btn w-full sm:w-auto h-8 px-4 text-xs cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                :disabled="isSavingArticle || isUploadingCover"
+                class="gh-btn-primary w-full sm:w-auto h-8 px-4 text-xs inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw v-if="isSavingArticle" class="w-3.5 h-3.5 animate-spin" />
+                <span>{{ isSavingArticle ? 'Menyimpan...' : (articleForm.id ? 'Perbarui Artikel' : 'Terbitkan Artikel') }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Modal: Confirm Delete Article -->
+    <Teleport to="body">
+      <div
+        v-if="deleteArticleModalOpen"
+        class="admin-primer fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm"
+      >
+        <div class="rounded-md border border-[#30363d] bg-[#161b22] p-5 w-full max-w-md shadow-2xl">
+          <h3 class="font-semibold text-sm text-[#e6edf3] mb-2">Hapus Artikel Warta?</h3>
+          <p class="text-xs text-[#8b949e] mb-3">Apakah Anda yakin ingin menghapus artikel warta berikut secara permanen?</p>
+          <div v-if="articleToDelete" class="p-3 rounded-md bg-[#0d1117] border border-[#30363d] mb-4 text-xs">
+            <div class="text-[#e6edf3] font-medium mb-1">{{ articleToDelete.title }}</div>
+            <div class="text-[#58a6ff] font-mono text-[11px]">/article/{{ articleToDelete.slug }}</div>
+          </div>
+
+          <div class="flex flex-col-reverse sm:flex-row justify-end gap-2">
+            <button
+              type="button"
+              @click="deleteArticleModalOpen = false"
+              class="gh-btn w-full sm:w-auto h-8 px-4 text-xs cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              @click="confirmDeleteArticle"
+              :disabled="isDeletingArticle"
+              class="w-full sm:w-auto h-8 px-4 rounded-md bg-[#da3633] hover:bg-[#f85149] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw v-if="isDeletingArticle" class="w-3.5 h-3.5 animate-spin" />
+              <span>{{ isDeletingArticle ? 'Menghapus...' : 'Ya, Hapus Artikel' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Modal: Insert Inline Image -->
+    <Teleport to="body">
+      <div
+        v-if="insertImageModalOpen"
+        class="admin-primer fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm"
+        @click.self="insertImageModalOpen = false"
+      >
+        <div class="rounded-md border border-[#30363d] bg-[#161b22] w-full max-w-lg shadow-2xl overflow-hidden">
+          <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#30363d] bg-[#0d1117]">
+            <div class="flex items-center gap-2 text-[#e6edf3] font-semibold text-sm">
+              <ImageIcon class="w-4 h-4 text-[#58a6ff]" />
+              <span>Sisipkan Foto ke Artikel</span>
+            </div>
+            <button type="button" @click="insertImageModalOpen = false" class="gh-btn w-7 h-7 flex items-center justify-center text-xs cursor-pointer">✕</button>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-3.5 text-xs bg-[#0d1117]">
+            <div class="flex items-center justify-between">
+              <span class="font-medium text-[#e6edf3]">Sumber Foto</span>
+              <div class="inline-flex rounded-md bg-[#161b22] border border-[#30363d] p-0.5">
+                <button
+                  type="button"
+                  @click="inlineImageMode = 'upload'"
+                  :class="inlineImageMode === 'upload' ? 'bg-[#21262d] text-[#e6edf3] font-medium' : 'text-[#8b949e] hover:text-[#e6edf3]'"
+                  class="px-2 py-0.5 rounded text-[11px] transition cursor-pointer inline-flex items-center gap-1"
+                >
+                  <Sparkles class="w-3 h-3 text-[#58a6ff]" />
+                  <span>Upload Auto-WebP</span>
                 </button>
                 <button
                   type="button"
-                  @click="coverInputMode = 'upload'"
-                  :class="coverInputMode === 'upload' ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'text-gray-400 hover:text-white'"
-                  class="px-2 py-0.5 rounded text-[10px] font-mono transition cursor-pointer flex items-center gap-1"
+                  @click="inlineImageMode = 'url'"
+                  :class="inlineImageMode === 'url' ? 'bg-[#21262d] text-[#e6edf3] font-medium' : 'text-[#8b949e] hover:text-[#e6edf3]'"
+                  class="px-2 py-0.5 rounded text-[11px] transition cursor-pointer"
                 >
-                  <Sparkles class="w-3 h-3" />
-                  <span>Upload WebP (~70KB)</span>
+                  URL Gambar
                 </button>
               </div>
             </div>
 
-            <div v-if="coverInputMode === 'url'" class="space-y-1.5">
-              <input
-                v-model="articleForm.cover_image"
-                type="url"
-                placeholder="https://images.unsplash.com/... atau URL gambar"
-                class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white font-mono text-xs outline-none transition"
-              />
-            </div>
-
-            <div v-else class="space-y-2">
+            <div v-if="inlineImageMode === 'upload'" class="space-y-2">
               <div
-                v-if="!articleForm.cover_image"
-                @dragover.prevent="coverDragOver = true"
-                @dragleave.prevent="coverDragOver = false"
-                @drop.prevent="handleCoverDrop"
-                :class="coverDragOver ? 'border-cyan-400 bg-cyan-950/20' : 'border-gray-800 bg-black/40'"
-                class="border-2 border-dashed hover:border-cyan-500/60 rounded-xl p-4 text-center transition cursor-pointer relative"
+                v-if="!inlineImageUrl"
+                @dragover.prevent="inlineImageDragOver = true"
+                @dragleave.prevent="inlineImageDragOver = false"
+                @drop.prevent="handleInlineImageDrop"
+                :class="inlineImageDragOver ? 'border-[#58a6ff] bg-[#1c2128]' : 'border-[#30363d] bg-[#161b22]'"
+                class="border border-dashed hover:border-[#58a6ff] rounded-md p-4 text-center transition cursor-pointer relative"
               >
                 <input
                   type="file"
                   accept="image/*"
-                  @change="handleCoverFileSelect"
+                  @change="handleInlineImageFileSelect"
                   class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                 />
-                <div v-if="isUploadingCover" class="space-y-2 py-2">
-                  <RefreshCw class="w-6 h-6 text-cyan-400 animate-spin mx-auto" />
-                  <p class="text-xs font-mono text-cyan-300">Mengompresi ke WebP &amp; mengunggah...</p>
+                <div v-if="isUploadingInlineImage" class="space-y-1.5 py-2">
+                  <RefreshCw class="w-5 h-5 text-[#58a6ff] animate-spin mx-auto" />
+                  <p class="text-xs text-[#58a6ff]">Mengompresi ke WebP 16:9 &amp; mengunggah...</p>
                 </div>
                 <div v-else class="space-y-1 py-1">
-                  <Upload class="w-6 h-6 text-cyan-400 mx-auto mb-1" />
-                  <p class="text-xs font-orbitron text-gray-200">Tarik &amp; lepas banner cover atau <span class="text-cyan-400 underline">Pilih File</span></p>
-                  <p class="text-[10px] font-mono text-gray-500">Otomatis di-convert ke WebP 16:9 ultra-ringan (~70KB).</p>
+                  <Upload class="w-5 h-5 text-[#58a6ff] mx-auto mb-1" />
+                  <p class="text-xs text-[#e6edf3]">Tarik &amp; lepas foto atau <span class="text-[#58a6ff] underline">Pilih File</span></p>
+                  <p class="text-[11px] text-[#8b949e]">Otomatis di-convert ke WebP 16:9 (~70KB).</p>
                 </div>
               </div>
 
               <div
-                v-if="coverCompressionStats"
-                class="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 flex items-center justify-between text-[11px] font-mono"
+                v-if="inlineImageCompressionStats"
+                class="p-2.5 rounded-md bg-[#161b22] border border-[#30363d] flex items-center justify-between text-xs"
               >
-                <div class="flex items-center gap-2 text-cyan-300">
-                  <Sparkles class="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Kompresi: {{ coverCompressionStats.original }} &rarr; <strong class="text-white">{{ coverCompressionStats.compressed }}</strong></span>
+                <div class="flex items-center gap-2 text-[#8b949e]">
+                  <Sparkles class="w-3.5 h-3.5 text-[#58a6ff]" />
+                  <span>Kompresi: {{ inlineImageCompressionStats.original }} &rarr; <strong class="text-[#e6edf3]">{{ inlineImageCompressionStats.compressed }}</strong></span>
                 </div>
-                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
-                  Hemat {{ coverCompressionStats.reduction }}%
+                <span class="px-2 py-0.5 rounded-full bg-[#238636]/15 text-[#3fb950] text-[11px] font-medium">
+                  Hemat {{ inlineImageCompressionStats.reduction }}%
                 </span>
               </div>
-
-              <div v-if="coverUploadError" class="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-[11px] font-mono flex items-center gap-2">
-                <AlertTriangle class="w-3.5 h-3.5 shrink-0" />
-                <span>{{ coverUploadError }}</span>
-              </div>
             </div>
 
-            <div v-if="articleForm.cover_image" class="relative mt-2 rounded-xl overflow-hidden border border-white/10 bg-black/60 aspect-video max-h-48 group">
-              <img :src="articleForm.cover_image" alt="Cover Preview" class="w-full h-full object-cover" />
-              <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <button
-                  type="button"
-                  @click="resetCoverImage"
-                  class="px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white text-xs font-orbitron font-bold transition flex items-center gap-1 cursor-pointer"
-                >
-                  <Trash2 class="w-3.5 h-3.5" />
-                  <span>Ganti Cover</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Excerpt & Tags -->
-          <div>
-            <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">Ringkasan / Excerpt Singkat</label>
-            <textarea
-              v-model="articleForm.excerpt"
-              rows="2"
-              placeholder="Deskripsi ringkas yang muncul pada preview kartu warta..."
-              class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white font-mono text-xs outline-none transition resize-none"
-            ></textarea>
-          </div>
-
-          <div>
-            <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">Tags (Pisahkan dengan koma)</label>
-            <input
-              v-model="articleForm.tags"
-              type="text"
-              placeholder="ayodance, turnamen, gath, komunitas, tips"
-              class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white font-mono text-xs outline-none transition"
-            />
-          </div>
-
-          <!-- Dual Tab Content Editor -->
-          <div class="space-y-2 border-t border-white/10 pt-3">
-            <div class="flex items-center justify-between">
-              <label class="block font-orbitron text-gray-300 uppercase tracking-wider font-bold">Konten Artikel (Markdown) *</label>
-              <div class="flex items-center gap-1 bg-black/60 p-0.5 rounded-lg border border-white/5">
-                <button
-                  type="button"
-                  @click="articleEditorTab = 'edit'"
-                  :class="articleEditorTab === 'edit' ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'text-gray-400 hover:text-white'"
-                  class="px-2.5 py-1 rounded text-[11px] font-mono transition cursor-pointer"
-                >
-                  Tulis (Markdown)
-                </button>
-                <button
-                  type="button"
-                  @click="articleEditorTab = 'preview'"
-                  :class="articleEditorTab === 'preview' ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'text-gray-400 hover:text-white'"
-                  class="px-2.5 py-1 rounded text-[11px] font-mono transition cursor-pointer"
-                >
-                  Pratinjau Hasil
-                </button>
-              </div>
-            </div>
-
-            <!-- Markdown Toolbar (visible on edit tab) -->
-            <div v-if="articleEditorTab === 'edit'" class="flex items-center gap-1 flex-wrap p-2 rounded-xl bg-black/60 border border-white/5">
-              <button type="button" @click="insertMarkdown('bold')" class="p-1.5 rounded hover:bg-white/10 text-gray-300 hover:text-cyan-400 transition" title="Tebal">
-                <Bold class="w-3.5 h-3.5" />
-              </button>
-              <button type="button" @click="insertMarkdown('italic')" class="p-1.5 rounded hover:bg-white/10 text-gray-300 hover:text-cyan-400 transition" title="Miring">
-                <Italic class="w-3.5 h-3.5" />
-              </button>
-              <span class="w-px h-4 bg-white/10 mx-1"></span>
-              <button type="button" @click="insertMarkdown('h2')" class="p-1.5 rounded hover:bg-white/10 text-gray-300 hover:text-cyan-400 transition" title="Sub-Judul H2">
-                <Heading2 class="w-3.5 h-3.5" />
-              </button>
-              <button type="button" @click="insertMarkdown('h3')" class="p-1.5 rounded hover:bg-white/10 text-gray-300 hover:text-cyan-400 transition" title="Poin H3">
-                <Heading3 class="w-3.5 h-3.5" />
-              </button>
-              <span class="w-px h-4 bg-white/10 mx-1"></span>
-              <button type="button" @click="insertMarkdown('quote')" class="p-1.5 rounded hover:bg-white/10 text-gray-300 hover:text-cyan-400 transition" title="Kutipan">
-                <Quote class="w-3.5 h-3.5" />
-              </button>
-              <button type="button" @click="insertMarkdown('list')" class="p-1.5 rounded hover:bg-white/10 text-gray-300 hover:text-cyan-400 transition" title="Daftar List">
-                <List class="w-3.5 h-3.5" />
-              </button>
-              <button type="button" @click="insertMarkdown('link')" class="p-1.5 rounded hover:bg-white/10 text-gray-300 hover:text-cyan-400 transition" title="Tautan Link">
-                <LinkIcon class="w-3.5 h-3.5" />
-              </button>
-              <button type="button" @click="insertMarkdown('hr')" class="p-1.5 rounded hover:bg-white/10 text-gray-300 hover:text-cyan-400 transition" title="Garis Pemisah">
-                <Minus class="w-3.5 h-3.5" />
-              </button>
-              <span class="w-px h-4 bg-white/10 mx-1"></span>
-              <button
-                type="button"
-                @click="insertMarkdown('image')"
-                class="px-2 py-1 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 transition flex items-center gap-1 text-[11px] font-mono cursor-pointer"
-                title="Sisipkan Foto / Ilustrasi ke Paragraf"
-              >
-                <ImageIcon class="w-3.5 h-3.5" />
-                <span>+ Sisipkan Foto Inline</span>
-              </button>
-            </div>
-
-            <!-- Content Input Area -->
-            <textarea
-              v-show="articleEditorTab === 'edit'"
-              ref="articleContentInputRef"
-              v-model="articleForm.content"
-              rows="12"
-              placeholder="Tuliskan isi warta atau artikel lengkap di sini dengan format Markdown..."
-              class="w-full p-3 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white font-mono text-xs outline-none transition leading-relaxed"
-            ></textarea>
-
-            <!-- Content Live Preview Area -->
-            <div
-              v-show="articleEditorTab === 'preview'"
-              v-html="previewRenderedContent"
-              class="p-4 rounded-xl bg-black/60 border border-gray-800 min-h-[250px] max-h-[450px] overflow-y-auto font-sans"
-            ></div>
-          </div>
-
-          <div v-if="articleFormError" class="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center gap-2">
-            <AlertTriangle class="w-4 h-4 shrink-0" />
-            <span>{{ articleFormError }}</span>
-          </div>
-
-          <!-- Modal Action Buttons -->
-          <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-white/10 shrink-0">
-            <button
-              type="button"
-              @click="articleModalOpen = false"
-              class="w-full sm:w-auto px-4 py-2 rounded-xl border border-gray-700 text-gray-400 hover:text-white text-xs font-orbitron transition cursor-pointer text-center"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              :disabled="isSavingArticle || isUploadingCover"
-              class="w-full sm:w-auto px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-orbitron font-bold transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-[0_0_20px_rgba(0,255,255,0.3)]"
-            >
-              <RefreshCw v-if="isSavingArticle" class="w-3.5 h-3.5 animate-spin" />
-              <span>{{ isSavingArticle ? 'Menyimpan...' : (articleForm.id ? 'Perbarui Artikel' : 'Terbitkan Artikel') }}</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Modal: Confirm Delete Article -->
-    <div
-      v-if="deleteArticleModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in"
-    >
-      <div class="rounded-2xl border border-red-500/40 bg-[#0d121c] p-4 sm:p-6 w-full max-w-md shadow-2xl">
-        <h3 class="font-bold font-orbitron text-sm sm:text-base text-white mb-2">Hapus Artikel Warta?</h3>
-        <p class="text-xs text-gray-300 mb-2">Apakah Anda yakin ingin menghapus artikel warta berikut secara permanen?</p>
-        <div v-if="articleToDelete" class="p-3 rounded-xl bg-black/60 border border-white/10 mb-4 font-mono text-xs">
-          <div class="text-cyan-400 font-bold mb-1">{{ articleToDelete.title }}</div>
-          <div class="text-gray-500 text-[10px]">/article/{{ articleToDelete.slug }}</div>
-        </div>
-
-        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3">
-          <button
-            type="button"
-            @click="deleteArticleModalOpen = false"
-            class="w-full sm:w-auto px-4 py-2 rounded-xl border border-gray-700 text-gray-400 hover:text-white text-xs font-orbitron transition cursor-pointer text-center"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            @click="confirmDeleteArticle"
-            :disabled="isDeletingArticle"
-            class="w-full sm:w-auto px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-orbitron font-bold transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-          >
-            <RefreshCw v-if="isDeletingArticle" class="w-3.5 h-3.5 animate-spin" />
-            <span>{{ isDeletingArticle ? 'Menghapus...' : 'Ya, Hapus Artikel' }}</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal: Insert Inline Image -->
-    <div
-      v-if="insertImageModalOpen"
-      class="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in"
-      @click.self="insertImageModalOpen = false"
-    >
-      <div class="rounded-2xl border border-cyan-500/40 bg-[#0d121c] p-4 sm:p-6 w-full max-w-lg shadow-[0_0_50px_rgba(0,255,255,0.2)]">
-        <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-4">
-          <div class="flex items-center gap-2 text-cyan-400 font-orbitron font-bold text-sm">
-            <ImageIcon class="w-4 h-4" />
-            <span>SISIPKAN FOTO KE PARAGRAF ARTIKEL</span>
-          </div>
-          <button @click="insertImageModalOpen = false" class="text-gray-400 hover:text-white cursor-pointer">✕</button>
-        </div>
-
-        <div class="space-y-4 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="font-orbitron text-gray-300 font-bold uppercase tracking-wider">Sumber Foto</span>
-            <div class="flex items-center gap-1 bg-black/60 p-0.5 rounded-lg border border-white/5">
-              <button
-                type="button"
-                @click="inlineImageMode = 'upload'"
-                :class="inlineImageMode === 'upload' ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'text-gray-400 hover:text-white'"
-                class="px-2 py-0.5 rounded text-[10px] font-mono transition cursor-pointer flex items-center gap-1"
-              >
-                <Sparkles class="w-3 h-3" />
-                <span>Upload Auto-WebP</span>
-              </button>
-              <button
-                type="button"
-                @click="inlineImageMode = 'url'"
-                :class="inlineImageMode === 'url' ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'text-gray-400 hover:text-white'"
-                class="px-2 py-0.5 rounded text-[10px] font-mono transition cursor-pointer"
-              >
-                URL Gambar
-              </button>
-            </div>
-          </div>
-
-          <div v-if="inlineImageMode === 'upload'" class="space-y-2">
-            <div
-              v-if="!inlineImageUrl"
-              @dragover.prevent="inlineImageDragOver = true"
-              @dragleave.prevent="inlineImageDragOver = false"
-              @drop.prevent="handleInlineImageDrop"
-              :class="inlineImageDragOver ? 'border-cyan-400 bg-cyan-950/20' : 'border-gray-800 bg-black/40'"
-              class="border-2 border-dashed hover:border-cyan-500/60 rounded-xl p-4 text-center transition cursor-pointer relative"
-            >
+            <div v-else>
               <input
-                type="file"
-                accept="image/*"
-                @change="handleInlineImageFileSelect"
-                class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                v-model="inlineImageUrl"
+                type="url"
+                placeholder="https://images.unsplash.com/... atau URL foto"
+                class="gh-input w-full h-9 px-3 font-mono text-xs"
               />
-              <div v-if="isUploadingInlineImage" class="space-y-2 py-2">
-                <RefreshCw class="w-6 h-6 text-cyan-400 animate-spin mx-auto" />
-                <p class="text-xs font-mono text-cyan-300">Mengompresi ke WebP 16:9 &amp; mengunggah...</p>
-              </div>
-              <div v-else class="space-y-1 py-1">
-                <Upload class="w-6 h-6 text-cyan-400 mx-auto mb-1" />
-                <p class="text-xs font-orbitron text-gray-200">Tarik &amp; lepas foto atau <span class="text-cyan-400 underline">Pilih File</span></p>
-                <p class="text-[10px] font-mono text-gray-500">Otomatis di-convert ke WebP 16:9 ultra-ringan (~70KB).</p>
-              </div>
             </div>
 
-            <div
-              v-if="inlineImageCompressionStats"
-              class="p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 flex items-center justify-between text-[11px] font-mono"
-            >
-              <div class="flex items-center gap-2 text-cyan-300">
-                <Sparkles class="w-3.5 h-3.5 text-cyan-400" />
-                <span>Kompresi: {{ inlineImageCompressionStats.original }} &rarr; <strong class="text-white">{{ inlineImageCompressionStats.compressed }}</strong></span>
-              </div>
-              <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
-                Hemat {{ inlineImageCompressionStats.reduction }}%
-              </span>
+            <div>
+              <label class="block font-medium text-[#e6edf3] mb-1">Keterangan Foto (Caption)</label>
+              <input
+                v-model="inlineImageCaption"
+                type="text"
+                placeholder="Contoh: Suasana turnamen semifinal babak penyisihan"
+                class="gh-input w-full h-9 px-3 text-xs"
+              />
             </div>
-          </div>
 
-          <div v-else>
-            <input
-              v-model="inlineImageUrl"
-              type="url"
-              placeholder="https://images.unsplash.com/... atau URL foto"
-              class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white font-mono text-xs outline-none transition"
-            />
-          </div>
+            <div v-if="inlineImageUrl" class="relative rounded-md overflow-hidden border border-[#30363d] bg-[#010409] aspect-video max-h-40">
+              <img :src="inlineImageUrl" alt="Inline Image Preview" class="w-full h-full object-cover" />
+            </div>
 
-          <div>
-            <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">Keterangan Foto (Caption)</label>
-            <input
-              v-model="inlineImageCaption"
-              type="text"
-              placeholder="Contoh: Suasana turnamen semifinal babak penyisihan"
-              class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white font-mono text-xs outline-none transition"
-            />
-          </div>
+            <div v-if="inlineImageError" class="p-2.5 rounded-md bg-[#f85149]/10 border border-[#f85149]/40 text-[#ff7b72] text-xs flex items-center gap-2">
+              <AlertTriangle class="w-3.5 h-3.5 shrink-0" />
+              <span>{{ inlineImageError }}</span>
+            </div>
 
-          <div v-if="inlineImageUrl" class="relative rounded-xl overflow-hidden border border-white/10 bg-black/60 aspect-video max-h-40">
-            <img :src="inlineImageUrl" alt="Inline Image Preview" class="w-full h-full object-cover" />
-          </div>
-
-          <div v-if="inlineImageError" class="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-[11px] font-mono flex items-center gap-2">
-            <AlertTriangle class="w-3.5 h-3.5 shrink-0" />
-            <span>{{ inlineImageError }}</span>
-          </div>
-
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
-            <button
-              type="button"
-              @click="insertImageModalOpen = false"
-              class="px-4 py-2 rounded-xl border border-gray-700 text-gray-400 hover:text-white text-xs font-orbitron transition cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="button"
-              @click="confirmInsertInlineImage"
-              :disabled="!inlineImageUrl.trim() || isUploadingInlineImage"
-              class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-orbitron font-bold transition flex items-center gap-2 disabled:opacity-50 cursor-pointer shadow-[0_0_15px_rgba(0,255,255,0.3)]"
-            >
-              <Plus class="w-3.5 h-3.5" />
-              <span>Sisipkan ke Artikel</span>
-            </button>
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-[#30363d]">
+              <button
+                type="button"
+                @click="insertImageModalOpen = false"
+                class="gh-btn h-8 px-4 text-xs cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                @click="confirmInsertInlineImage"
+                :disabled="!inlineImageUrl.trim() || isUploadingInlineImage"
+                class="gh-btn-primary h-8 px-4 text-xs inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                <Plus class="w-3.5 h-3.5" />
+                <span>Sisipkan ke Artikel</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </Teleport>
   </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/assets/admin-primer.css';
 import { ref, watch, nextTick, onMounted } from 'vue';
 import {
   Shield,
@@ -127,46 +128,47 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <div
-    class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-cover bg-center"
-    style="background: radial-gradient(circle at center, rgba(14,24,45,0.85) 0%, rgba(7,9,14,0.98) 100%);"
-  >
-    <div class="absolute inset-0 bg-[linear-gradient(rgba(0,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none"></div>
-
-    <div class="w-full max-w-md relative z-10">
-      <div class="rounded-2xl border border-cyan-500/30 bg-[#0d131f]/90 backdrop-blur-xl p-8 shadow-[0_0_50px_rgba(0,255,255,0.1)]">
-        <div class="text-center mb-8">
-          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 mb-3 text-cyan-400 shadow-[0_0_20px_rgba(0,255,255,0.2)]">
-            <Shield class="w-7 h-7" />
-          </div>
-          <h1 class="text-3xl font-extrabold font-orbitron tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-fuchsia-400">
-            ADMIN XFIVE
-          </h1>
-          <p class="text-xs text-gray-400 mt-1 uppercase tracking-widest font-mono">Control Center v3.0</p>
+  <div class="admin-primer min-h-screen bg-[#0d1117] text-[#e6edf3] flex flex-col items-center justify-center px-4 py-8">
+    <div class="w-full max-w-[380px]">
+      <!-- Header Brand Mark -->
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#161b22] border border-[#30363d] mb-3 text-[#e6edf3]">
+          <Shield class="w-6 h-6 text-[#58a6ff]" />
         </div>
+        <h1 class="text-xl font-semibold text-[#e6edf3] tracking-tight">
+          Sign in to XFIVE Admin
+        </h1>
+        <p class="text-xs text-[#8b949e] mt-1">
+          Panel Administrasi Komunitas Resmi
+        </p>
+      </div>
 
-        <div v-if="loginError" class="mb-5 p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 text-xs flex items-center gap-2">
-          <AlertTriangle class="w-4 h-4 flex-shrink-0 text-red-400" />
-          <span>{{ loginError }}</span>
-        </div>
+      <!-- Error Alert -->
+      <div
+        v-if="loginError"
+        class="mb-4 p-3 rounded-md bg-[#f85149]/10 border border-[#f85149]/40 text-[#ff7b72] text-xs flex items-start gap-2"
+      >
+        <AlertTriangle class="w-4 h-4 shrink-0 text-[#f85149] mt-0.5" />
+        <span>{{ loginError }}</span>
+      </div>
 
-        <form @submit.prevent="handleSubmit" class="space-y-5">
+      <!-- GitHub Sign-In Card -->
+      <div class="rounded-md border border-[#30363d] bg-[#161b22] p-5 space-y-4">
+        <form @submit.prevent="handleSubmit" class="space-y-4">
           <div>
-            <label class="block text-xs font-orbitron uppercase tracking-wider text-cyan-300 mb-2">Username</label>
+            <label class="block text-xs font-medium text-[#e6edf3] mb-1.5">Username</label>
             <input
               v-model="username"
               type="text"
               placeholder="Masukkan username admin"
               autocomplete="username"
               required
-              class="w-full px-4 py-3 rounded-xl bg-black/60 border border-cyan-500/20 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 text-white text-sm outline-none transition"
+              class="gh-input w-full px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <div class="flex justify-between items-center mb-2">
-              <label class="block text-xs font-orbitron uppercase tracking-wider text-fuchsia-300">Password</label>
-            </div>
+            <label class="block text-xs font-medium text-[#e6edf3] mb-1.5">Password</label>
             <div class="relative">
               <input
                 v-model="password"
@@ -174,12 +176,13 @@ const handleSubmit = async () => {
                 placeholder="Masukkan password admin"
                 autocomplete="current-password"
                 required
-                class="w-full px-4 py-3 rounded-xl bg-black/60 border border-fuchsia-500/20 focus:border-fuchsia-400 focus:ring-1 focus:ring-fuchsia-400 text-white text-sm outline-none transition pr-11"
+                class="gh-input w-full px-3 py-2 text-sm pr-10"
               />
               <button
                 type="button"
                 @click="showPassword = !showPassword"
-                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition cursor-pointer"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8b949e] hover:text-[#e6edf3] transition cursor-pointer p-1"
+                aria-label="Toggle password visibility"
               >
                 <EyeOff v-if="showPassword" class="w-4 h-4" />
                 <Eye v-else class="w-4 h-4" />
@@ -187,55 +190,57 @@ const handleSubmit = async () => {
             </div>
           </div>
 
-          <div class="rounded-xl border border-cyan-500/30 bg-black/60 p-3.5 space-y-2">
-            <div class="flex items-center justify-between text-xs font-orbitron">
-              <span class="text-cyan-300 font-bold flex items-center gap-1.5 text-[11px]">
-                <Shield class="w-3.5 h-3.5 text-cyan-400" />
-                <span>Verifikasi Cloudflare Anti-Bot</span>
+          <!-- Turnstile Verification -->
+          <div class="rounded-md border border-[#30363d] bg-[#0d1117] p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-[#8b949e] font-medium flex items-center gap-1.5 text-[11px]">
+                <Shield class="w-3.5 h-3.5 text-[#58a6ff]" />
+                <span>Verifikasi Keamanan</span>
               </span>
-              <span v-if="adminTurnstileToken" class="text-emerald-400 font-mono font-bold text-[10px] flex items-center gap-1">
-                <CheckCircle class="w-3 h-3 text-emerald-400" /> TERVERIFIKASI
+              <span v-if="adminTurnstileToken" class="text-[#3fb950] font-mono text-[11px] flex items-center gap-1">
+                <CheckCircle class="w-3 h-3" /> Verified
               </span>
-              <span v-else-if="adminTurnstileStatus === 'error'" class="text-rose-400 font-mono font-bold text-[10px] flex items-center gap-1">
-                <AlertTriangle class="w-3 h-3 text-rose-400" /> PERIKSA KONEKSI
+              <span v-else-if="adminTurnstileStatus === 'error'" class="text-[#f85149] font-mono text-[11px] flex items-center gap-1">
+                <AlertTriangle class="w-3 h-3" /> Error
               </span>
             </div>
 
-            <div id="admin-turnstile-container" class="flex justify-center items-center min-h-[65px] my-1"></div>
+            <div id="admin-turnstile-container" class="flex justify-center items-center min-h-[65px]"></div>
 
             <div v-if="adminTurnstileStatus === 'error'" class="text-center space-y-1">
-              <p class="text-[10px] text-rose-400 font-mono">
+              <p class="text-[11px] text-[#f85149]">
                 {{ adminTurnstileError || 'Gagal memuat verifikasi Turnstile.' }}
               </p>
               <button
                 type="button"
                 @click="resetAdminTurnstile(); ensureAdminTurnstile()"
-                class="text-[10px] text-cyan-400 hover:underline font-mono inline-flex items-center gap-1 cursor-pointer"
+                class="text-[11px] text-[#58a6ff] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
-                <RefreshCw class="w-2.5 h-2.5" /> Muat Ulang Widget
+                <RefreshCw class="w-3 h-3" /> Muat Ulang Widget
               </button>
             </div>
-            <p v-else-if="!adminTurnstileToken" class="text-[10px] text-gray-400 font-mono text-center flex items-center justify-center gap-1">
-              <RefreshCw class="w-2.5 h-2.5 animate-spin text-cyan-400" />
-              <span>Cloudflare sedang memverifikasi browser Anda...</span>
+            <p v-else-if="!adminTurnstileToken" class="text-[11px] text-[#8b949e] text-center flex items-center justify-center gap-1.5">
+              <RefreshCw class="w-3 h-3 animate-spin text-[#58a6ff]" />
+              <span>Memverifikasi browser Anda...</span>
             </p>
           </div>
 
           <button
             type="submit"
             :disabled="loginLoading"
-            class="w-full py-3.5 rounded-xl font-orbitron font-bold text-sm tracking-widest uppercase bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black shadow-[0_0_25px_rgba(0,255,255,0.3)] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            class="gh-btn-primary w-full py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >
             <RefreshCw v-if="loginLoading" class="w-4 h-4 animate-spin" />
-            <span>{{ loginLoading ? 'Mengautentikasi...' : 'Masuk Control Panel' }}</span>
+            <span>{{ loginLoading ? 'Signing in...' : 'Sign in' }}</span>
           </button>
         </form>
+      </div>
 
-        <div class="mt-6 text-center">
-          <router-link to="/" class="text-xs text-gray-500 hover:text-cyan-400 transition font-mono flex items-center justify-center gap-1">
-            ← Kembali ke Beranda
-          </router-link>
-        </div>
+      <!-- Footer Callout Box -->
+      <div class="mt-4 rounded-md border border-[#30363d] bg-[#0d1117] px-4 py-3 text-center">
+        <router-link to="/" class="text-xs text-[#58a6ff] hover:underline">
+          ← Kembali ke Beranda Publik
+        </router-link>
       </div>
     </div>
   </div>

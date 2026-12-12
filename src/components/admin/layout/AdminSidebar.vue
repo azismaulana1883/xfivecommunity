@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, type Component } from 'vue';
 import {
   X,
   User,
@@ -33,6 +34,20 @@ interface CountsProp {
   registrations?: number;
 }
 
+interface NavItem {
+  key: AdminTab;
+  label: string;
+  fullLabel: string;
+  icon: Component;
+  countKey?: keyof CountsProp;
+  badgeText?: string;
+}
+
+interface NavGroup {
+  section: string;
+  items: NavItem[];
+}
+
 const props = withDefaults(
   defineProps<{
     activeTab: AdminTab;
@@ -56,6 +71,62 @@ const emit = defineEmits<{
 
 const { currentUser, allowedTabs } = useAdminAuth();
 
+const navGroups: NavGroup[] = [
+  {
+    section: 'Main',
+    items: [
+      { key: 'dashboard', label: 'Overview', fullLabel: 'Overview & Statistics', icon: Activity },
+      { key: 'members', label: 'Members', fullLabel: 'Database Members', icon: Users, countKey: 'members' },
+      { key: 'registrations', label: 'Registrasi', fullLabel: 'Audit Registrasi', icon: ShieldCheck, countKey: 'registrations' },
+      { key: 'verify', label: 'Verifikasi', fullLabel: 'Verifikasi Member', icon: UserCheck },
+      { key: 'blacklist', label: 'Blacklist / Out', fullLabel: 'Blacklist & Outlist', icon: UserX, countKey: 'blacklist' }
+    ]
+  },
+  {
+    section: 'Community',
+    items: [
+      { key: 'meetup', label: 'Meetup', fullLabel: 'Meet Up Management', icon: MapPin, countKey: 'meetups' },
+      { key: 'gacha', label: 'Gacha Meetup', fullLabel: 'Gacha Reward & Point', icon: Gift, badgeText: 'POINT' },
+      { key: 'gallery', label: 'Gallery', fullLabel: 'Gallery Meet Up', icon: Camera, countKey: 'gallery' },
+      { key: 'articles', label: 'Articles', fullLabel: 'XFIVE Articles', icon: BookOpen, countKey: 'articles' },
+      { key: 'faq', label: 'FAQ', fullLabel: 'FAQ Management', icon: HelpCircle, countKey: 'faqs' }
+    ]
+  },
+  {
+    section: 'System',
+    items: [
+      { key: 'staff', label: 'Dewan Staff', fullLabel: 'Dewan Staff & RBAC', icon: Crown, countKey: 'staff' }
+    ]
+  }
+];
+
+const visibleGroups = computed(() =>
+  navGroups
+    .map((group) => ({
+      section: group.section,
+      items: group.items.filter((item) => allowedTabs.value.includes(item.key))
+    }))
+    .filter((group) => group.items.length > 0)
+);
+
+const canOpenHistory = computed(() =>
+  ['superadmin', 'owner', 'admin', 'leader', 'vice_leader'].includes((currentUser.role || '').toLowerCase())
+);
+
+const roleBadgeClass = computed(() => {
+  const r = (currentUser.role || '').toLowerCase();
+  if (r === 'superadmin' || r === 'owner' || r === 'admin') {
+    return 'bg-[#f85149]/10 text-[#ff7b72] border-[#f85149]/30';
+  }
+  if (r === 'leader' || r === 'vice_leader') {
+    return 'bg-[#d29922]/10 text-[#e3b341] border-[#d29922]/30';
+  }
+  if (r === 'staff_tester') {
+    return 'bg-[#2f81f7]/10 text-[#58a6ff] border-[#2f81f7]/30';
+  }
+  return 'bg-[#8957e5]/10 text-[#d2a8ff] border-[#8957e5]/30';
+});
+
 const handleTabClick = (tab: AdminTab) => {
   emit('switchTab', tab);
   emit('update:isOpen', false);
@@ -69,61 +140,64 @@ const handleOpenHistory = () => {
 
 <template>
   <div>
-    <!-- Mobile Backdrop -->
+    <!-- Mobile & Tablet Backdrop -->
     <div
       v-if="isOpen"
       @click="emit('update:isOpen', false)"
-      class="lg:hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm transition-opacity animate-fade-in"
+      class="lg:hidden fixed inset-0 z-40 bg-black/70 transition-opacity"
     ></div>
 
-    <!-- Sidebar Element -->
+    <!-- GitHub Primer Inset Sidebar -->
     <aside
-      class="bg-[#0a0e17] border-r border-white/5 flex flex-col fixed inset-y-0 left-0 z-50 transition-all duration-300 ease-in-out select-none shadow-2xl"
+      class="bg-[#010409] border-r border-[#30363d] flex flex-col fixed inset-y-0 left-0 z-50 transition-all duration-200 ease-in-out select-none"
       :class="[
-        isOpen ? 'translate-x-0 shadow-[0_0_50px_rgba(0,255,255,0.2)]' : '-translate-x-full lg:translate-x-0',
-        isCollapsed ? 'w-20' : 'w-64'
+        isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
+        isCollapsed ? 'w-16' : 'w-[260px]'
       ]"
     >
-      <!-- Header / Logo -->
+      <!-- Top Brand Bar -->
       <div
-        class="border-b border-white/5 flex items-center transition-all duration-300"
-        :class="isCollapsed ? 'p-3 flex-col gap-2 justify-center' : 'p-5 justify-between'"
+        class="h-14 border-b border-[#21262d] flex items-center shrink-0"
+        :class="isCollapsed ? 'justify-center px-2' : 'justify-between px-4'"
       >
-        <div v-if="!isCollapsed" class="min-w-0">
-          <h2 class="text-xl font-black font-orbitron tracking-wider text-cyan-400 truncate">
-            ADMIN<span class="text-pink-500">X5</span>
-          </h2>
-          <p class="text-[10px] text-gray-500 font-mono tracking-widest mt-0.5">Control Panel</p>
-        </div>
-        <div v-else class="text-center">
-          <span class="text-base font-black font-orbitron tracking-wider text-cyan-400">
-            A<span class="text-pink-500">X5</span>
-          </span>
+        <div v-if="!isCollapsed" class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-md bg-[#21262d] border border-[#30363d] flex items-center justify-center text-[#e6edf3] font-bold text-xs shrink-0">
+            X5
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-[#e6edf3] leading-none truncate">
+              XFIVE Admin
+            </div>
+            <div class="text-[11px] text-[#8b949e] mt-1 leading-none">
+              Control Panel
+            </div>
+          </div>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <span
-            v-if="!isCollapsed"
-            class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]"
-            title="Server Online"
-          ></span>
+        <button
+          v-if="isCollapsed"
+          type="button"
+          @click="emit('update:isCollapsed', false)"
+          class="hidden lg:flex w-8 h-8 rounded-md bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] items-center justify-center text-[#8b949e] hover:text-[#e6edf3] transition cursor-pointer"
+          title="Perluas Sidebar"
+        >
+          <ChevronRight class="w-4 h-4" />
+        </button>
 
-          <!-- Desktop Collapse / Expand Toggle Button -->
+        <div v-else class="flex items-center gap-1.5">
           <button
             type="button"
-            @click="emit('update:isCollapsed', !isCollapsed)"
-            class="hidden lg:flex p-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/15 border border-white/5 hover:border-cyan-500/30 text-gray-400 hover:text-cyan-400 transition cursor-pointer"
-            :title="isCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'"
+            @click="emit('update:isCollapsed', true)"
+            class="hidden lg:flex w-7 h-7 rounded-md hover:bg-[#21262d] text-[#8b949e] hover:text-[#e6edf3] items-center justify-center transition cursor-pointer"
+            title="Ciutkan Sidebar"
           >
-            <ChevronRight v-if="isCollapsed" class="w-4 h-4" />
-            <ChevronLeft v-else class="w-4 h-4" />
+            <ChevronLeft class="w-4 h-4" />
           </button>
 
-          <!-- Mobile Close Button -->
           <button
             type="button"
             @click="emit('update:isOpen', false)"
-            class="lg:hidden p-1.5 rounded-lg bg-white/5 text-gray-400 hover:text-white cursor-pointer ml-1"
+            class="lg:hidden w-7 h-7 rounded-md hover:bg-[#21262d] text-[#8b949e] hover:text-[#e6edf3] flex items-center justify-center cursor-pointer"
             title="Tutup Menu"
           >
             <X class="w-4 h-4" />
@@ -131,47 +205,35 @@ const handleOpenHistory = () => {
         </div>
       </div>
 
-      <!-- Current User Profile Card -->
+      <!-- Signed-in Account Box -->
       <div
-        class="border-b border-white/5 bg-black/30 transition-all duration-300"
-        :class="isCollapsed ? 'p-2.5 flex justify-center' : 'px-5 py-3'"
+        class="border-b border-[#21262d] shrink-0"
+        :class="isCollapsed ? 'py-2.5 flex justify-center' : 'px-3.5 py-2.5'"
       >
-        <div class="flex items-center gap-2" :class="isCollapsed ? 'justify-center' : ''">
+        <div class="flex items-center gap-2.5" :class="isCollapsed ? 'justify-center' : ''">
           <div
-            class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 flex-shrink-0 relative cursor-default"
+            class="w-7 h-7 rounded-full bg-[#161b22] border border-[#30363d] flex items-center justify-center text-[#8b949e] shrink-0"
             :title="`@${currentUser.username || 'Admin'} (${currentUser.role || 'Staff'})`"
           >
-            <User class="w-4 h-4" />
-            <!-- Tiny indicator in collapsed mode -->
-            <span
-              v-if="isCollapsed"
-              class="w-2 h-2 rounded-full absolute -top-0.5 -right-0.5"
-              :class="{
-                'bg-pink-500 shadow-[0_0_6px_#ec4899]': currentUser.role === 'superadmin' || currentUser.role === 'owner' || currentUser.role === 'admin',
-                'bg-amber-400 shadow-[0_0_6px_#f59e0b]': currentUser.role === 'leader' || currentUser.role === 'vice_leader',
-                'bg-cyan-400 shadow-[0_0_6px_#06b6d4]': currentUser.role === 'staff_tester',
-                'bg-purple-400 shadow-[0_0_6px_#a855f7]': currentUser.role === 'staff_meet',
-              }"
-            ></span>
+            <User class="w-3.5 h-3.5" />
           </div>
 
           <div v-if="!isCollapsed" class="min-w-0 flex-1">
-            <div class="text-xs font-bold font-orbitron text-white truncate">
-              {{ currentUser.username || 'Admin' }}
+            <div class="text-xs font-semibold text-[#e6edf3] truncate leading-tight">
+              @{{ currentUser.username || 'Admin' }}
             </div>
-            <div class="flex items-center gap-1 mt-0.5">
+            <div class="flex items-center gap-1.5 mt-1 flex-wrap">
               <span
-                class="text-[9px] uppercase font-mono px-1.5 py-0.2 rounded font-bold"
-                :class="{
-                  'bg-pink-500/20 text-pink-300 border border-pink-500/40': currentUser.role === 'superadmin' || currentUser.role === 'owner' || currentUser.role === 'admin',
-                  'bg-amber-500/20 text-amber-300 border border-amber-500/40': currentUser.role === 'leader' || currentUser.role === 'vice_leader',
-                  'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40': currentUser.role === 'staff_tester',
-                  'bg-purple-500/20 text-purple-300 border border-purple-500/40': currentUser.role === 'staff_meet',
-                }"
+                class="text-[10px] uppercase font-medium px-1.5 py-0.5 rounded-full border leading-none"
+                :class="roleBadgeClass"
               >
                 {{ (currentUser.role || 'Staff').replace('_', ' ') }}
               </span>
-              <span v-if="currentUser.tester_name" class="text-[9px] text-purple-300 font-mono truncate" :title="'Tester: ' + getTesterDisplayName(currentUser.tester_name)">
+              <span
+                v-if="currentUser.tester_name"
+                class="text-[11px] text-[#8b949e] truncate"
+                :title="'Tester: ' + getTesterDisplayName(currentUser.tester_name)"
+              >
                 {{ getTesterDisplayName(currentUser.tester_name) }}
               </span>
             </div>
@@ -179,292 +241,106 @@ const handleOpenHistory = () => {
         </div>
       </div>
 
-      <!-- Navigation Links -->
-      <nav class="flex-1 p-2 sm:p-3 space-y-1.5 overflow-y-auto custom-scrollbar">
-        <!-- Overview & Stats -->
-        <button
-          v-if="allowedTabs.includes('dashboard')"
-          @click="handleTabClick('dashboard')"
-          :class="[
-            activeTab === 'dashboard' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-400 shadow-[0_0_12px_rgba(0,255,255,0.15)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? 'Overview & Statistics' : undefined"
-        >
-          <Activity class="w-4 h-4 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">Overview &amp; Stats</span>
-        </button>
-
-        <!-- Database Records -->
-        <button
-          v-if="allowedTabs.includes('members')"
-          @click="handleTabClick('members')"
-          :class="[
-            activeTab === 'members' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-400 shadow-[0_0_12px_rgba(0,255,255,0.15)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? `Database Records (${counts.members ?? 0})` : undefined"
-        >
-          <Users class="w-4 h-4 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">Database Records</span>
-          <span
-            v-if="!isCollapsed && counts.members !== undefined"
-            class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/40 border border-white/10 text-gray-400"
-          >
-            {{ counts.members }}
-          </span>
-          <span
-            v-else-if="isCollapsed && counts.members !== undefined && counts.members > 0"
-            class="absolute top-1 right-1 w-2 h-2 rounded-full bg-cyan-400"
-          ></span>
-        </button>
-
-        <!-- Blacklist / Outlist -->
-        <button
-          v-if="allowedTabs.includes('blacklist')"
-          @click="handleTabClick('blacklist')"
-          :class="[
-            activeTab === 'blacklist' ? 'bg-red-500/15 text-red-400 border-red-400 shadow-[0_0_12px_rgba(239,68,68,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? `Blacklist / Outlist (${counts.blacklist ?? 0})` : undefined"
-        >
-          <UserX class="w-4 h-4 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">Blacklist / Outlist</span>
-          <span
-            v-if="!isCollapsed && counts.blacklist !== undefined"
-            class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-red-950/60 border border-red-500/30 text-red-400"
-          >
-            {{ counts.blacklist }}
-          </span>
-        </button>
-
-        <!-- FAQ Management -->
-        <button
-          v-if="allowedTabs.includes('faq')"
-          @click="handleTabClick('faq')"
-          :class="[
-            activeTab === 'faq' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-400 shadow-[0_0_12px_rgba(0,255,255,0.15)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? `FAQ Management (${counts.faqs ?? 0})` : undefined"
-        >
-          <HelpCircle class="w-4 h-4 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">FAQ Management</span>
-          <span
-            v-if="!isCollapsed && counts.faqs !== undefined"
-            class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 text-cyan-400"
-          >
-            {{ counts.faqs }}
-          </span>
-        </button>
-
-        <!-- Meet Up Management -->
-        <button
-          v-if="allowedTabs.includes('meetup')"
-          @click="handleTabClick('meetup')"
-          :class="[
-            activeTab === 'meetup' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-400 shadow-[0_0_12px_rgba(0,255,255,0.15)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? `Meet Up Management (${counts.meetups ?? 0})` : undefined"
-        >
-          <MapPin class="w-4 h-4 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">Meet Up Management</span>
-          <span
-            v-if="!isCollapsed && counts.meetups !== undefined"
-            class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 text-cyan-400"
-          >
-            {{ counts.meetups }}
-          </span>
-        </button>
-
-        <!-- Gallery Meet Up -->
-        <button
-          v-if="allowedTabs.includes('gallery')"
-          @click="handleTabClick('gallery')"
-          :class="[
-            activeTab === 'gallery' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-400 shadow-[0_0_15px_rgba(0,255,255,0.15)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? `Gallery Meet Up (${counts.gallery ?? 0})` : undefined"
-        >
-          <Camera class="w-4 h-4 text-cyan-400 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">Gallery Meet Up</span>
-          <span
-            v-if="!isCollapsed && counts.gallery !== undefined"
-            class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 text-cyan-400"
-          >
-            {{ counts.gallery }}
-          </span>
-        </button>
-
-        <!-- Verifikasi Member -->
-        <button
-          v-if="allowedTabs.includes('verify')"
-          @click="handleTabClick('verify')"
-          :class="[
-            activeTab === 'verify' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-400 shadow-[0_0_12px_rgba(0,255,255,0.15)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? 'Verifikasi Member Cepat' : undefined"
-        >
-          <UserCheck class="w-4 h-4 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">Verifikasi Member</span>
-        </button>
-
-        <!-- XFIVE Articles -->
-        <button
-          v-if="allowedTabs.includes('articles')"
-          @click="handleTabClick('articles')"
-          :class="[
-            activeTab === 'articles' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-400 shadow-[0_0_12px_rgba(0,255,255,0.15)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? `XFIVE Articles (${counts.articles ?? 0})` : undefined"
-        >
-          <BookOpen class="w-4 h-4 text-cyan-400 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">XFIVE Articles</span>
-          <span
-            v-if="!isCollapsed && counts.articles !== undefined"
-            class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 text-cyan-400"
-          >
-            {{ counts.articles }}
-          </span>
-        </button>
-
-        <!-- Dewan Staff & RBAC -->
-        <button
-          v-if="allowedTabs.includes('staff')"
-          @click="handleTabClick('staff')"
-          :class="[
-            activeTab === 'staff' ? 'bg-pink-500/15 text-pink-400 border-pink-400 shadow-[0_0_12px_rgba(236,72,153,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? `Dewan Staff & RBAC (${counts.staff ?? 0})` : undefined"
-        >
-          <Crown class="w-4 h-4 text-pink-400 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">Dewan Staff &amp; RBAC</span>
-          <span
-            v-if="!isCollapsed && counts.staff !== undefined"
-            class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-pink-950/60 border border-pink-500/30 text-pink-400"
-          >
-            {{ counts.staff }}
-          </span>
-        </button>
-
-        <!-- Audit Registrasi -->
-        <button
-          v-if="allowedTabs.includes('registrations')"
-          @click="handleTabClick('registrations')"
-          :class="[
-            activeTab === 'registrations' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-400 shadow-[0_0_15px_rgba(0,255,255,0.15)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? `Audit Registrasi (${counts.registrations ?? 0})` : undefined"
-        >
-          <ShieldCheck class="w-4 h-4 text-cyan-400 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">Audit Registrasi</span>
-          <span
-            v-if="!isCollapsed && counts.registrations !== undefined"
-            class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 text-cyan-400"
-          >
-            {{ counts.registrations }}
-          </span>
-        </button>
-
-        <!-- Hadiah Gacha Meetup -->
-        <button
-          v-if="allowedTabs.includes('gacha')"
-          @click="handleTabClick('gacha')"
-          :class="[
-            activeTab === 'gacha' ? 'bg-amber-500/15 text-amber-400 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.2)]' : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? 'Gacha Reward & Point System' : undefined"
-        >
-          <Gift class="w-4 h-4 text-amber-400 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">Gacha Meetup</span>
-          <span
+      <!-- Navigation ActionList -->
+      <nav class="flex-1 px-2.5 py-3 space-y-4 overflow-y-auto">
+        <div v-for="group in visibleGroups" :key="group.section" class="space-y-0.5">
+          <div
             v-if="!isCollapsed"
-            class="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-500/30 text-amber-400"
+            class="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#6e7681]"
           >
-            POINT
-          </span>
-        </button>
-
-        <!-- Riwayat Nickname Action Modal Button -->
-        <button
-          v-if="currentUser.role === 'superadmin' || currentUser.role === 'leader' || currentUser.role === 'vice_leader'"
-          @click="handleOpenHistory"
-          :class="[
-            'text-gray-400 hover:text-cyan-400 hover:bg-white/5 border-transparent',
-            isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-          ]"
-          class="w-full flex items-center rounded-xl text-xs font-bold font-orbitron tracking-wide border-l-2 transition cursor-pointer relative group"
-          :title="isCollapsed ? 'Riwayat Nickname Member' : undefined"
-        >
-          <History class="w-4 h-4 text-cyan-400 shrink-0" />
-          <span v-if="!isCollapsed" class="truncate">Riwayat Nickname</span>
-        </button>
-
-        <!-- Bottom Divider Actions -->
-        <div class="pt-3 border-t border-white/5 space-y-1">
-          <router-link
-            to="/"
-            :class="[
-              'text-gray-400 hover:text-cyan-300 hover:bg-white/5',
-              isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
-            ]"
-            class="w-full flex items-center rounded-xl text-xs font-mono transition cursor-pointer"
-            :title="isCollapsed ? 'Lihat Website' : undefined"
-          >
-            <ExternalLink class="w-4 h-4 shrink-0" />
-            <span v-if="!isCollapsed" class="truncate">Lihat Website</span>
-          </router-link>
+            {{ group.section }}
+          </div>
+          <div v-else class="border-t border-[#21262d] mx-1.5 my-1.5 first:hidden"></div>
 
           <button
+            v-for="item in group.items"
+            :key="item.key"
             type="button"
-            @click="emit('logout')"
+            @click="handleTabClick(item.key)"
+            class="w-full relative flex items-center rounded-md text-[13px] transition-colors cursor-pointer group"
             :class="[
-              'text-red-400 hover:text-red-300 hover:bg-red-500/10',
-              isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3.5 py-2.5 text-left'
+              activeTab === item.key
+                ? 'bg-[#b1bac4]/[0.12] text-[#e6edf3] font-semibold'
+                : 'text-[#8b949e] hover:text-[#e6edf3] hover:bg-[#b1bac4]/[0.07] font-medium',
+              isCollapsed ? 'justify-center h-9 px-0' : 'gap-2.5 px-2.5 py-1.5 text-left'
             ]"
-            class="w-full flex items-center rounded-xl text-xs font-mono transition cursor-pointer"
-            :title="isCollapsed ? 'Logout Session' : undefined"
+            :title="isCollapsed ? item.fullLabel : undefined"
           >
-            <LogOut class="w-4 h-4 shrink-0" />
-            <span v-if="!isCollapsed" class="truncate">Logout</span>
+            <!-- GitHub Primer Active Left Rail -->
+            <span
+              v-if="activeTab === item.key && !isCollapsed"
+              class="absolute -left-2.5 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#2f81f7]"
+            ></span>
+
+            <component
+              :is="item.icon"
+              class="w-4 h-4 shrink-0"
+              :class="activeTab === item.key ? 'text-[#e6edf3]' : 'text-[#8b949e] group-hover:text-[#e6edf3]'"
+            />
+
+            <span v-if="!isCollapsed" class="flex-1 leading-5 whitespace-nowrap">
+              {{ item.label }}
+            </span>
+
+            <span
+              v-if="!isCollapsed && item.countKey && counts[item.countKey] !== undefined"
+              class="gh-counter"
+            >
+              {{ counts[item.countKey] }}
+            </span>
+            <span
+              v-else-if="!isCollapsed && item.badgeText"
+              class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[#d29922]/15 text-[#e3b341] border border-[#d29922]/30 leading-none"
+            >
+              {{ item.badgeText }}
+            </span>
+          </button>
+        </div>
+
+        <!-- Secondary Utility Action -->
+        <div v-if="canOpenHistory" class="pt-2 border-t border-[#21262d] space-y-0.5">
+          <div
+            v-if="!isCollapsed"
+            class="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-[#6e7681]"
+          >
+            Tools
+          </div>
+          <button
+            type="button"
+            @click="handleOpenHistory"
+            class="w-full flex items-center rounded-md text-[13px] font-medium text-[#8b949e] hover:text-[#e6edf3] hover:bg-[#b1bac4]/[0.07] transition-colors cursor-pointer"
+            :class="isCollapsed ? 'justify-center h-9 px-0' : 'gap-2.5 px-2.5 py-1.5 text-left'"
+            :title="isCollapsed ? 'Riwayat Nickname Member' : undefined"
+          >
+            <History class="w-4 h-4 shrink-0" />
+            <span v-if="!isCollapsed" class="whitespace-nowrap">Riwayat Nickname</span>
           </button>
         </div>
       </nav>
+
+      <!-- Footer Links -->
+      <div class="p-2.5 border-t border-[#21262d] space-y-1 shrink-0 bg-[#010409]">
+        <router-link
+          to="/"
+          class="w-full flex items-center rounded-md text-[13px] font-medium text-[#8b949e] hover:text-[#e6edf3] hover:bg-[#b1bac4]/[0.07] transition-colors cursor-pointer"
+          :class="isCollapsed ? 'justify-center h-9 px-0' : 'gap-2.5 px-2.5 py-1.5 text-left'"
+          :title="isCollapsed ? 'Lihat Website Publik' : undefined"
+        >
+          <ExternalLink class="w-4 h-4 shrink-0" />
+          <span v-if="!isCollapsed" class="whitespace-nowrap">Lihat Website</span>
+        </router-link>
+
+        <button
+          type="button"
+          @click="emit('logout')"
+          class="w-full flex items-center rounded-md text-[13px] font-medium text-[#f85149] hover:bg-[#f85149]/10 transition-colors cursor-pointer"
+          :class="isCollapsed ? 'justify-center h-9 px-0' : 'gap-2.5 px-2.5 py-1.5 text-left'"
+          :title="isCollapsed ? 'Sign Out' : undefined"
+        >
+          <LogOut class="w-4 h-4 shrink-0" />
+          <span v-if="!isCollapsed" class="whitespace-nowrap">Sign out</span>
+        </button>
+      </div>
     </aside>
   </div>
 </template>
-
-<style scoped>
-.custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 255, 255, 0.3);
-}
-</style>

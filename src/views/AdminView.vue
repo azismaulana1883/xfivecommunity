@@ -12,6 +12,7 @@ import { useAdminArticles } from '@/composables/admin/useAdminArticles';
 import { useAdminStaff } from '@/composables/admin/useAdminStaff';
 import { useAdminRegistrations } from '@/composables/admin/useAdminRegistrations';
 
+import '@/assets/admin-primer.css';
 import AdminLogin from '@/components/admin/layout/AdminLogin.vue';
 import AdminHeader from '@/components/admin/layout/AdminHeader.vue';
 import AdminSidebar from '@/components/admin/layout/AdminSidebar.vue';
@@ -66,8 +67,8 @@ const getInitialSidebarCollapsed = (): boolean => {
     if (saved !== null) {
       return saved === 'true';
     }
-    // Auto-compact on laptop resolution (< 1440px)
-    return window.innerWidth < 1440;
+    // Auto-compact on small laptop resolution (< 1280px)
+    return window.innerWidth < 1280;
   }
   return false;
 };
@@ -248,14 +249,14 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#070b12] text-gray-100 flex flex-col font-sans relative selection:bg-cyan-500 selection:text-black">
+  <div class="admin-primer min-h-screen bg-[#0d1117] text-[#e6edf3] flex flex-col relative selection:bg-[#2f81f7]/30 selection:text-white">
     <div
       v-if="isCheckingAuth"
-      class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#070b12]"
+      class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0d1117]"
     >
-      <div class="w-12 h-12 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin mb-4 shadow-[0_0_20px_rgba(0,255,255,0.4)]"></div>
-      <p class="font-orbitron font-bold text-xs tracking-widest text-cyan-400 uppercase animate-pulse">
-        MEMERIKSA HAK AKSES PANEL...
+      <div class="w-8 h-8 border-2 border-[#2f81f7] border-t-transparent rounded-full animate-spin mb-3"></div>
+      <p class="text-xs font-medium text-[#8b949e]">
+        Memeriksa sesi admin...
       </p>
     </div>
 
@@ -264,7 +265,7 @@ onUnmounted(() => {
       @success="handleLoginSuccess"
     />
 
-    <div v-else class="min-h-screen bg-[#070b12] text-gray-100 flex flex-col font-sans relative">
+    <div v-else class="min-h-screen bg-[#0d1117] text-[#e6edf3] flex flex-col relative">
       <!-- Fixed Sidebar on Left with Expanded/Collapsed Mode -->
       <AdminSidebar
         :active-tab="activeTab"
@@ -278,8 +279,8 @@ onUnmounted(() => {
 
       <!-- Content Area with Dynamic Padding Offset (Adapts to Laptop & Desktop) -->
       <div
-        class="flex-1 flex flex-col min-h-screen transition-all duration-300 ease-in-out"
-        :class="isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64'"
+        class="flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-200 ease-in-out"
+        :class="isSidebarCollapsed ? 'lg:pl-16' : 'lg:pl-[260px]'"
       >
         <!-- Universal Top Header with Hamburger Button, Title, and Actions -->
         <AdminHeader
@@ -294,7 +295,7 @@ onUnmounted(() => {
         />
 
         <!-- Main Tab Content Area -->
-        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main class="flex-1 px-3 sm:px-5 lg:px-6 py-4 sm:py-6 max-w-[1440px] w-full mx-auto space-y-5 min-w-0">
           <TabDashboard
             v-if="activeTab === 'dashboard'"
             :members="members"

@@ -59,12 +59,12 @@ const resetVerify = () => {
 </script>
 
 <template>
-  <div class="space-y-6 animate-fade-in">
-    <div class="rounded-2xl border border-cyan-500/20 bg-[#0c121e]/80 p-6">
-      <h3 class="text-sm font-bold font-orbitron text-cyan-400 flex items-center gap-2 mb-2">
-        <UserCheck class="w-4 h-4" /> VERIFIKASI BATCH NICKNAME DARI LAPANGAN
+  <div class="space-y-4">
+    <div class="gh-card p-4 sm:p-5">
+      <h3 class="text-sm font-semibold text-[#e6edf3] flex items-center gap-2 mb-1">
+        <UserCheck class="w-4 h-4 text-[#58a6ff]" /> Verifikasi Batch Nickname Dari Lapangan
       </h3>
-      <p class="text-xs text-gray-400 mb-4">
+      <p class="text-xs text-[#8b949e] mb-3.5">
         Paste daftar nama mentah dari game/gath (bisa dipisah baris baru, tanda koma, garis miring, atau pipa).
       </p>
 
@@ -72,57 +72,59 @@ const resetVerify = () => {
         v-model="verifyRawInput"
         rows="6"
         placeholder="Contoh:&#10;-RamsX5- / -FaskyX5-&#10;ImnotKingX5-666, flowX5-1Fc"
-        class="w-full p-4 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white font-mono text-xs outline-none"
+        class="gh-input w-full p-3 font-mono text-xs"
       ></textarea>
 
-      <div class="flex gap-3 mt-4">
+      <div class="flex flex-col sm:flex-row gap-2 mt-3.5">
         <button
+          type="button"
           @click="parseAndVerify"
-          class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-orbitron font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+          class="gh-btn-primary h-9 px-4 text-xs cursor-pointer"
         >
           Parse &amp; Cocokkan Database
         </button>
         <button
+          type="button"
           @click="resetVerify"
-          class="px-4 py-2.5 rounded-xl border border-gray-800 text-gray-400 hover:text-white text-xs font-orbitron transition cursor-pointer"
+          class="gh-btn h-9 px-4 text-xs cursor-pointer"
         >
           Reset
         </button>
       </div>
 
-      <div v-if="verifyParsedResults.length > 0" class="mt-6 border-t border-white/5 pt-6">
-        <h4 class="text-xs font-bold font-orbitron text-gray-400 uppercase tracking-wider mb-4">
-          Hasil Pencocokan ({{ verifyParsedResults.length }} Nama)
+      <div v-if="verifyParsedResults.length > 0" class="mt-5 border-t border-[#30363d] pt-5">
+        <h4 class="text-xs font-semibold text-[#8b949e] mb-3">
+          Hasil Pencocokan (<span class="text-[#e6edf3] tabular-nums">{{ verifyParsedResults.length }}</span> nama)
         </h4>
 
-        <div class="space-y-2">
+        <div class="gh-box divide-y divide-[#21262d] overflow-hidden">
           <div
             v-for="(res, idx) in verifyParsedResults"
             :key="idx"
-            class="p-3 rounded-xl border text-xs font-mono flex items-center justify-between"
+            class="p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
             :class="
-              res.status === 'VALID' ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300' :
-              res.status === 'BLACKLIST' ? 'bg-red-950/40 border-red-500/30 text-red-300' :
-              'bg-gray-900 border-gray-800 text-gray-400'
+              res.status === 'VALID' ? 'bg-[#238636]/[0.06]' :
+              res.status === 'BLACKLIST' ? 'bg-[#f85149]/[0.06]' :
+              'bg-[#0d1117]'
             "
           >
-            <div class="flex items-center gap-3">
-              <CheckCircle v-if="res.status === 'VALID'" class="w-4 h-4 text-emerald-400" />
-              <XCircle v-else-if="res.status === 'BLACKLIST'" class="w-4 h-4 text-red-400" />
-              <AlertTriangle v-else class="w-4 h-4 text-gray-500" />
+            <div class="flex items-start sm:items-center gap-2.5 min-w-0">
+              <CheckCircle v-if="res.status === 'VALID'" class="w-4 h-4 text-[#3fb950] shrink-0 mt-0.5 sm:mt-0" />
+              <XCircle v-else-if="res.status === 'BLACKLIST'" class="w-4 h-4 text-[#f85149] shrink-0 mt-0.5 sm:mt-0" />
+              <AlertTriangle v-else class="w-4 h-4 text-[#8b949e] shrink-0 mt-0.5 sm:mt-0" />
 
-              <div>
-                <span class="font-bold font-orbitron text-white mr-2">{{ res.raw }}</span>
-                <span class="text-[10px] text-gray-400">({{ res.info }})</span>
+              <div class="min-w-0">
+                <span class="font-semibold text-[#e6edf3] mr-2">{{ res.raw }}</span>
+                <span class="text-xs text-[#8b949e]">({{ res.info }})</span>
               </div>
             </div>
 
             <span
-              class="px-2 py-0.5 rounded text-[10px] font-bold font-orbitron uppercase"
+              class="self-start sm:self-center shrink-0 px-2 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap"
               :class="
-                res.status === 'VALID' ? 'bg-emerald-500/20 text-emerald-400' :
-                res.status === 'BLACKLIST' ? 'bg-red-500/20 text-red-400' :
-                'bg-gray-800 text-gray-500'
+                res.status === 'VALID' ? 'bg-[#238636]/15 text-[#3fb950] border-[#3fb950]/30' :
+                res.status === 'BLACKLIST' ? 'bg-[#f85149]/10 text-[#ff7b72] border-[#f85149]/30' :
+                'bg-[#21262d] text-[#8b949e] border-[#30363d]'
               "
             >
               {{ res.status }}

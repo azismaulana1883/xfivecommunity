@@ -709,26 +709,26 @@ const handleSubmit = async () => {
   <Teleport to="body">
     <div
       v-if="props.show && (isCreateMode || props.member)"
-      class="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in"
+      class="admin-primer fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-sm"
       @click.self="handleClose"
     >
-      <div class="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl border border-cyan-500/40 bg-[#0c121e] shadow-[0_0_50px_rgba(0,255,255,0.15)] overflow-hidden">
+      <div class="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-md border border-[#30363d] bg-[#161b22] shadow-2xl overflow-hidden">
         <!-- Header -->
-        <div class="flex items-start justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-white/10 bg-black/40 shrink-0">
-          <div class="flex items-start gap-3 min-w-0">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
-              <UserPlus v-if="isCreateMode" class="w-5 h-5" />
-              <UserCog v-else class="w-5 h-5" />
+        <div class="flex items-start justify-between gap-3 px-4 py-3.5 sm:px-5 border-b border-[#30363d] bg-[#0d1117] shrink-0">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-md bg-[#21262d] border border-[#30363d] flex items-center justify-center text-[#58a6ff] shrink-0 mt-0.5">
+              <UserPlus v-if="isCreateMode" class="w-4 h-4" />
+              <UserCog v-else class="w-4 h-4" />
             </div>
             <div class="min-w-0">
-              <h3 class="font-orbitron font-black text-sm sm:text-base text-white tracking-wider uppercase truncate">
+              <h3 class="font-semibold text-sm sm:text-base text-[#e6edf3] truncate">
                 {{ isCreateMode ? 'Tambah Member Manual' : 'Edit Data Member' }}
               </h3>
-              <p v-if="isCreateMode" class="text-[11px] text-gray-400 font-mono truncate">
-                Formulir registrasi sisi Admin (Foto Web + Foto Biometrik + Wilayah)
+              <p v-if="isCreateMode" class="text-xs text-[#8b949e] truncate">
+                Formulir registrasi admin (Foto Web + Foto Biometrik + Wilayah Indonesia)
               </p>
-              <p v-else-if="props.member" class="text-[11px] text-gray-400 font-mono truncate">
-                <span class="text-cyan-300 font-bold">{{ props.member.nickname }}</span>
+              <p v-else-if="props.member" class="text-xs text-[#8b949e] truncate">
+                <span class="text-[#e6edf3] font-medium">{{ props.member.nickname }}</span>
                 <span> ({{ props.member.name }})</span>
               </p>
             </div>
@@ -736,62 +736,62 @@ const handleSubmit = async () => {
           <button
             type="button"
             @click="handleClose"
-            class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0"
+            class="gh-btn w-7 h-7 flex items-center justify-center shrink-0 cursor-pointer"
           >
-            <X class="w-4 h-4" />
+            <X class="w-3.5 h-3.5" />
           </button>
         </div>
 
         <!-- Body -->
-        <form @submit.prevent="handleSubmit" class="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 space-y-5">
+        <form @submit.prevent="handleSubmit" class="flex-1 overflow-y-auto px-4 py-4 sm:px-5 space-y-4 bg-[#0d1117]">
           <!-- Code Fields -->
-          <div v-if="isCreateMode" class="rounded-xl border border-cyan-500/25 bg-cyan-950/15 p-3 sm:p-3.5 space-y-2.5">
-            <div class="text-[11px] font-mono text-cyan-300">
-              <strong>Kode Anggota &amp; Kunci Edit:</strong> Opsional — kosongkan jika ingin dibuatkan otomatis oleh sistem.
+          <div v-if="isCreateMode" class="gh-card p-3.5 space-y-2.5">
+            <div class="text-xs text-[#8b949e]">
+              <strong class="text-[#e6edf3]">Kode Anggota &amp; Kunci Edit:</strong> Opsional — kosongkan untuk dibuat otomatis oleh sistem.
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Member Code (Opsional)</label>
+                <label class="block text-xs font-medium text-[#8b949e] mb-1">Member Code (Opsional)</label>
                 <input
                   v-model="form.member_code"
                   type="text"
                   maxlength="50"
-                  placeholder="Auto: X5-MEMBER-XXXXX (atau isi manual)"
-                  class="w-full px-3 py-2 rounded-lg bg-black/60 border border-gray-800 focus:border-cyan-400 text-cyan-300 font-mono text-xs uppercase outline-none"
+                  placeholder="Auto: X5-MEMBER-XXXXX"
+                  class="gh-input w-full h-8 px-3 font-mono text-xs uppercase text-[#58a6ff]"
                 />
               </div>
               <div>
-                <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Unique Edit Key (Opsional)</label>
+                <label class="block text-xs font-medium text-[#8b949e] mb-1">Unique Edit Key (Opsional)</label>
                 <input
                   v-model="form.unique_code_edit"
                   type="text"
                   maxlength="64"
                   placeholder="Auto: X5-EDIT-XXXXXXXX"
-                  class="w-full px-3 py-2 rounded-lg bg-black/60 border border-gray-800 focus:border-fuchsia-400 text-fuchsia-300 font-mono text-xs uppercase outline-none"
+                  class="gh-input w-full h-8 px-3 font-mono text-xs uppercase text-[#d2a8ff]"
                 />
               </div>
             </div>
           </div>
 
-          <div v-else-if="props.member" class="rounded-xl border border-fuchsia-500/25 bg-fuchsia-950/15 p-3 sm:p-3.5 space-y-2.5">
-            <div class="flex items-center gap-2 text-[11px] font-mono text-fuchsia-300">
-              <ShieldAlert class="w-4 h-4 text-fuchsia-400 shrink-0" />
+          <div v-else-if="props.member" class="gh-card p-3.5 space-y-2.5">
+            <div class="flex items-start gap-2 text-xs text-[#8b949e]">
+              <ShieldAlert class="w-4 h-4 text-[#d29922] shrink-0 mt-0.5" />
               <span>
-                <strong>Data Terkunci:</strong> Member Code, Unique Edit Key, dan Foto Biometrik (Face Scan) bersifat permanen dan tidak dapat diubah.
+                <strong class="text-[#e6edf3]">Data Terkunci:</strong> Member Code, Unique Edit Key, dan Foto Biometrik bersifat permanen dan tidak dapat diubah.
               </span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/50 border border-white/10">
-                <span class="text-[10px] font-mono text-gray-400 uppercase flex items-center gap-1.5">
-                  <Lock class="w-3 h-3 text-cyan-400" /> Member Code
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-md bg-[#0d1117] border border-[#30363d]">
+                <span class="text-xs text-[#8b949e] flex items-center gap-1.5">
+                  <Lock class="w-3.5 h-3.5 text-[#58a6ff]" /> Member Code
                 </span>
-                <span class="text-xs font-mono font-bold text-cyan-300">{{ props.member.member_code || '-' }}</span>
+                <code class="text-xs font-semibold text-[#58a6ff]">{{ props.member.member_code || '-' }}</code>
               </div>
-              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/50 border border-white/10">
-                <span class="text-[10px] font-mono text-gray-400 uppercase flex items-center gap-1.5">
-                  <KeyRound class="w-3 h-3 text-fuchsia-400" /> Unique Edit Key
+              <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-md bg-[#0d1117] border border-[#30363d]">
+                <span class="text-xs text-[#8b949e] flex items-center gap-1.5">
+                  <KeyRound class="w-3.5 h-3.5 text-[#d2a8ff]" /> Unique Edit Key
                 </span>
-                <span class="text-xs font-mono font-bold text-fuchsia-300">{{ props.member.unique_code_edit || '-' }}</span>
+                <code class="text-xs font-semibold text-[#d2a8ff]">{{ props.member.unique_code_edit || '-' }}</code>
               </div>
             </div>
           </div>
@@ -799,52 +799,52 @@ const handleSubmit = async () => {
           <!-- Section 1: 2 Foto (Foto Profil Web & Foto Biometrik) -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Card A: Foto Profil Web (Avatar) -->
-            <div class="rounded-xl border border-fuchsia-500/30 bg-black/30 p-3.5 sm:p-4 space-y-3 flex flex-col">
+            <div class="gh-card p-3.5 space-y-3 flex flex-col">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 class="text-xs font-orbitron font-bold text-fuchsia-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Camera class="w-3.5 h-3.5" /> Foto Profil Web (Avatar)
+                  <h4 class="text-xs font-semibold text-[#e6edf3] flex items-center gap-1.5">
+                    <Camera class="w-3.5 h-3.5 text-[#d2a8ff]" /> Foto Profil Web (Avatar)
                   </h4>
-                  <p class="text-[10px] text-gray-400 font-mono mt-0.5">
+                  <p class="text-[11px] text-[#8b949e] mt-0.5">
                     Tampil di website publik &amp; E-Passport.
                   </p>
                 </div>
-                <div class="inline-flex rounded-lg bg-black/60 border border-white/10 p-0.5 text-[10px] font-mono">
+                <div class="inline-flex rounded-md bg-[#0d1117] border border-[#30363d] p-0.5 text-[11px]">
                   <button
                     type="button"
                     @click="avatarInputMode = 'upload'"
-                    class="px-2 py-1 rounded-md transition cursor-pointer flex items-center gap-1"
-                    :class="avatarInputMode === 'upload' ? 'bg-fuchsia-500 text-black font-bold' : 'text-gray-400 hover:text-white'"
+                    class="px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1"
+                    :class="avatarInputMode === 'upload' ? 'bg-[#21262d] text-[#e6edf3] font-medium' : 'text-[#8b949e] hover:text-[#e6edf3]'"
                   >
                     <Upload class="w-3 h-3" /> Upload
                   </button>
                   <button
                     type="button"
                     @click="avatarInputMode = 'url'"
-                    class="px-2 py-1 rounded-md transition cursor-pointer flex items-center gap-1"
-                    :class="avatarInputMode === 'url' ? 'bg-fuchsia-500 text-black font-bold' : 'text-gray-400 hover:text-white'"
+                    class="px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1"
+                    :class="avatarInputMode === 'url' ? 'bg-[#21262d] text-[#e6edf3] font-medium' : 'text-[#8b949e] hover:text-[#e6edf3]'"
                   >
                     <LinkIcon class="w-3 h-3" /> URL
                   </button>
                 </div>
               </div>
 
-              <div class="flex items-center gap-3.5">
+              <div class="flex items-center gap-3">
                 <div class="relative shrink-0">
                   <img
                     :src="form.avatar || '/img/default-avatar.png'"
                     alt="Avatar Preview"
-                    class="w-20 h-20 rounded-2xl object-cover border-2 border-fuchsia-500/40 bg-gray-900"
+                    class="w-16 h-16 rounded-md object-cover border border-[#30363d] bg-[#0d1117]"
                   />
                   <div
                     v-if="isUploadingAvatar"
-                    class="absolute inset-0 rounded-2xl bg-black/75 flex items-center justify-center"
+                    class="absolute inset-0 rounded-md bg-black/75 flex items-center justify-center"
                   >
-                    <RefreshCw class="w-5 h-5 animate-spin text-fuchsia-400" />
+                    <RefreshCw class="w-4 h-4 animate-spin text-[#58a6ff]" />
                   </div>
                 </div>
 
-                <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex-1 min-w-0 space-y-1.5">
                   <div v-if="avatarInputMode === 'upload'" class="space-y-1.5">
                     <input
                       ref="avatarFileInputRef"
@@ -858,25 +858,25 @@ const handleSubmit = async () => {
                         type="button"
                         @click="triggerAvatarUpload"
                         :disabled="isUploadingAvatar"
-                        class="px-3 py-1.5 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-500/40 text-fuchsia-300 text-[11px] font-orbitron font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        class="gh-btn h-8 px-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
-                        <Upload class="w-3.5 h-3.5" />
+                        <Upload class="w-3.5 h-3.5 text-[#58a6ff]" />
                         <span>{{ isUploadingAvatar ? 'Mengunggah...' : 'Pilih Foto Web' }}</span>
                       </button>
                       <button
                         v-if="form.avatar"
                         type="button"
                         @click="syncBgWithAvatar"
-                        class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 text-[10px] font-mono transition cursor-pointer"
+                        class="gh-btn h-8 px-2 text-xs cursor-pointer"
                       >
                         = BG
                       </button>
                     </div>
-                    <p v-if="avatarCompressionStats" class="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                    <p v-if="avatarCompressionStats" class="text-[11px] font-mono text-[#3fb950] flex items-center gap-1">
                       <Sparkles class="w-3 h-3 shrink-0" />
                       WebP {{ avatarCompressionStats.compressed }} (-{{ avatarCompressionStats.reduction }}%)
                     </p>
-                    <p v-if="avatarUploadError" class="text-[10px] font-mono text-red-400">
+                    <p v-if="avatarUploadError" class="text-[11px] text-[#f85149]">
                       {{ avatarUploadError }}
                     </p>
                   </div>
@@ -886,99 +886,99 @@ const handleSubmit = async () => {
                       v-model="form.avatar"
                       type="text"
                       placeholder="https://... atau /uploads/avatars/..."
-                      class="w-full px-3 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-fuchsia-400 text-white text-xs font-mono outline-none"
+                      class="gh-input w-full h-8 px-2.5 text-xs font-mono"
                     />
                   </div>
                 </div>
               </div>
 
               <div class="mt-auto pt-1">
-                <label class="block text-[10px] font-mono text-gray-500 uppercase mb-1">URL Background Profil (Opsional)</label>
+                <label class="block text-[11px] text-[#8b949e] mb-1">URL Background Profil (Opsional)</label>
                 <input
                   v-model="form.bgImage"
                   type="text"
                   placeholder="URL gambar background profil / E-Passport"
-                  class="w-full px-3 py-1.5 rounded-lg bg-black/50 border border-gray-800 focus:border-fuchsia-400 text-gray-300 text-[11px] font-mono outline-none"
+                  class="gh-input w-full h-8 px-2.5 text-xs font-mono"
                 />
               </div>
             </div>
 
             <!-- Card B: Foto Biometrik (Editable ONLY in create mode, locked in edit mode) -->
-            <div class="rounded-xl border border-cyan-500/30 bg-black/30 p-3.5 sm:p-4 space-y-3 flex flex-col">
+            <div class="gh-card p-3.5 space-y-3 flex flex-col">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h4 class="text-xs font-orbitron font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <ShieldCheck class="w-3.5 h-3.5" /> Foto Biometrik Sistem
+                  <h4 class="text-xs font-semibold text-[#e6edf3] flex items-center gap-1.5">
+                    <ShieldCheck class="w-3.5 h-3.5 text-[#58a6ff]" /> Foto Biometrik Sistem
                   </h4>
-                  <p class="text-[10px] text-gray-400 font-mono mt-0.5">
-                    {{ isCreateMode ? 'Untuk verifikasi keaslian akun internal (anti-smurf).' : 'Terkunci permanen & tidak dapat diubah.' }}
+                  <p class="text-[11px] text-[#8b949e] mt-0.5">
+                    {{ isCreateMode ? 'Untuk verifikasi keaslian akun internal.' : 'Terkunci permanen & tidak dapat diubah.' }}
                   </p>
                 </div>
-                <div v-if="isCreateMode" class="inline-flex rounded-lg bg-black/60 border border-white/10 p-0.5 text-[10px] font-mono">
+                <div v-if="isCreateMode" class="inline-flex rounded-md bg-[#0d1117] border border-[#30363d] p-0.5 text-[11px]">
                   <button
                     type="button"
                     @click="bioInputMode = 'upload'; stopBioCamera()"
-                    class="px-2 py-1 rounded-md transition cursor-pointer flex items-center gap-1"
-                    :class="bioInputMode === 'upload' ? 'bg-cyan-500 text-black font-bold' : 'text-gray-400 hover:text-white'"
+                    class="px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1"
+                    :class="bioInputMode === 'upload' ? 'bg-[#21262d] text-[#e6edf3] font-medium' : 'text-[#8b949e] hover:text-[#e6edf3]'"
                   >
                     <Upload class="w-3 h-3" /> File
                   </button>
                   <button
                     type="button"
                     @click="bioInputMode = 'camera'"
-                    class="px-2 py-1 rounded-md transition cursor-pointer flex items-center gap-1"
-                    :class="bioInputMode === 'camera' ? 'bg-cyan-500 text-black font-bold' : 'text-gray-400 hover:text-white'"
+                    class="px-2 py-0.5 rounded transition cursor-pointer flex items-center gap-1"
+                    :class="bioInputMode === 'camera' ? 'bg-[#21262d] text-[#e6edf3] font-medium' : 'text-[#8b949e] hover:text-[#e6edf3]'"
                   >
                     <Camera class="w-3 h-3" /> Kamera
                   </button>
                 </div>
-                <span v-else class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-gray-800 text-gray-400 border border-gray-700 flex items-center gap-1">
-                  <Lock class="w-3 h-3" /> TERKUNCI
+                <span v-else class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#21262d] text-[#8b949e] border border-[#30363d] inline-flex items-center gap-1">
+                  <Lock class="w-3 h-3" /> Terkunci
                 </span>
               </div>
 
               <!-- Create Mode Controls -->
               <template v-if="isCreateMode">
                 <div v-if="isBioCameraOpen" class="space-y-2">
-                  <div class="relative rounded-xl overflow-hidden border border-cyan-500/40 bg-black aspect-video">
+                  <div class="relative rounded-md overflow-hidden border border-[#30363d] bg-black aspect-video">
                     <video ref="bioVideoRef" autoplay playsinline muted class="w-full h-full object-cover"></video>
                   </div>
                   <div class="flex gap-2">
                     <button
                       type="button"
                       @click="captureBioFromCamera"
-                      class="flex-1 px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-orbitron font-bold text-xs cursor-pointer"
+                      class="gh-btn-primary flex-1 h-8 px-3 text-xs cursor-pointer"
                     >
                       Ambil Foto
                     </button>
                     <button
                       type="button"
                       @click="stopBioCamera"
-                      class="px-3 py-1.5 rounded-xl border border-gray-700 text-gray-300 text-xs cursor-pointer"
+                      class="gh-btn h-8 px-3 text-xs cursor-pointer"
                     >
                       Batal
                     </button>
                   </div>
                 </div>
 
-                <div v-else class="flex items-center gap-3.5">
-                  <div class="relative shrink-0 w-20 h-20 rounded-2xl overflow-hidden border-2 border-cyan-500/40 bg-gray-900 flex items-center justify-center">
+                <div v-else class="flex items-center gap-3">
+                  <div class="relative shrink-0 w-16 h-16 rounded-md overflow-hidden border border-[#30363d] bg-[#0d1117] flex items-center justify-center">
                     <img
                       v-if="form.face_image_path"
                       :src="form.face_image_path"
                       alt="Biometric Preview"
                       class="w-full h-full object-cover"
                     />
-                    <Camera v-else class="w-6 h-6 text-gray-600" />
+                    <Camera v-else class="w-5 h-5 text-[#6e7681]" />
                     <div
                       v-if="isUploadingBio"
                       class="absolute inset-0 bg-black/75 flex items-center justify-center"
                     >
-                      <RefreshCw class="w-5 h-5 animate-spin text-cyan-400" />
+                      <RefreshCw class="w-4 h-4 animate-spin text-[#58a6ff]" />
                     </div>
                   </div>
 
-                  <div class="flex-1 min-w-0 space-y-2">
+                  <div class="flex-1 min-w-0 space-y-1.5">
                     <input
                       ref="bioFileInputRef"
                       type="file"
@@ -992,9 +992,9 @@ const handleSubmit = async () => {
                         type="button"
                         @click="triggerBioUpload"
                         :disabled="isUploadingBio"
-                        class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-[11px] font-orbitron font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        class="gh-btn h-8 px-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
-                        <Upload class="w-3.5 h-3.5" />
+                        <Upload class="w-3.5 h-3.5 text-[#58a6ff]" />
                         <span>{{ isUploadingBio ? 'Mengunggah...' : 'Pilih Foto Biometrik' }}</span>
                       </button>
                       <button
@@ -1002,25 +1002,25 @@ const handleSubmit = async () => {
                         type="button"
                         @click="openBioCamera"
                         :disabled="isUploadingBio"
-                        class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-[11px] font-orbitron font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        class="gh-btn h-8 px-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
-                        <Camera class="w-3.5 h-3.5" />
+                        <Camera class="w-3.5 h-3.5 text-[#58a6ff]" />
                         <span>Buka Kamera</span>
                       </button>
                       <button
                         v-if="form.face_image_path"
                         type="button"
                         @click="form.face_image_path = ''; bioCompressionStats = null"
-                        class="px-2.5 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-300 text-[10px] font-mono transition cursor-pointer"
+                        class="gh-btn-danger h-8 px-2 text-xs cursor-pointer"
                       >
                         Hapus
                       </button>
                     </div>
-                    <p v-if="bioCompressionStats" class="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                    <p v-if="bioCompressionStats" class="text-[11px] font-mono text-[#3fb950] flex items-center gap-1">
                       <Sparkles class="w-3 h-3 shrink-0" />
                       WebP {{ bioCompressionStats.compressed }} (-{{ bioCompressionStats.reduction }}%)
                     </p>
-                    <p v-if="bioUploadError" class="text-[10px] font-mono text-red-400">
+                    <p v-if="bioUploadError" class="text-[11px] text-[#f85149]">
                       {{ bioUploadError }}
                     </p>
                   </div>
@@ -1028,29 +1028,29 @@ const handleSubmit = async () => {
               </template>
 
               <!-- Edit Mode: Locked Read-only preview -->
-              <div v-else class="flex items-center gap-3.5">
-                <div class="w-20 h-20 rounded-2xl overflow-hidden border border-cyan-500/30 bg-gray-950 flex items-center justify-center shrink-0">
+              <div v-else class="flex items-center gap-3">
+                <div class="w-16 h-16 rounded-md overflow-hidden border border-[#30363d] bg-[#0d1117] flex items-center justify-center shrink-0">
                   <img
                     v-if="form.face_image_path"
                     :src="form.face_image_path"
                     alt="Biometric Locked"
                     class="w-full h-full object-cover opacity-85"
                   />
-                  <Camera v-else class="w-6 h-6 text-gray-600" />
+                  <Camera v-else class="w-5 h-5 text-[#6e7681]" />
                 </div>
-                <div class="text-[11px] font-mono text-gray-400 space-y-1">
-                  <p v-if="form.face_image_path" class="text-emerald-400 font-bold">✓ Foto biometrik tersimpan</p>
-                  <p v-else class="text-gray-500">Belum ada foto biometrik tersimpan</p>
-                  <p class="text-[10px] text-gray-500">Demi keamanan verifikasi, foto biometrik hanya diisi saat registrasi/pembuatan awal.</p>
+                <div class="text-xs text-[#8b949e] space-y-1">
+                  <p v-if="form.face_image_path" class="text-[#3fb950] font-medium">✓ Foto biometrik tersimpan</p>
+                  <p v-else class="text-[#8b949e]">Belum ada foto biometrik tersimpan</p>
+                  <p class="text-[11px] text-[#6e7681]">Hanya diisi saat registrasi atau pembuatan member awal.</p>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Section 2: Identitas Utama (Nickname + Nama + Date Picker DOB + Gender) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="gh-card p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label class="block text-[11px] font-orbitron uppercase tracking-wider text-cyan-300 font-bold mb-1">
+              <label class="block text-xs font-medium text-[#e6edf3] mb-1">
                 Nickname AyoDance *
               </label>
               <div class="relative">
@@ -1060,32 +1060,32 @@ const handleSubmit = async () => {
                   maxlength="50"
                   required
                   placeholder="Contoh: -RamsX5"
-                  class="w-full px-3.5 py-2 pr-9 rounded-xl bg-black/60 border focus:outline-none text-cyan-200 font-orbitron font-bold text-xs"
-                  :class="nicknameCheckStatus === 'duplicate' ? 'border-red-500' : (nicknameCheckStatus === 'available' ? 'border-emerald-500' : 'border-cyan-500/30 focus:border-cyan-400')"
+                  class="gh-input w-full h-9 px-3 pr-9 font-semibold text-xs"
+                  :class="nicknameCheckStatus === 'duplicate' ? '!border-[#f85149]' : (nicknameCheckStatus === 'available' ? '!border-[#3fb950]' : '')"
                 />
-                <span v-if="isCheckingNickname" class="absolute right-3 top-1/2 -translate-y-1/2 text-cyan-400">
+                <span v-if="isCheckingNickname" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#58a6ff]">
                   <RefreshCw class="w-3.5 h-3.5 animate-spin" />
                 </span>
-                <span v-else-if="nicknameCheckStatus === 'available'" class="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-400">
+                <span v-else-if="nicknameCheckStatus === 'available'" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#3fb950]">
                   <Check class="w-4 h-4" />
                 </span>
-                <span v-else-if="nicknameCheckStatus === 'duplicate'" class="absolute right-3 top-1/2 -translate-y-1/2 text-red-400">
+                <span v-else-if="nicknameCheckStatus === 'duplicate'" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#f85149]">
                   <AlertCircle class="w-4 h-4" />
                 </span>
               </div>
-              <p v-if="nicknameCheckStatus === 'duplicate'" class="text-[10px] text-red-400 font-mono mt-1">
+              <p v-if="nicknameCheckStatus === 'duplicate'" class="text-[11px] text-[#f85149] mt-1">
                 {{ nicknameCheckMessage }}
               </p>
-              <p v-else-if="nicknameCheckStatus === 'available'" class="text-[10px] text-emerald-400 font-mono mt-1">
+              <p v-else-if="nicknameCheckStatus === 'available'" class="text-[11px] text-[#3fb950] mt-1">
                 Nickname tersedia
               </p>
-              <p v-else class="text-[10px] text-gray-500 font-mono mt-1">
-                Mengubah nickname di edit otomatis tercatat ke Riwayat Nickname.
+              <p v-else class="text-[11px] text-[#6e7681] mt-1">
+                Perubahan nickname tercatat otomatis ke Riwayat Nickname.
               </p>
             </div>
 
             <div>
-              <label class="block text-[11px] font-orbitron uppercase tracking-wider text-gray-300 font-bold mb-1">
+              <label class="block text-xs font-medium text-[#e6edf3] mb-1">
                 Nama Lengkap / Panggilan *
               </label>
               <input
@@ -1094,20 +1094,20 @@ const handleSubmit = async () => {
                 maxlength="100"
                 required
                 placeholder="Nama member..."
-                class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none"
+                class="gh-input w-full h-9 px-3 text-xs"
               />
             </div>
 
-            <!-- Date Picker DOB (sama seperti /register) -->
+            <!-- Date Picker DOB -->
             <div>
               <div class="flex items-center justify-between mb-1">
-                <label class="text-[11px] font-orbitron uppercase tracking-wider text-gray-300 font-bold flex items-center gap-1.5">
-                  <Calendar class="w-3.5 h-3.5 text-cyan-400" /> Tanggal Lahir
+                <label class="text-xs font-medium text-[#e6edf3] flex items-center gap-1.5">
+                  <Calendar class="w-3.5 h-3.5 text-[#8b949e]" /> Tanggal Lahir
                 </label>
                 <button
                   type="button"
                   @click="dobUseTextMode = !dobUseTextMode"
-                  class="text-[10px] font-mono text-cyan-400 hover:underline cursor-pointer"
+                  class="text-[11px] text-[#58a6ff] hover:underline cursor-pointer"
                 >
                   {{ dobUseTextMode ? 'Pakai Date Picker' : 'Input Teks Manual' }}
                 </button>
@@ -1116,7 +1116,7 @@ const handleSubmit = async () => {
                 v-if="!dobUseTextMode"
                 v-model="form.dob"
                 type="date"
-                class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none [color-scheme:dark]"
+                class="gh-input w-full h-9 px-3 text-xs [color-scheme:dark]"
               />
               <input
                 v-else
@@ -1124,20 +1124,20 @@ const handleSubmit = async () => {
                 type="text"
                 maxlength="50"
                 placeholder="Contoh: 17 November atau 2001-11-17"
-                class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none"
+                class="gh-input w-full h-9 px-3 text-xs"
               />
-              <p v-if="!dobUseTextMode && form.dob && !isIsoDateString(form.dob)" class="text-[10px] text-amber-300 font-mono mt-1">
+              <p v-if="!dobUseTextMode && form.dob && !isIsoDateString(form.dob)" class="text-[11px] text-[#e3b341] mt-1">
                 Tersimpan saat ini: "{{ form.dob }}" — pilih tanggal di atas untuk memperbarui.
               </p>
             </div>
 
             <div>
-              <label class="block text-[11px] font-orbitron uppercase tracking-wider text-gray-300 font-bold mb-1">
+              <label class="block text-xs font-medium text-[#e6edf3] mb-1">
                 Gender
               </label>
               <select
                 v-model="form.gender"
-                class="w-full px-3.5 py-2 rounded-xl bg-[#070b13] border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none cursor-pointer"
+                class="gh-input w-full h-9 px-3 text-xs cursor-pointer"
               >
                 <option value="-">- Tidak Ditentukan -</option>
                 <option value="male">Laki-laki (Male)</option>
@@ -1146,15 +1146,15 @@ const handleSubmit = async () => {
             </div>
           </div>
 
-          <!-- Section 3: Wilayah Domisili 4 Tingkat (Select2 SearchableSelect persis /register) -->
-          <div class="rounded-xl border border-cyan-500/20 bg-black/25 p-3.5 sm:p-4 space-y-3">
+          <!-- Section 3: Wilayah Domisili 4 Tingkat -->
+          <div class="gh-card p-3.5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-[11px] font-orbitron uppercase tracking-wider text-cyan-300 font-bold flex items-center gap-1.5">
-                <MapPin class="w-3.5 h-3.5 text-cyan-400" /> Domisili &amp; Wilayah Indonesia (Searchable)
+              <label class="text-xs font-semibold text-[#e6edf3] flex items-center gap-1.5">
+                <MapPin class="w-3.5 h-3.5 text-[#58a6ff]" /> Domisili &amp; Wilayah Indonesia (Searchable)
               </label>
               <span
                 v-if="loadingWilayah.provinsi || loadingWilayah.kabupaten || loadingWilayah.kecamatan || loadingWilayah.desa"
-                class="text-[10px] text-cyan-400 font-mono flex items-center gap-1"
+                class="text-[11px] text-[#58a6ff] flex items-center gap-1"
               >
                 <RefreshCw class="w-3 h-3 animate-spin" /> Memuat wilayah...
               </span>
@@ -1210,37 +1210,37 @@ const handleSubmit = async () => {
             </div>
 
             <div>
-              <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">
-                Ringkasan Domisili (Terisi otomatis dari pilihan wilayah di atas atau edit manual)
+              <label class="block text-[11px] text-[#8b949e] mb-1">
+                Ringkasan Domisili (Terisi otomatis dari wilayah di atas atau edit manual)
               </label>
               <input
                 v-model="form.domisili"
                 type="text"
                 maxlength="100"
-                placeholder="Contoh: Jakarta Barat / Petojo Selatan, Kec. Gambir, Jakarta Pusat"
-                class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-cyan-200 font-mono text-xs outline-none"
+                placeholder="Contoh: Jakarta Barat"
+                class="gh-input w-full h-9 px-3 text-xs font-mono"
               />
             </div>
           </div>
 
-          <!-- Section 4: Kategori, Jabatan & Tester (SearchableSelect) -->
-          <div class="rounded-xl border border-white/10 bg-black/25 p-3.5 sm:p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-orbitron uppercase tracking-wider text-gray-300 font-bold">
+          <!-- Section 4: Kategori, Jabatan & Tester -->
+          <div class="gh-card p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[#e6edf3]">
                 Kategori, Jabatan &amp; Penguji OT
               </span>
-              <span v-if="!isLeadership" class="text-[10px] font-mono text-amber-400">
+              <span v-if="!isLeadership" class="text-[11px] text-[#e3b341]">
                 {{ isCreateMode ? 'Otomatis: Member & Tester Anda' : 'Terkunci untuk Staff Tester' }}
               </span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
               <div>
-                <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Kategori</label>
+                <label class="block text-[11px] text-[#8b949e] mb-1">Kategori</label>
                 <select
                   v-model="form.category"
                   :disabled="!isLeadership"
-                  class="w-full px-3 py-2.5 rounded-xl bg-[#070b13] border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none disabled:opacity-50"
+                  class="gh-input w-full h-9 px-3 text-xs disabled:opacity-50"
                 >
                   <option value="member">Member</option>
                   <option value="core member">Core Member</option>
@@ -1250,19 +1250,19 @@ const handleSubmit = async () => {
               </div>
 
               <div>
-                <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Jabatan / Title</label>
+                <label class="block text-[11px] text-[#8b949e] mb-1">Jabatan / Title</label>
                 <input
                   v-model="form.title"
                   type="text"
                   maxlength="100"
                   :disabled="!isLeadership"
                   placeholder="Member / Staff Community / Leader"
-                  class="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none disabled:opacity-50"
+                  class="gh-input w-full h-9 px-3 text-xs disabled:opacity-50"
                 />
               </div>
 
               <div>
-                <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Penguji OT (Tester)</label>
+                <label class="block text-[11px] text-[#8b949e] mb-1">Penguji OT (Tester)</label>
                 <SearchableSelect
                   v-model="form.tester"
                   :options="testerOptions"
@@ -1276,22 +1276,22 @@ const handleSubmit = async () => {
             </div>
 
             <div class="flex flex-wrap items-center gap-4 pt-1">
-              <label v-if="isLeadership" class="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
-                <input v-model="form.verified" type="checkbox" class="accent-emerald-400 w-4 h-4 rounded" />
+              <label v-if="isLeadership" class="inline-flex items-center gap-2 text-xs text-[#e6edf3] cursor-pointer">
+                <input v-model="form.verified" type="checkbox" class="accent-[#238636] w-4 h-4 rounded" />
                 <span>Status Terverifikasi (Verified)</span>
               </label>
 
-              <label class="inline-flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
-                <input v-model="form.can_edit_full" type="checkbox" class="accent-cyan-400 w-4 h-4 rounded" />
+              <label class="inline-flex items-center gap-2 text-xs text-[#e6edf3] cursor-pointer">
+                <input v-model="form.can_edit_full" type="checkbox" class="accent-[#2f81f7] w-4 h-4 rounded" />
                 <span>Izinkan Member Edit Profil Penuh Mandiri</span>
               </label>
             </div>
           </div>
 
           <!-- Section 5: Bio, Quote & Sosial Media -->
-          <div class="space-y-3">
+          <div class="gh-card p-3.5 space-y-3">
             <div>
-              <label class="block text-[11px] font-orbitron uppercase tracking-wider text-gray-300 font-bold mb-1">
+              <label class="block text-xs font-medium text-[#e6edf3] mb-1">
                 Quote Profil
               </label>
               <input
@@ -1299,48 +1299,48 @@ const handleSubmit = async () => {
                 type="text"
                 maxlength="255"
                 placeholder="Quote singkat member..."
-                class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none"
+                class="gh-input w-full h-9 px-3 text-xs"
               />
             </div>
 
             <div>
-              <label class="block text-[11px] font-orbitron uppercase tracking-wider text-gray-300 font-bold mb-1">
+              <label class="block text-xs font-medium text-[#e6edf3] mb-1">
                 Deskripsi / Bio Lengkap
               </label>
               <textarea
                 v-model="form.description"
                 rows="3"
                 placeholder="Deskripsi profil member..."
-                class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none resize-none"
+                class="gh-input w-full p-3 text-xs resize-none"
               ></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Instagram (URL / Username)</label>
+                <label class="block text-[11px] text-[#8b949e] mb-1">Instagram (URL / Username)</label>
                 <input
                   v-model="form.instagram"
                   type="text"
                   placeholder="https://instagram.com/... atau username"
-                  class="w-full px-3 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none"
+                  class="gh-input w-full h-8 px-2.5 text-xs"
                 />
               </div>
               <div>
-                <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Facebook URL</label>
+                <label class="block text-[11px] text-[#8b949e] mb-1">Facebook URL</label>
                 <input
                   v-model="form.facebook"
                   type="text"
                   placeholder="https://facebook.com/..."
-                  class="w-full px-3 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none"
+                  class="gh-input w-full h-8 px-2.5 text-xs"
                 />
               </div>
               <div>
-                <label class="block text-[10px] font-mono text-gray-400 uppercase mb-1">Twitter / X URL</label>
+                <label class="block text-[11px] text-[#8b949e] mb-1">Twitter / X URL</label>
                 <input
                   v-model="form.twitter"
                   type="text"
                   placeholder="https://x.com/..."
-                  class="w-full px-3 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none"
+                  class="gh-input w-full h-8 px-2.5 text-xs"
                 />
               </div>
             </div>
@@ -1348,16 +1348,16 @@ const handleSubmit = async () => {
 
           <div
             v-if="saveError"
-            class="p-3 rounded-xl bg-red-950/70 border border-red-500 text-red-200 text-xs font-mono"
+            class="p-3 rounded-md bg-[#f85149]/10 border border-[#f85149]/40 text-[#ff7b72] text-xs"
           >
             {{ saveError }}
           </div>
         </form>
 
         <!-- Footer -->
-        <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5 px-4 py-3.5 sm:px-6 border-t border-white/10 bg-black/40 shrink-0">
-          <span class="text-[10px] text-gray-500 font-mono flex items-center gap-1.5">
-            <CheckCircle2 class="w-3.5 h-3.5 text-emerald-400" />
+        <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-2.5 px-4 py-3 sm:px-5 border-t border-[#30363d] bg-[#161b22] shrink-0">
+          <span class="text-xs text-[#8b949e] flex items-center gap-1.5">
+            <CheckCircle2 class="w-3.5 h-3.5 text-[#3fb950]" />
             Perubahan langsung sinkron ke publik &amp; E-Passport
           </span>
           <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -1365,7 +1365,7 @@ const handleSubmit = async () => {
               type="button"
               @click="handleClose"
               :disabled="isSaving || isUploadingAvatar || isUploadingBio"
-              class="flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-gray-700 text-gray-300 hover:text-white text-xs font-orbitron transition cursor-pointer disabled:opacity-50"
+              class="gh-btn flex-1 sm:flex-initial h-8 px-4 text-xs cursor-pointer disabled:opacity-50"
             >
               Batal
             </button>
@@ -1373,7 +1373,7 @@ const handleSubmit = async () => {
               type="button"
               @click="handleSubmit"
               :disabled="isSaving || isUploadingAvatar || isUploadingBio"
-              class="flex-1 sm:flex-initial px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-orbitron font-bold text-xs uppercase transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-[0_0_20px_rgba(0,255,255,0.3)]"
+              class="gh-btn-primary flex-1 sm:flex-initial h-8 px-4 text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw v-if="isSaving" class="w-3.5 h-3.5 animate-spin" />
               <Save v-else class="w-3.5 h-3.5" />

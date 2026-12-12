@@ -194,101 +194,105 @@ const handleMemberUpdated = () => {
 </script>
 
 <template>
-  <div class="space-y-6 animate-fade-in">
-    <!-- Filters & Search -->
-    <div class="rounded-2xl border border-white/5 bg-[#0c121e]/80 p-4 flex flex-col md:flex-row gap-3 items-center justify-between">
-      <div class="flex flex-wrap gap-2 w-full md:w-auto flex-1">
+  <div class="space-y-4">
+    <!-- Filters & Search Toolbar -->
+    <div class="gh-card p-3.5 flex flex-col xl:flex-row gap-3 xl:items-center xl:justify-between">
+      <div class="flex flex-col sm:flex-row flex-wrap gap-2 flex-1 min-w-0">
         <div class="relative flex-1 min-w-[200px]">
-          <Search class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search class="w-4 h-4 text-[#6e7681] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             v-model="memberSearch"
             type="text"
             placeholder="Cari nama, nickname, member code, edit code, kota..."
-            class="w-full pl-9 pr-4 py-2 rounded-xl bg-black/60 border border-gray-800 focus:border-cyan-400 text-white text-xs outline-none font-mono"
+            class="gh-input w-full h-8 pl-9 pr-3 text-xs"
           />
         </div>
 
-        <select
-          v-model="roleFilter"
-          class="px-3 py-2 rounded-xl bg-black/60 border border-gray-800 text-gray-300 text-xs outline-none"
-        >
-          <option value="all">Semua Role</option>
-          <option value="dewan staff">Dewan Staff</option>
-          <option value="member">Member</option>
-        </select>
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            v-model="roleFilter"
+            class="gh-input h-8 px-2.5 text-xs flex-1 sm:flex-none cursor-pointer"
+          >
+            <option value="all">Semua Role</option>
+            <option value="dewan staff">Dewan Staff</option>
+            <option value="member">Member</option>
+          </select>
 
-        <select
-          v-model="domisiliFilter"
-          class="px-3 py-2 rounded-xl bg-black/60 border border-gray-800 text-gray-300 text-xs outline-none max-w-[160px] truncate"
-        >
-          <option value="all">Semua Domisili</option>
-          <option v-for="d in uniqueDomisiliList" :key="d" :value="d">{{ d }}</option>
-        </select>
+          <select
+            v-model="domisiliFilter"
+            class="gh-input h-8 px-2.5 text-xs flex-1 sm:flex-none sm:max-w-[180px] truncate cursor-pointer"
+          >
+            <option value="all">Semua Domisili</option>
+            <option v-for="d in uniqueDomisiliList" :key="d" :value="d">{{ d }}</option>
+          </select>
 
-        <button
-          v-if="canCreate"
-          @click="openCreateMemberModal()"
-          type="button"
-          class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-orbitron font-bold tracking-wider transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-[0_0_15px_rgba(16,185,129,0.12)]"
-          title="Tambahkan data member secara manual ke database"
-        >
-          <UserPlus class="w-3.5 h-3.5" />
-          <span>Tambah Member</span>
-        </button>
+          <button
+            v-if="canCreate"
+            @click="openCreateMemberModal()"
+            type="button"
+            class="gh-btn-primary h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            title="Tambahkan data member secara manual ke database"
+          >
+            <UserPlus class="w-3.5 h-3.5 shrink-0" />
+            <span>Tambah Member</span>
+          </button>
 
-        <button
-          @click="openHistoryModal()"
-          type="button"
-          class="px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 text-xs font-orbitron font-bold tracking-wider transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-[0_0_15px_rgba(0,255,255,0.08)]"
-          title="Lihat seluruh log riwayat member yang mengganti nickname"
-        >
-          <History class="w-3.5 h-3.5" />
-          <span>Riwayat Nickname</span>
-        </button>
+          <button
+            @click="openHistoryModal()"
+            type="button"
+            class="gh-btn h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            title="Lihat seluruh log riwayat member yang mengganti nickname"
+          >
+            <History class="w-3.5 h-3.5 text-[#8b949e] shrink-0" />
+            <span>Riwayat Nickname</span>
+          </button>
+        </div>
       </div>
 
-      <div class="text-xs text-gray-400 font-mono whitespace-nowrap">
-        Ditemukan <span class="text-cyan-400 font-bold">{{ filteredMembers.length }}</span> member
+      <div class="text-xs text-[#8b949e] whitespace-nowrap tabular-nums flex items-center justify-between xl:justify-end gap-2 pt-1 xl:pt-0 border-t xl:border-t-0 border-[#21262d]">
+        <span>Total hasil:</span>
+        <span class="gh-counter">{{ filteredMembers.length }}</span>
       </div>
     </div>
 
-    <!-- Members Table -->
-    <div class="rounded-2xl border border-white/5 bg-[#0c121e]/80 overflow-hidden shadow-xl">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs border-collapse min-w-[750px]">
-          <thead class="bg-black/50 text-cyan-400 border-b border-white/5 font-orbitron uppercase tracking-wider text-[11px]">
+    <!-- Members Box Container -->
+    <div class="gh-box overflow-hidden">
+      <!-- DESKTOP & TABLET TABLE (md and up) -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left text-[13px] border-collapse">
+          <thead class="bg-[#161b22] text-[#8b949e] border-b border-[#30363d] text-xs font-semibold">
             <tr>
-              <th class="py-3 px-4">Member</th>
-              <th class="py-3 px-4">Tester</th>
-              <th class="py-3 px-4">Member Code</th>
-              <th class="py-3 px-4">Unique Edit Code</th>
-              <th class="py-3 px-4 text-center">Izin Edit Full</th>
-              <th class="py-3 px-4">Domisili</th>
-              <th class="py-3 px-4">Role</th>
-              <th class="py-3 px-4">Status</th>
-              <th class="py-3 px-4 text-right">Actions</th>
+              <th class="py-2.5 px-3.5 whitespace-nowrap">Member</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Tester</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Member Code</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Edit Key</th>
+              <th class="py-2.5 px-3 text-center whitespace-nowrap">Izin Edit</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Domisili</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Role</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Status</th>
+              <th class="py-2.5 px-3.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-white/5 font-sans">
+          <tbody class="divide-y divide-[#21262d]">
             <tr v-if="props.loadingMembers">
-              <td colspan="9" class="text-center py-12 text-gray-500 font-mono">
-                <RefreshCw class="w-5 h-5 animate-spin mx-auto text-cyan-400 mb-2" />
+              <td colspan="9" class="text-center py-12 text-[#8b949e] text-xs">
+                <RefreshCw class="w-5 h-5 animate-spin mx-auto text-[#58a6ff] mb-2" />
                 Memuat data anggota...
               </td>
             </tr>
             <tr v-else-if="paginatedMembers.length === 0">
-              <td colspan="9" class="text-center py-12 text-gray-500 font-mono">
+              <td colspan="9" class="text-center py-12 text-[#8b949e] text-xs">
                 Tidak ada member yang cocok dengan filter pencarian.
               </td>
             </tr>
             <tr
               v-for="m in paginatedMembers"
               :key="m.id"
-              class="hover:bg-cyan-500/[0.02] transition"
+              class="hover:bg-[#161b22]/70 transition-colors"
             >
               <!-- Avatar & Name -->
-              <td class="py-3 px-4">
-                <div class="flex items-center gap-3">
+              <td class="py-2.5 px-3.5">
+                <div class="flex items-center gap-2.5">
                   <div
                     class="relative cursor-pointer group shrink-0"
                     @click="openPhotoVerificationModal(m)"
@@ -296,19 +300,21 @@ const handleMemberUpdated = () => {
                   >
                     <img
                       :src="m.avatar || '/img/default-avatar.png'"
-                      class="w-9 h-9 rounded-full object-cover border border-cyan-500/40 group-hover:border-cyan-400 group-hover:shadow-[0_0_10px_rgba(0,255,255,0.4)] transition"
+                      class="w-8 h-8 rounded-full object-cover border border-[#30363d] group-hover:border-[#58a6ff] transition-colors"
                     />
                     <span
                       v-if="m.face_image_path"
-                      class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-black flex items-center justify-center text-[9px] font-bold border border-black"
-                      title="Memiliki data foto verifikasi sistem"
+                      class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#238636] text-white flex items-center justify-center text-[8px] font-bold border border-[#0d1117]"
+                      title="Memiliki foto biometrik sistem"
                     >
                       ✓
                     </span>
                   </div>
-                  <div>
-                    <div class="font-bold text-white font-orbitron">{{ m.nickname }}</div>
-                    <div class="text-[10px] text-gray-400">
+                  <div class="min-w-0">
+                    <div class="font-semibold text-[#e6edf3] text-[13px] whitespace-nowrap leading-tight">
+                      {{ m.nickname }}
+                    </div>
+                    <div class="text-xs text-[#8b949e] truncate max-w-[160px] leading-tight mt-0.5">
                       {{ m.name }}
                     </div>
                   </div>
@@ -316,160 +322,159 @@ const handleMemberUpdated = () => {
               </td>
 
               <!-- Tester -->
-              <td class="py-3 px-4">
-                <div
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span
                   v-if="m.tester"
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-950/60 border border-purple-500/30 text-purple-300 font-mono text-[11px] font-bold"
+                  class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#161b22] border border-[#30363d] text-[#d2a8ff] text-xs font-medium whitespace-nowrap"
                   :title="'Penguji / OT: ' + getTesterDisplayName(m.tester)"
                 >
-                  <UserCheck class="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                  <UserCheck class="w-3 h-3 shrink-0" />
                   <span>{{ getTesterDisplayName(m.tester) }}</span>
-                </div>
-                <span v-else class="text-gray-600 font-mono text-xs">-</span>
+                </span>
+                <span v-else class="text-[#6e7681] text-xs">-</span>
               </td>
 
               <!-- Member Code -->
-              <td class="py-3 px-4">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] font-bold">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#161b22] border border-[#30363d] text-[#58a6ff] font-mono text-xs whitespace-nowrap">
                   <span>{{ m.member_code || '-' }}</span>
                   <button
                     v-if="m.member_code"
+                    type="button"
                     @click="copyToClipboard(m.member_code)"
-                    class="hover:text-white transition cursor-pointer"
+                    class="text-[#8b949e] hover:text-[#e6edf3] transition-colors cursor-pointer"
                     title="Salin Member Code"
                   >
-                    <Check v-if="copiedCode === m.member_code" class="w-3 h-3 text-emerald-400" />
-                    <Copy v-else class="w-3 h-3 text-cyan-400/60" />
+                    <Check v-if="copiedCode === m.member_code" class="w-3 h-3 text-[#3fb950]" />
+                    <Copy v-else class="w-3 h-3" />
                   </button>
                 </div>
               </td>
 
               <!-- Unique Edit Code -->
-              <td class="py-3 px-4">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-fuchsia-950/60 border border-fuchsia-500/30 text-fuchsia-300 font-mono text-[11px] font-bold">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#161b22] border border-[#30363d] text-[#d2a8ff] font-mono text-xs whitespace-nowrap">
                   <span>{{ m.unique_code_edit || '-' }}</span>
                   <button
                     v-if="m.unique_code_edit"
+                    type="button"
                     @click="copyToClipboard(m.unique_code_edit)"
-                    class="hover:text-white transition cursor-pointer"
+                    class="text-[#8b949e] hover:text-[#e6edf3] transition-colors cursor-pointer"
                     title="Salin Kunci Edit Profil"
                   >
-                    <Check v-if="copiedCode === m.unique_code_edit" class="w-3 h-3 text-emerald-400" />
-                    <Copy v-else class="w-3 h-3 text-fuchsia-400/60" />
+                    <Check v-if="copiedCode === m.unique_code_edit" class="w-3 h-3 text-[#3fb950]" />
+                    <Copy v-else class="w-3 h-3" />
                   </button>
                 </div>
               </td>
 
               <!-- Izin Edit Full -->
-              <td class="py-3 px-4 text-center">
-                <div class="inline-flex flex-col items-center">
+              <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
                   <button
                     @click="canManage(m) ? handleToggleEditPermission(m) : null"
                     :disabled="!canManage(m) || updatingPermissionCode === m.member_code"
                     type="button"
-                    class="relative inline-flex h-5 w-10 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none"
+                    class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150 focus:outline-none border"
                     :class="[
                       canManage(m) ? 'cursor-pointer' : 'cursor-not-allowed opacity-40',
-                      m.can_edit_full ? 'bg-cyan-500 shadow-[0_0_10px_rgba(0,255,255,0.6)]' : 'bg-gray-800 border border-gray-700'
+                      m.can_edit_full ? 'bg-[#238636] border-[#3fb950]/50' : 'bg-[#21262d] border-[#30363d]'
                     ]"
                     :title="!canManage(m) ? 'Anda tidak memiliki hak akses mengubah izin member ini' : (m.can_edit_full ? 'Izin Edit Lengkap AKTIF (Klik untuk nonaktifkan)' : 'Hanya Nickname (Klik untuk izinkan edit lengkap)')"
                   >
                     <span
-                      class="inline-block h-3.5 w-3.5 transform rounded-full shadow-sm transition-transform duration-200"
-                      :class="m.can_edit_full ? 'translate-x-[22px] bg-black' : 'translate-x-1 bg-gray-400'"
-                      :style="m.can_edit_full ? 'transform: translateX(22px);' : 'transform: translateX(4px);'"
+                      class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform duration-150"
+                      :style="m.can_edit_full ? 'transform: translateX(17px);' : 'transform: translateX(2px);'"
                     />
                   </button>
                   <span
-                    class="text-[9px] font-mono mt-0.5 tracking-tighter"
-                    :class="m.can_edit_full ? 'text-cyan-400 font-bold' : 'text-gray-500'"
+                    class="text-[11px] font-medium whitespace-nowrap"
+                    :class="m.can_edit_full ? 'text-[#3fb950]' : 'text-[#8b949e]'"
                   >
-                    {{ updatingPermissionCode === m.member_code ? 'UPDATING...' : (m.can_edit_full ? 'FULL EDIT' : 'NICK ONLY') }}
+                    {{ updatingPermissionCode === m.member_code ? '...' : (m.can_edit_full ? 'Full' : 'Nick') }}
                   </span>
                 </div>
               </td>
 
               <!-- Domisili -->
-              <td class="py-3 px-4 text-gray-300 font-mono">
+              <td class="py-2.5 px-3 text-[#8b949e] text-xs whitespace-nowrap">
                 {{ m.domisili || '-' }}
               </td>
 
               <!-- Role -->
-              <td class="py-3 px-4">
+              <td class="py-2.5 px-3 whitespace-nowrap">
                 <span
-                  class="px-2 py-0.5 rounded text-[10px] font-bold font-orbitron uppercase"
-                  :class="m.category === 'dewan staff' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-gray-800 text-gray-400'"
+                  class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border whitespace-nowrap"
+                  :class="m.category === 'dewan staff'
+                    ? 'bg-[#d29922]/10 text-[#e3b341] border-[#d29922]/30'
+                    : 'bg-[#21262d] text-[#8b949e] border-[#30363d]'"
                 >
-                  {{ m.category || 'Member' }}
+                  {{ m.category === 'dewan staff' ? 'Dewan Staff' : (m.category || 'Member') }}
                 </span>
               </td>
 
               <!-- Status -->
-              <td class="py-3 px-4">
-                <span v-if="m.is_blacklisted" class="inline-flex items-center gap-1 text-[11px] text-red-400 font-mono">
-                  <span class="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"></span> Sanksi / Out
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span
+                  v-if="m.is_blacklisted"
+                  class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f85149]/10 text-[#ff7b72] border border-[#f85149]/30 whitespace-nowrap"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#f85149]"></span>
+                  Sanksi / Out
                 </span>
-                <span v-else class="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-mono">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Valid
+                <span
+                  v-else
+                  class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#238636]/15 text-[#3fb950] border border-[#3fb950]/30 whitespace-nowrap"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#3fb950]"></span>
+                  Valid
                 </span>
               </td>
 
               <!-- Actions -->
-              <td class="py-3 px-4 text-right">
-                <div class="inline-flex items-center gap-1.5">
+              <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
                   <button
-                    v-if="canManage(m)"
+                    type="button"
                     @click="openEditMemberModal(m)"
-                    class="px-2.5 py-1 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
-                    title="Edit data profil &amp; foto avatar member"
+                    :disabled="!canManage(m)"
+                    class="gh-btn h-7 px-2 text-xs inline-flex items-center gap-1 whitespace-nowrap"
+                    :class="canManage(m) ? 'cursor-pointer hover:text-[#e3b341]' : 'opacity-40 cursor-not-allowed'"
+                    :title="canManage(m) ? 'Edit data profil member' : 'Tidak memiliki hak akses edit'"
                   >
-                    <Edit class="w-3 h-3 text-amber-400" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    v-else
-                    disabled
-                    class="px-2.5 py-1 rounded-lg border border-gray-800 bg-gray-900/40 text-gray-600 text-[11px] font-bold flex items-center gap-1 cursor-not-allowed opacity-40"
-                    title="Anda tidak memiliki hak akses mengedit member ini"
-                  >
-                    <Edit class="w-3 h-3" />
+                    <Edit class="w-3 h-3 shrink-0" />
                     <span>Edit</span>
                   </button>
 
                   <button
+                    type="button"
                     @click="openPhotoVerificationModal(m)"
-                    class="px-2 py-1 rounded-lg border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
-                    title="Lihat &amp; verifikasi foto sistem vs foto profil"
+                    class="gh-btn h-7 px-2 text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                    title="Lihat & verifikasi foto sistem vs foto profil"
                   >
-                    <Camera class="w-3 h-3 text-purple-400" />
-                    <span>Cek Foto</span>
+                    <Camera class="w-3 h-3 text-[#58a6ff] shrink-0" />
+                    <span>Foto</span>
                   </button>
 
                   <button
+                    type="button"
                     @click="openHistoryModal(m.member_code)"
-                    class="px-2 py-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
+                    class="gh-btn h-7 px-2 text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                     title="Lihat riwayat perubahan nickname member ini"
                   >
-                    <History class="w-3 h-3 text-cyan-400" />
+                    <History class="w-3 h-3 text-[#8b949e] shrink-0" />
                     <span>Riwayat</span>
                   </button>
 
                   <button
-                    v-if="canManage(m)"
+                    type="button"
                     @click="promptDeleteMember(m)"
-                    class="px-2.5 py-1 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-[11px] font-bold transition flex items-center gap-1 cursor-pointer"
-                    title="Hapus member permanen"
+                    :disabled="!canManage(m)"
+                    class="gh-btn-danger h-7 px-2 text-xs inline-flex items-center gap-1 whitespace-nowrap"
+                    :class="canManage(m) ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'"
+                    :title="canManage(m) ? 'Hapus member permanen' : 'Tidak memiliki hak akses hapus'"
                   >
-                    <Trash2 class="w-3 h-3" />
-                    <span>Hapus</span>
-                  </button>
-                  <button
-                    v-else
-                    disabled
-                    class="px-2.5 py-1 rounded-lg border border-gray-800 bg-gray-900/40 text-gray-600 text-[11px] font-bold flex items-center gap-1 cursor-not-allowed opacity-40"
-                    title="Hanya Superadmin / Tester terkait yang berhak menghapus"
-                  >
-                    <Trash2 class="w-3 h-3" />
+                    <Trash2 class="w-3 h-3 shrink-0" />
                     <span>Hapus</span>
                   </button>
                 </div>
@@ -479,27 +484,196 @@ const handleMemberUpdated = () => {
         </table>
       </div>
 
+      <!-- MOBILE CARD LIST (< md) -->
+      <div class="md:hidden divide-y divide-[#21262d]">
+        <div v-if="props.loadingMembers" class="text-center py-12 text-[#8b949e] text-xs">
+          <RefreshCw class="w-5 h-5 animate-spin mx-auto text-[#58a6ff] mb-2" />
+          Memuat data anggota...
+        </div>
+        <div v-else-if="paginatedMembers.length === 0" class="text-center py-12 text-[#8b949e] text-xs px-4">
+          Tidak ada member yang cocok dengan filter pencarian.
+        </div>
+
+        <div
+          v-for="m in paginatedMembers"
+          :key="`mob-${m.id}`"
+          class="p-3.5 space-y-3 bg-[#0d1117]"
+        >
+          <!-- Card Header: Identity & Badges -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div
+                class="relative cursor-pointer shrink-0"
+                @click="openPhotoVerificationModal(m)"
+              >
+                <img
+                  :src="m.avatar || '/img/default-avatar.png'"
+                  class="w-10 h-10 rounded-full object-cover border border-[#30363d]"
+                />
+                <span
+                  v-if="m.face_image_path"
+                  class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#238636] text-white flex items-center justify-center text-[8px] font-bold border border-[#0d1117]"
+                >
+                  ✓
+                </span>
+              </div>
+              <div class="min-w-0">
+                <div class="font-semibold text-sm text-[#e6edf3] truncate">{{ m.nickname }}</div>
+                <div class="text-xs text-[#8b949e] truncate">{{ m.name }}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border"
+                :class="m.is_blacklisted
+                  ? 'bg-[#f85149]/10 text-[#ff7b72] border-[#f85149]/30'
+                  : 'bg-[#238636]/15 text-[#3fb950] border-[#3fb950]/30'"
+              >
+                <span class="w-1.5 h-1.5 rounded-full" :class="m.is_blacklisted ? 'bg-[#f85149]' : 'bg-[#3fb950]'"></span>
+                {{ m.is_blacklisted ? 'Sanksi / Out' : 'Valid' }}
+              </span>
+              <span
+                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border"
+                :class="m.category === 'dewan staff'
+                  ? 'bg-[#d29922]/10 text-[#e3b341] border-[#d29922]/30'
+                  : 'bg-[#21262d] text-[#8b949e] border-[#30363d]'"
+              >
+                {{ m.category === 'dewan staff' ? 'Dewan Staff' : (m.category || 'Member') }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Card Details Grid -->
+          <div class="grid grid-cols-2 gap-2 p-2.5 rounded-md bg-[#161b22] border border-[#30363d] text-xs">
+            <div class="min-w-0">
+              <div class="text-[10px] text-[#8b949e]">Member Code</div>
+              <div class="flex items-center gap-1 mt-0.5">
+                <span class="font-mono text-[#58a6ff] truncate">{{ m.member_code || '-' }}</span>
+                <button
+                  v-if="m.member_code"
+                  type="button"
+                  @click="copyToClipboard(m.member_code)"
+                  class="text-[#8b949e] hover:text-[#e6edf3] shrink-0"
+                >
+                  <Check v-if="copiedCode === m.member_code" class="w-3 h-3 text-[#3fb950]" />
+                  <Copy v-else class="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+
+            <div class="min-w-0">
+              <div class="text-[10px] text-[#8b949e]">Edit Key</div>
+              <div class="flex items-center gap-1 mt-0.5">
+                <span class="font-mono text-[#d2a8ff] truncate">{{ m.unique_code_edit || '-' }}</span>
+                <button
+                  v-if="m.unique_code_edit"
+                  type="button"
+                  @click="copyToClipboard(m.unique_code_edit)"
+                  class="text-[#8b949e] hover:text-[#e6edf3] shrink-0"
+                >
+                  <Check v-if="copiedCode === m.unique_code_edit" class="w-3 h-3 text-[#3fb950]" />
+                  <Copy v-else class="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+
+            <div class="min-w-0">
+              <div class="text-[10px] text-[#8b949e]">Domisili</div>
+              <div class="text-[#e6edf3] truncate mt-0.5">{{ m.domisili || '-' }}</div>
+            </div>
+
+            <div class="min-w-0 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] text-[#8b949e]">Tester</div>
+                <div class="text-[#e6edf3] truncate mt-0.5">{{ m.tester ? getTesterDisplayName(m.tester) : '-' }}</div>
+              </div>
+              <button
+                @click="canManage(m) ? handleToggleEditPermission(m) : null"
+                :disabled="!canManage(m) || updatingPermissionCode === m.member_code"
+                type="button"
+                class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors"
+                :class="[
+                  canManage(m) ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed',
+                  m.can_edit_full ? 'bg-[#238636] border-[#3fb950]/50' : 'bg-[#21262d] border-[#30363d]'
+                ]"
+                :title="m.can_edit_full ? 'Izin Edit Lengkap Aktif' : 'Izin Edit Nickname Saja'"
+              >
+                <span
+                  class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform"
+                  :style="m.can_edit_full ? 'transform: translateX(17px);' : 'transform: translateX(2px);'"
+                />
+              </button>
+            </div>
+          </div>
+
+          <!-- Card Footer Actions -->
+          <div class="grid grid-cols-4 gap-1.5">
+            <button
+              type="button"
+              @click="openEditMemberModal(m)"
+              :disabled="!canManage(m)"
+              class="gh-btn h-8 px-2 text-xs inline-flex items-center justify-center gap-1"
+              :class="canManage(m) ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'"
+            >
+              <Edit class="w-3 h-3" />
+              <span>Edit</span>
+            </button>
+            <button
+              type="button"
+              @click="openPhotoVerificationModal(m)"
+              class="gh-btn h-8 px-2 text-xs inline-flex items-center justify-center gap-1 cursor-pointer"
+            >
+              <Camera class="w-3 h-3 text-[#58a6ff]" />
+              <span>Foto</span>
+            </button>
+            <button
+              type="button"
+              @click="openHistoryModal(m.member_code)"
+              class="gh-btn h-8 px-2 text-xs inline-flex items-center justify-center gap-1 cursor-pointer"
+            >
+              <History class="w-3 h-3" />
+              <span>Log</span>
+            </button>
+            <button
+              type="button"
+              @click="promptDeleteMember(m)"
+              :disabled="!canManage(m)"
+              class="gh-btn-danger h-8 px-2 text-xs inline-flex items-center justify-center gap-1"
+              :class="canManage(m) ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'"
+            >
+              <Trash2 class="w-3 h-3" />
+              <span>Hapus</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Pagination -->
-      <div class="p-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <span class="text-gray-400 font-mono">
-          Halaman {{ currentPage }} dari {{ totalPages }} ({{ filteredMembers.length }} Total)
+      <div class="px-4 py-3 border-t border-[#30363d] bg-[#161b22] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <span class="text-[#8b949e] tabular-nums">
+          Halaman <strong class="text-[#e6edf3]">{{ currentPage }}</strong> dari <strong class="text-[#e6edf3]">{{ totalPages }}</strong> ({{ filteredMembers.length }} total)
         </span>
 
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1.5">
           <button
+            type="button"
             @click="currentPage--"
             :disabled="currentPage === 1"
-            class="px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 hover:border-cyan-400 text-gray-300 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+            class="gh-btn h-7 px-2.5 text-xs inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
-            <ChevronLeft class="w-4 h-4" />
+            <ChevronLeft class="w-3.5 h-3.5" />
+            <span>Prev</span>
           </button>
 
           <button
+            type="button"
             @click="currentPage++"
             :disabled="currentPage >= totalPages"
-            class="px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 hover:border-cyan-400 text-gray-300 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+            class="gh-btn h-7 px-2.5 text-xs inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
-            <ChevronRight class="w-4 h-4" />
+            <span>Next</span>
+            <ChevronRight class="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -509,101 +683,99 @@ const handleMemberUpdated = () => {
     <Teleport to="body">
       <div
         v-if="photoVerificationModalOpen && selectedMemberForPhoto"
-        class="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fade-in"
+        class="admin-primer fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-sm"
         @click.self="photoVerificationModalOpen = false"
       >
-      <div class="rounded-2xl border border-cyan-500/40 bg-[#0d121c] p-3.5 sm:p-6 w-full max-w-4xl shadow-[0_0_50px_rgba(0,255,255,0.15)] max-h-[92vh] flex flex-col">
-        <div class="flex items-start justify-between gap-2.5 pb-3 sm:pb-4 border-b border-white/10 shrink-0">
-          <div class="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
-            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0 mt-0.5">
-              <ShieldCheck class="w-4 h-4 sm:w-5 sm:h-5" />
+      <div class="rounded-md border border-[#30363d] bg-[#161b22] w-full max-w-4xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-[#30363d] bg-[#0d1117] flex items-start justify-between gap-3 shrink-0">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-md bg-[#21262d] border border-[#30363d] flex items-center justify-center text-[#58a6ff] shrink-0 mt-0.5">
+              <ShieldCheck class="w-4 h-4" />
             </div>
             <div class="min-w-0 flex-1">
-              <h3 class="font-bold font-orbitron text-xs sm:text-base text-white flex items-center gap-2 leading-tight break-words">
-                VERIFIKASI FOTO IDENTITAS MEMBER
+              <h3 class="font-semibold text-sm sm:text-base text-[#e6edf3] leading-tight">
+                Verifikasi Foto Identitas Member
               </h3>
-              <p class="text-[10px] sm:text-xs text-gray-400 font-mono mt-0.5 break-words">
-                <span class="text-cyan-300 font-bold font-orbitron">{{ selectedMemberForPhoto.nickname }}</span>
-                <span class="text-gray-500"> ({{ selectedMemberForPhoto.name }})</span>
-                • Kode: <span class="text-purple-300">{{ selectedMemberForPhoto.member_code || '-' }}</span>
+              <p class="text-xs text-[#8b949e] mt-0.5 break-words">
+                <span class="text-[#e6edf3] font-medium">{{ selectedMemberForPhoto.nickname }}</span>
+                <span> ({{ selectedMemberForPhoto.name }})</span>
+                • <code class="text-[#58a6ff]">{{ selectedMemberForPhoto.member_code || '-' }}</code>
               </p>
             </div>
           </div>
           <button
+            type="button"
             @click="photoVerificationModalOpen = false"
-            class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-gray-700 hover:border-white text-gray-400 hover:text-white flex items-center justify-center transition cursor-pointer shrink-0 text-xs sm:text-sm"
+            class="gh-btn w-7 h-7 flex items-center justify-center text-xs shrink-0 cursor-pointer"
           >
             ✕
           </button>
         </div>
 
-        <div class="overflow-y-auto py-5 space-y-6 flex-1 pr-1">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-black/50 border border-white/5 font-mono text-xs">
+        <div class="overflow-y-auto p-4 sm:p-5 space-y-4 flex-1 bg-[#0d1117]">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 rounded-md bg-[#161b22] border border-[#30363d] text-xs">
             <div>
-              <div class="text-[10px] text-gray-500 uppercase">Domisili</div>
-              <div class="text-gray-200 font-semibold truncate">{{ selectedMemberForPhoto.domisili || '-' }}</div>
+              <div class="text-[11px] text-[#8b949e]">Domisili</div>
+              <div class="text-[#e6edf3] font-medium truncate mt-0.5">{{ selectedMemberForPhoto.domisili || '-' }}</div>
             </div>
             <div>
-              <div class="text-[10px] text-gray-500 uppercase">Role / Kategori</div>
-              <div class="text-cyan-300 font-semibold truncate">{{ selectedMemberForPhoto.category || 'Member' }}</div>
+              <div class="text-[11px] text-[#8b949e]">Role / Kategori</div>
+              <div class="text-[#58a6ff] font-medium truncate mt-0.5">{{ selectedMemberForPhoto.category || 'Member' }}</div>
             </div>
             <div>
-              <div class="text-[10px] text-gray-500 uppercase">Tanggal Lahir</div>
-              <div class="text-gray-200 truncate">{{ selectedMemberForPhoto.dob || '-' }}</div>
+              <div class="text-[11px] text-[#8b949e]">Tanggal Lahir</div>
+              <div class="text-[#e6edf3] font-mono truncate mt-0.5">{{ selectedMemberForPhoto.dob || '-' }}</div>
             </div>
             <div>
-              <div class="text-[10px] text-gray-500 uppercase">Unique Code Edit</div>
-              <div class="text-fuchsia-300 font-bold truncate">{{ selectedMemberForPhoto.unique_code_edit || '-' }}</div>
+              <div class="text-[11px] text-[#8b949e]">Unique Edit Key</div>
+              <div class="text-[#d2a8ff] font-mono truncate mt-0.5">{{ selectedMemberForPhoto.unique_code_edit || '-' }}</div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- FOTO 1: SISTEM FACE SCAN -->
-            <div class="rounded-xl border border-cyan-500/30 bg-black/60 p-4 space-y-3 flex flex-col">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                  <span class="font-orbitron font-bold text-xs text-cyan-300 tracking-wider uppercase">
-                    FOTO 1: SISTEM FACE SCAN
-                  </span>
-                </div>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                  INTERNAL SISTEM
+            <div class="rounded-md border border-[#30363d] bg-[#161b22] p-3.5 space-y-3 flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-xs text-[#e6edf3]">
+                  Foto 1: Biometrik Face Scan
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#2f81f7]/10 text-[#58a6ff] border border-[#2f81f7]/30">
+                  Internal Sistem
                 </span>
               </div>
-              <p class="text-[11px] text-gray-400 leading-relaxed">
-                Diambil otomatis via kamera biometrik saat Step 2 pendaftaran untuk validasi keaslian orang &amp; pencegahan smurf.
+              <p class="text-xs text-[#8b949e] leading-relaxed">
+                Diambil saat verifikasi biometrik pendaftaran untuk validasi keaslian &amp; pencegahan smurf.
               </p>
 
-              <div class="relative flex-1 min-h-[260px] max-h-[360px] rounded-lg overflow-hidden border border-cyan-500/20 bg-gray-950 flex items-center justify-center group">
+              <div class="relative flex-1 min-h-[240px] max-h-[340px] rounded-md overflow-hidden border border-[#30363d] bg-[#010409] flex items-center justify-center group">
                 <template v-if="selectedMemberForPhoto.face_image_path">
                   <img
                     :src="selectedMemberForPhoto.face_image_path"
                     alt="Foto Biometrik Sistem"
-                    class="w-full h-full object-contain cursor-zoom-in group-hover:scale-105 transition duration-300"
+                    class="w-full h-full object-contain cursor-zoom-in"
                     @click="lightboxImage = selectedMemberForPhoto.face_image_path"
                   />
-                  <div class="absolute inset-0 bg-cyan-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                    <span class="px-3 py-1.5 rounded-lg bg-black/80 text-cyan-300 font-orbitron text-xs flex items-center gap-1.5 border border-cyan-400">
-                      <ZoomIn class="w-3.5 h-3.5" /> Klik Untuk Memperbesar
+                  <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                    <span class="px-3 py-1.5 rounded-md bg-[#161b22] text-[#e6edf3] text-xs flex items-center gap-1.5 border border-[#30363d]">
+                      <ZoomIn class="w-3.5 h-3.5" /> Perbesar
                     </span>
                   </div>
                 </template>
-                <div v-else class="text-center p-6 space-y-2">
-                  <Camera class="w-8 h-8 text-gray-600 mx-auto" />
-                  <p class="text-xs text-gray-500 font-mono">Foto scan sistem belum tersedia</p>
-                  <p class="text-[10px] text-gray-600">(Member terdaftar sebelum sistem biometrik aktif)</p>
+                <div v-else class="text-center p-6 space-y-1.5">
+                  <Camera class="w-7 h-7 text-[#6e7681] mx-auto" />
+                  <p class="text-xs text-[#8b949e]">Foto biometrik belum tersedia</p>
+                  <p class="text-[11px] text-[#6e7681]">(Member terdaftar sebelum sistem biometrik aktif)</p>
                 </div>
               </div>
 
-              <div v-if="selectedMemberForPhoto.face_image_path" class="pt-1 flex items-center justify-between text-[11px] font-mono text-gray-500">
+              <div v-if="selectedMemberForPhoto.face_image_path" class="flex items-center justify-between text-xs font-mono text-[#8b949e]">
                 <span class="truncate max-w-[200px]" :title="selectedMemberForPhoto.face_image_path">
                   {{ selectedMemberForPhoto.face_image_path.split('/').pop() }}
                 </span>
                 <a
                   :href="selectedMemberForPhoto.face_image_path"
                   target="_blank"
-                  class="text-cyan-400 hover:underline flex items-center gap-1"
+                  class="text-[#58a6ff] hover:underline flex items-center gap-1 font-sans"
                 >
                   <ExternalLink class="w-3 h-3" /> Buka Tab Baru
                 </a>
@@ -611,50 +783,47 @@ const handleMemberUpdated = () => {
             </div>
 
             <!-- FOTO 2: FOTO PROFIL MEMBER -->
-            <div class="rounded-xl border border-fuchsia-500/30 bg-black/60 p-4 space-y-3 flex flex-col">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-400"></span>
-                  <span class="font-orbitron font-bold text-xs text-fuchsia-300 tracking-wider uppercase">
-                    FOTO 2: FOTO PROFIL
-                  </span>
-                </div>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">
-                  AVATAR PUBLIK
+            <div class="rounded-md border border-[#30363d] bg-[#161b22] p-3.5 space-y-3 flex flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-xs text-[#e6edf3]">
+                  Foto 2: Foto Profil Web
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#8957e5]/10 text-[#d2a8ff] border border-[#8957e5]/30">
+                  Avatar Publik
                 </span>
               </div>
-              <p class="text-[11px] text-gray-400 leading-relaxed">
-                Foto yang diunggah member di Step 5 formulir (maks. 2 MB WebP). Ditampilkan di publik website &amp; E-Passport.
+              <p class="text-xs text-[#8b949e] leading-relaxed">
+                Ditampilkan di portal publik website member &amp; kartu E-Passport.
               </p>
 
-              <div class="relative flex-1 min-h-[260px] max-h-[360px] rounded-lg overflow-hidden border border-fuchsia-500/20 bg-gray-950 flex items-center justify-center group">
+              <div class="relative flex-1 min-h-[240px] max-h-[340px] rounded-md overflow-hidden border border-[#30363d] bg-[#010409] flex items-center justify-center group">
                 <template v-if="selectedMemberForPhoto.avatar">
                   <img
                     :src="selectedMemberForPhoto.avatar"
                     alt="Foto Profil Avatar Member"
-                    class="w-full h-full object-contain cursor-zoom-in group-hover:scale-105 transition duration-300"
+                    class="w-full h-full object-contain cursor-zoom-in"
                     @click="lightboxImage = selectedMemberForPhoto.avatar"
                   />
-                  <div class="absolute inset-0 bg-fuchsia-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                    <span class="px-3 py-1.5 rounded-lg bg-black/80 text-fuchsia-300 font-orbitron text-xs flex items-center gap-1.5 border border-fuchsia-400">
-                      <ZoomIn class="w-3.5 h-3.5" /> Klik Untuk Memperbesar
+                  <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                    <span class="px-3 py-1.5 rounded-md bg-[#161b22] text-[#e6edf3] text-xs flex items-center gap-1.5 border border-[#30363d]">
+                      <ZoomIn class="w-3.5 h-3.5" /> Perbesar
                     </span>
                   </div>
                 </template>
-                <div v-else class="text-center p-6 space-y-2">
-                  <Users class="w-8 h-8 text-gray-600 mx-auto" />
-                  <p class="text-xs text-gray-500 font-mono">Foto profil belum diunggah</p>
+                <div v-else class="text-center p-6 space-y-1.5">
+                  <Users class="w-7 h-7 text-[#6e7681] mx-auto" />
+                  <p class="text-xs text-[#8b949e]">Foto profil belum diunggah</p>
                 </div>
               </div>
 
-              <div v-if="selectedMemberForPhoto.avatar" class="pt-1 flex items-center justify-between text-[11px] font-mono text-gray-500">
+              <div v-if="selectedMemberForPhoto.avatar" class="flex items-center justify-between text-xs font-mono text-[#8b949e]">
                 <span class="truncate max-w-[200px]" :title="selectedMemberForPhoto.avatar">
                   {{ selectedMemberForPhoto.avatar.split('/').pop() }}
                 </span>
                 <a
                   :href="selectedMemberForPhoto.avatar"
                   target="_blank"
-                  class="text-fuchsia-400 hover:underline flex items-center gap-1"
+                  class="text-[#58a6ff] hover:underline flex items-center gap-1 font-sans"
                 >
                   <ExternalLink class="w-3 h-3" /> Buka Tab Baru
                 </a>
@@ -663,14 +832,15 @@ const handleMemberUpdated = () => {
           </div>
         </div>
 
-        <div class="pt-3 sm:pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
-          <div class="text-[10px] sm:text-[11px] text-gray-400 font-mono flex items-center gap-1.5 sm:gap-2 text-center sm:text-left">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <div class="px-4 sm:px-5 py-3 border-t border-[#30363d] bg-[#161b22] flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
+          <div class="text-xs text-[#8b949e] flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#3fb950] shrink-0"></span>
             <span>Data siap diverifikasi oleh Dewan Staff / Owner XFIVE</span>
           </div>
           <button
+            type="button"
             @click="photoVerificationModalOpen = false"
-            class="w-full sm:w-auto px-5 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 text-white font-orbitron font-bold text-xs uppercase transition cursor-pointer text-center"
+            class="gh-btn w-full sm:w-auto px-4 py-1.5 text-xs cursor-pointer text-center"
           >
             Tutup
           </button>
@@ -683,20 +853,21 @@ const handleMemberUpdated = () => {
     <Teleport to="body">
       <div
         v-if="lightboxImage"
-        class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/95 backdrop-blur-lg animate-fade-in"
+        class="admin-primer fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
         @click="lightboxImage = null"
       >
         <div class="relative max-w-5xl max-h-[95vh] flex flex-col items-center">
           <button
+            type="button"
             @click="lightboxImage = null"
-            class="absolute -top-12 right-0 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-mono text-xs cursor-pointer flex items-center gap-1.5 border border-white/20"
+            class="gh-btn absolute -top-11 right-0 px-3 py-1 text-xs cursor-pointer flex items-center gap-1.5"
           >
             ✕ Tutup [ESC]
           </button>
           <img
             :src="lightboxImage"
             alt="Preview Resolusi Penuh"
-            class="max-w-full max-h-[85vh] object-contain rounded-xl border border-cyan-500/40 shadow-[0_0_50px_rgba(0,255,255,0.2)]"
+            class="max-w-full max-h-[84vh] object-contain rounded-md border border-[#30363d]"
             @click.stop
           />
           <div class="mt-3 flex items-center gap-3">
@@ -704,7 +875,7 @@ const handleMemberUpdated = () => {
               :href="lightboxImage"
               target="_blank"
               download
-              class="px-4 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-orbitron font-bold text-xs flex items-center gap-2 transition"
+              class="gh-btn-primary px-4 py-1.5 text-xs flex items-center gap-1.5 transition"
               @click.stop
             >
               <Download class="w-3.5 h-3.5" /> Unduh Gambar
@@ -718,32 +889,32 @@ const handleMemberUpdated = () => {
     <Teleport to="body">
       <div
         v-if="deleteMemberModalOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+        class="admin-primer fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm"
       >
-      <div class="rounded-2xl border border-red-500/40 bg-[#0d121c] p-4 sm:p-6 w-full max-w-md shadow-[0_0_50px_rgba(239,68,68,0.2)]">
-        <div class="flex items-center gap-2.5 sm:gap-3 text-red-400 mb-3 sm:mb-4">
-          <AlertTriangle class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
-          <h3 class="font-bold font-orbitron text-sm sm:text-lg text-white">KONFIRMASI HAPUS MEMBER</h3>
+      <div class="rounded-md border border-[#30363d] bg-[#161b22] p-4 sm:p-5 w-full max-w-md shadow-2xl">
+        <div class="flex items-center gap-2.5 text-[#f85149] mb-3">
+          <AlertTriangle class="w-5 h-5 shrink-0" />
+          <h3 class="font-semibold text-base text-[#e6edf3]">Konfirmasi Hapus Member</h3>
         </div>
 
-        <p class="text-xs text-gray-300 leading-relaxed mb-4">
+        <p class="text-xs text-[#8b949e] leading-relaxed mb-4">
           Apakah kamu yakin ingin menghapus member ini secara permanen dari database? Aksi ini tidak dapat dibatalkan.
         </p>
 
-        <div v-if="memberToDelete" class="p-3 sm:p-3.5 rounded-xl bg-black/60 border border-red-500/20 mb-4 sm:mb-5 font-mono text-xs space-y-1">
-          <div class="text-white font-bold font-orbitron">{{ memberToDelete.nickname }} ({{ memberToDelete.name }})</div>
-          <div class="text-cyan-400">Member Code: <span class="text-white">{{ memberToDelete.member_code }}</span></div>
+        <div v-if="memberToDelete" class="p-3 rounded-md bg-[#0d1117] border border-[#30363d] mb-4 text-xs space-y-1">
+          <div class="text-[#e6edf3] font-semibold">{{ memberToDelete.nickname }} ({{ memberToDelete.name }})</div>
+          <div class="text-[#8b949e]">Member Code: <code class="text-[#58a6ff]">{{ memberToDelete.member_code }}</code></div>
         </div>
 
-        <div v-if="deleteError" class="mb-4 p-2.5 rounded-lg bg-red-950/80 border border-red-500 text-red-300 text-xs">
+        <div v-if="deleteError" class="mb-4 p-2.5 rounded-md bg-[#f85149]/10 border border-[#f85149]/40 text-[#ff7b72] text-xs">
           {{ deleteError }}
         </div>
 
-        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3">
+        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2">
           <button
             type="button"
             @click="deleteMemberModalOpen = false"
-            class="w-full sm:w-auto px-4 py-2 rounded-xl border border-gray-700 text-gray-400 hover:text-white text-xs font-orbitron transition cursor-pointer text-center"
+            class="gh-btn w-full sm:w-auto px-4 py-1.5 text-xs cursor-pointer text-center"
           >
             Batal
           </button>
@@ -751,7 +922,7 @@ const handleMemberUpdated = () => {
             type="button"
             @click="confirmDeleteMember"
             :disabled="isDeletingMember"
-            class="w-full sm:w-auto px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-orbitron font-bold transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            class="w-full sm:w-auto px-4 py-1.5 rounded-md bg-[#da3633] hover:bg-[#f85149] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw v-if="isDeletingMember" class="w-3.5 h-3.5 animate-spin" />
             <span>{{ isDeletingMember ? 'Menghapus...' : 'Ya, Hapus Member' }}</span>

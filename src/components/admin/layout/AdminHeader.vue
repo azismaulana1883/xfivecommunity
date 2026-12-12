@@ -28,67 +28,71 @@ const emit = defineEmits<{
 const activeTabLabel = computed(() => {
   switch (props.activeTab) {
     case 'dashboard': return 'Overview & Statistics';
-    case 'members': return 'Database Records';
-    case 'blacklist': return 'Blacklist & Outlist Management';
-    case 'faq': return 'FAQ Database Management';
-    case 'meetup': return 'Meet Up & Regional Attendance System';
-    case 'gallery': return 'Gallery Meet Up & Dokumentasi';
-    case 'verify': return 'Verifikasi Member Cepat';
-    case 'articles': return 'XFIVE Articles & Media Management';
-    case 'staff': return 'Dewan Staff & Hak Akses RBAC';
-    case 'registrations': return 'Audit Pendaftaran & Biometrik';
-    case 'gacha': return 'Gacha Reward & Point System';
+    case 'members': return 'Database Members';
+    case 'blacklist': return 'Blacklist & Outlist';
+    case 'faq': return 'FAQ Management';
+    case 'meetup': return 'Meet Up Management';
+    case 'gallery': return 'Gallery Meet Up';
+    case 'verify': return 'Verifikasi Member';
+    case 'articles': return 'XFIVE Articles';
+    case 'staff': return 'Dewan Staff & RBAC';
+    case 'registrations': return 'Audit Registrasi';
+    case 'gacha': return 'Gacha Meetup';
     default: return 'Control Panel';
   }
 });
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 bg-[#0a0e17]/95 backdrop-blur-md border-b border-white/5 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between select-none shadow-md">
-    <div class="flex items-center gap-3 min-w-0">
-      <!-- Universal Hamburger Button (Desktop, Laptop, & Mobile) -->
+  <header class="sticky top-0 z-30 h-14 bg-[#010409]/95 backdrop-blur-sm border-b border-[#30363d] px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3 select-none">
+    <!-- Left: Hamburger & GitHub Breadcrumb -->
+    <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
       <button
         type="button"
         @click="emit('toggleSidebar')"
-        class="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 hover:text-white hover:bg-cyan-500/20 transition cursor-pointer shadow-[0_0_10px_rgba(0,255,255,0.1)] flex items-center justify-center shrink-0"
-        :title="isSidebarCollapsed ? 'Perluas Sidebar' : 'Ciutkan Sidebar'"
+        class="gh-btn w-8 h-8 flex items-center justify-center shrink-0 cursor-pointer"
+        :title="isSidebarCollapsed ? 'Perluas Sidebar' : 'Toggle Sidebar'"
         aria-label="Toggle Sidebar Admin"
       >
-        <Menu class="w-5 h-5" />
+        <Menu class="w-4 h-4 text-[#8b949e]" />
       </button>
 
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(0,255,255,0.6)] shrink-0"></span>
-          <h1 class="text-sm sm:text-base lg:text-lg font-black font-orbitron text-white tracking-wider uppercase truncate">
-            {{ activeTabLabel }}
-          </h1>
-        </div>
-        <p class="text-[10px] sm:text-xs text-gray-400 font-mono mt-0.5 hidden sm:block truncate">
-          Panel Pengelolaan XFIVE Komunitas Resmi — Halo, @{{ username }}
-        </p>
+      <div class="flex items-center gap-2 min-w-0 text-sm">
+        <span class="hidden sm:inline text-[#8b949e] font-normal whitespace-nowrap">
+          xfive-admin
+        </span>
+        <span class="hidden sm:inline text-[#6e7681]">/</span>
+        <h1 class="text-sm sm:text-[15px] font-semibold text-[#e6edf3] truncate">
+          {{ activeTabLabel }}
+        </h1>
       </div>
     </div>
 
-    <!-- Right Header Actions (Sync DB & Logout) -->
+    <!-- Right: Account Pill + Sync + Logout -->
     <div class="flex items-center gap-2 shrink-0">
+      <span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-full bg-[#161b22] border border-[#30363d] text-xs text-[#8b949e]">
+        @{{ username }}
+      </span>
+
       <button
         type="button"
         @click="emit('syncData')"
-        class="p-2 rounded-xl bg-white/5 hover:bg-cyan-500/10 border border-white/10 hover:border-cyan-500/30 text-gray-300 hover:text-cyan-400 text-xs transition cursor-pointer disabled:opacity-50"
+        class="gh-btn h-8 px-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
         title="Sinkronisasi Database"
         :disabled="isLoading"
       >
-        <RefreshCw class="w-4 h-4" :class="{ 'animate-spin text-cyan-400': isLoading }" />
+        <RefreshCw class="w-3.5 h-3.5 text-[#8b949e]" :class="{ 'animate-spin text-[#58a6ff]': isLoading }" />
+        <span class="hidden sm:inline">Sync</span>
       </button>
 
       <button
         type="button"
         @click="emit('logout')"
-        class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs transition cursor-pointer"
+        class="gh-btn-danger h-8 px-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         title="Logout Session Admin"
       >
-        <LogOut class="w-4 h-4" />
+        <LogOut class="w-3.5 h-3.5" />
+        <span class="hidden sm:inline">Logout</span>
       </button>
     </div>
   </header>

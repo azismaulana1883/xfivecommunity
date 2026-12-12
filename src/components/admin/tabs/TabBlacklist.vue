@@ -199,124 +199,114 @@ const confirmDeleteBlacklist = async () => {
 </script>
 
 <template>
-  <div class="space-y-6 animate-fade-in select-none">
+  <div class="space-y-4">
     <!-- Top Bar -->
-    <div class="rounded-2xl border border-red-500/20 bg-[#0c121e]/80 p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+    <div class="gh-card p-3.5 sm:p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
       <div>
-        <h3 class="text-sm font-bold font-orbitron text-red-400 flex items-center gap-2">
-          <UserX class="w-4 h-4" /> REKOR SANKSI BLACKLIST &amp; OUTLIST
+        <h3 class="text-sm font-semibold text-[#e6edf3] flex items-center gap-2">
+          <UserX class="w-4 h-4 text-[#f85149]" /> Rekor Sanksi Blacklist &amp; Outlist
         </h3>
-        <p class="text-xs text-gray-400 font-mono mt-0.5">Total {{ blacklistList.length }} entri terdaftar di tabel database blacklist_out.</p>
+        <p class="text-xs text-[#8b949e] mt-0.5 tabular-nums">
+          Total {{ blacklistList.length }} entri terdaftar di tabel <code>blacklist_out</code>.
+        </p>
       </div>
 
       <button
+        type="button"
         @click="openAddBlacklistModal"
-        class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-orbitron font-bold text-xs uppercase tracking-wider transition shadow-[0_0_20px_rgba(239,68,68,0.3)] flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+        class="w-full sm:w-auto h-8 px-3.5 rounded-md bg-[#da3633] hover:bg-[#f85149] text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
       >
-        <Plus class="w-4 h-4" />
-        <span>TAMBAH SANKSI / OUT</span>
+        <Plus class="w-3.5 h-3.5" />
+        <span>Tambah Sanksi / Out</span>
       </button>
     </div>
 
-    <!-- Blacklist Table -->
-    <div class="rounded-2xl border border-red-500/20 bg-[#0c121e]/80 overflow-hidden shadow-xl">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs border-collapse min-w-[750px]">
-          <thead class="bg-black/50 text-red-400 border-b border-red-500/20 font-orbitron uppercase tracking-wider text-[11px]">
+    <!-- Blacklist Container -->
+    <div class="gh-box overflow-hidden">
+      <!-- Desktop / Tablet Table -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left text-[13px] border-collapse">
+          <thead class="bg-[#161b22] text-[#8b949e] border-b border-[#30363d] text-xs font-semibold">
             <tr>
-              <th class="py-3.5 px-4">Nickname / Nama</th>
-              <th class="py-3.5 px-4">Member Code</th>
-              <th class="py-3.5 px-4">Jenis Sanksi</th>
-              <th class="py-3.5 px-4">Durasi</th>
-              <th class="py-3.5 px-4">Tanggal Keluar</th>
-              <th class="py-3.5 px-4">Pelanggaran / Alasan</th>
-              <th class="py-3.5 px-4 text-right">Actions</th>
+              <th class="py-2.5 px-3.5 whitespace-nowrap">Nickname / Nama</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Member Code</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Jenis Sanksi</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Durasi</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Tanggal Keluar</th>
+              <th class="py-2.5 px-3">Pelanggaran / Alasan</th>
+              <th class="py-2.5 px-3.5 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-white/5 font-sans">
+          <tbody class="divide-y divide-[#21262d]">
             <tr v-if="loadingBlacklist">
-              <td colspan="7" class="text-center py-12 text-gray-500 font-mono">
-                <RefreshCw class="w-5 h-5 animate-spin mx-auto text-red-400 mb-2" />
+              <td colspan="7" class="text-center py-12 text-[#8b949e] text-xs">
+                <RefreshCw class="w-5 h-5 animate-spin mx-auto text-[#58a6ff] mb-2" />
                 Memuat database blacklist_out...
               </td>
             </tr>
             <tr v-else-if="blacklistList.length === 0">
-              <td colspan="7" class="text-center py-12 text-gray-500 font-mono">
+              <td colspan="7" class="text-center py-12 text-[#8b949e] text-xs">
                 Belum ada data blacklist atau outlist.
               </td>
             </tr>
             <tr
               v-for="item in blacklistList"
               :key="item.id"
-              class="hover:bg-red-500/[0.03] transition"
+              class="hover:bg-[#161b22]/70 transition-colors"
             >
-              <!-- Nickname / Nama -->
-              <td class="py-3.5 px-4">
-                <div class="font-bold text-white font-orbitron">{{ item.nickname }}</div>
-                <div class="text-[10px] text-gray-400 font-mono">{{ item.nama || '-' }}</div>
+              <td class="py-2.5 px-3.5 whitespace-nowrap">
+                <div class="font-semibold text-[#e6edf3]">{{ item.nickname }}</div>
+                <div class="text-xs text-[#8b949e]">{{ item.nama || '-' }}</div>
               </td>
 
-              <!-- Member Code -->
-              <td class="py-3.5 px-4">
-                <span v-if="item.member_code" class="px-2 py-0.5 rounded bg-black/60 border border-red-500/30 text-red-300 font-mono text-[10px] font-bold">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span v-if="item.member_code" class="px-2 py-0.5 rounded-md bg-[#161b22] border border-[#30363d] text-[#ff7b72] font-mono text-xs whitespace-nowrap">
                   {{ item.member_code }}
                 </span>
-                <span v-else class="text-gray-600 font-mono text-xs">-</span>
+                <span v-else class="text-[#6e7681] text-xs">-</span>
               </td>
 
-              <!-- Jenis Sanksi -->
-              <td class="py-3.5 px-4">
+              <td class="py-2.5 px-3 whitespace-nowrap">
                 <span
                   v-if="item.is_blacklist === 'Y'"
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold font-orbitron uppercase bg-red-950/80 border border-red-500 text-red-400"
+                  class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f85149]/10 border border-[#f85149]/30 text-[#ff7b72] whitespace-nowrap"
                 >
                   Blacklist Permanen
                 </span>
                 <span
                   v-else
-                  class="px-2 py-0.5 rounded-full text-[10px] font-bold font-orbitron uppercase bg-amber-950/80 border border-amber-500 text-amber-400"
+                  class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#d29922]/10 border border-[#d29922]/30 text-[#e3b341] whitespace-nowrap"
                 >
                   Outlist Sementara
                 </span>
               </td>
 
-              <!-- Durasi -->
-              <td class="py-3.5 px-4">
+              <td class="py-2.5 px-3 whitespace-nowrap">
                 <span
-                  class="font-mono text-xs font-bold"
-                  :class="item.is_blacklist === 'Y' || item.duration === 'Permanent' ? 'text-red-400' : 'text-amber-300'"
+                  class="font-mono text-xs font-medium whitespace-nowrap"
+                  :class="item.is_blacklist === 'Y' || item.duration === 'Permanent' ? 'text-[#ff7b72]' : 'text-[#e3b341]'"
                 >
                   {{ item.duration }}
                 </span>
               </td>
 
-              <!-- Out Date -->
-              <td class="py-3.5 px-4 text-gray-300 font-mono">
+              <td class="py-2.5 px-3 text-[#8b949e] font-mono text-xs whitespace-nowrap">
                 {{ item.outDate || '-' }}
               </td>
 
-              <!-- Pelanggaran -->
-              <td class="py-3.5 px-4 text-gray-300 max-w-xs leading-relaxed">
-                <div class="font-bold text-white text-xs font-orbitron">{{ item.kategori || 'Out Community' }}</div>
-                <div class="text-[11px] text-gray-400 mt-0.5 font-mono">{{ item.remarks || item.pelanggaran }}</div>
+              <td class="py-2.5 px-3 text-[#8b949e] max-w-xs leading-relaxed">
+                <div class="font-medium text-[#e6edf3] text-xs">{{ item.kategori || 'Out Community' }}</div>
+                <div class="text-xs text-[#8b949e] mt-0.5">{{ item.remarks || item.pelanggaran }}</div>
               </td>
 
-              <!-- Action -->
-              <td class="py-3.5 px-4 text-right">
+              <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
                 <button
-                  v-if="canManageBlacklistItem(item)"
-                  @click="promptDeleteBlacklist(item)"
-                  class="px-2.5 py-1 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/30 text-red-400 text-[11px] font-bold transition flex items-center gap-1 ml-auto cursor-pointer"
-                  title="Hapus status blacklist/outlist ini"
-                >
-                  <Trash2 class="w-3 h-3" />
-                  <span>Hapus</span>
-                </button>
-                <button
-                  v-else
-                  disabled
-                  class="px-2.5 py-1 rounded-lg border border-gray-800 bg-gray-900/40 text-gray-600 text-[11px] font-bold flex items-center gap-1 ml-auto cursor-not-allowed opacity-40"
-                  title="Hanya Superadmin / Tester terkait yang berwenang menghapus blacklist ini"
+                  type="button"
+                  @click="canManageBlacklistItem(item) ? promptDeleteBlacklist(item) : null"
+                  :disabled="!canManageBlacklistItem(item)"
+                  class="gh-btn-danger h-7 px-2.5 text-xs inline-flex items-center gap-1 whitespace-nowrap"
+                  :class="canManageBlacklistItem(item) ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'"
+                  :title="canManageBlacklistItem(item) ? 'Hapus status blacklist/outlist ini' : 'Hanya Superadmin / Tester terkait'"
                 >
                   <Trash2 class="w-3 h-3" />
                   <span>Hapus</span>
@@ -326,26 +316,85 @@ const confirmDeleteBlacklist = async () => {
           </tbody>
         </table>
       </div>
+
+      <!-- Mobile Card List -->
+      <div class="md:hidden divide-y divide-[#21262d]">
+        <div v-if="loadingBlacklist" class="text-center py-12 text-[#8b949e] text-xs">
+          <RefreshCw class="w-5 h-5 animate-spin mx-auto text-[#58a6ff] mb-2" />
+          Memuat database blacklist_out...
+        </div>
+        <div v-else-if="blacklistList.length === 0" class="text-center py-12 text-[#8b949e] text-xs">
+          Belum ada data blacklist atau outlist.
+        </div>
+        <div
+          v-for="item in blacklistList"
+          :key="`mob-bl-${item.id}`"
+          class="p-3.5 space-y-2.5 bg-[#0d1117]"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-sm text-[#e6edf3] truncate">{{ item.nickname }}</div>
+              <div class="text-xs text-[#8b949e] truncate">{{ item.nama || '-' }}</div>
+            </div>
+            <span
+              class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium border"
+              :class="item.is_blacklist === 'Y'
+                ? 'bg-[#f85149]/10 border-[#f85149]/30 text-[#ff7b72]'
+                : 'bg-[#d29922]/10 border-[#d29922]/30 text-[#e3b341]'"
+            >
+              {{ item.is_blacklist === 'Y' ? 'Blacklist Permanen' : 'Outlist Sementara' }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 p-2.5 rounded-md bg-[#161b22] border border-[#30363d] text-xs">
+            <div>
+              <div class="text-[10px] text-[#8b949e]">Member Code</div>
+              <div class="font-mono text-[#ff7b72] truncate">{{ item.member_code || '-' }}</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-[#8b949e]">Durasi / Tanggal</div>
+              <div class="font-mono text-[#e6edf3] truncate">{{ item.duration }} • {{ item.outDate || '-' }}</div>
+            </div>
+            <div class="col-span-2">
+              <div class="text-[10px] text-[#8b949e]">{{ item.kategori || 'Out Community' }}</div>
+              <div class="text-xs text-[#e6edf3] mt-0.5">{{ item.remarks || item.pelanggaran }}</div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button
+              type="button"
+              @click="canManageBlacklistItem(item) ? promptDeleteBlacklist(item) : null"
+              :disabled="!canManageBlacklistItem(item)"
+              class="gh-btn-danger h-8 px-3 text-xs inline-flex items-center gap-1.5"
+              :class="canManageBlacklistItem(item) ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'"
+            >
+              <Trash2 class="w-3 h-3" />
+              <span>Cabut / Hapus</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- MODAL: ADD BLACKLIST -->
     <Teleport to="body">
       <div
         v-if="addBlacklistModalOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+        class="admin-primer fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-sm"
       >
-        <div class="rounded-2xl border border-red-500/40 bg-[#0d121c] p-3.5 sm:p-6 w-full max-w-lg shadow-[0_0_50px_rgba(239,68,68,0.2)] max-h-[92vh] sm:max-h-[90vh] overflow-y-auto">
-          <div class="flex items-center justify-between pb-3 sm:pb-4 mb-3 sm:mb-4 border-b border-white/5">
-            <div class="flex items-center gap-2.5 text-red-400 font-orbitron font-bold text-sm sm:text-base">
-              <UserX class="w-5 h-5" />
-              <span>TAMBAH SANKSI / OUTLIST</span>
+        <div class="rounded-md border border-[#30363d] bg-[#161b22] w-full max-w-lg shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+          <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[#30363d] bg-[#0d1117] shrink-0">
+            <div class="flex items-center gap-2 text-[#e6edf3] font-semibold text-sm">
+              <UserX class="w-4 h-4 text-[#f85149]" />
+              <span>Tambah Sanksi / Outlist</span>
             </div>
-            <button @click="addBlacklistModalOpen = false" class="text-gray-400 hover:text-white cursor-pointer text-sm sm:text-base">✕</button>
+            <button type="button" @click="addBlacklistModalOpen = false" class="gh-btn w-7 h-7 flex items-center justify-center text-xs cursor-pointer">✕</button>
           </div>
 
-          <form @submit.prevent="handleSaveBlacklist" class="space-y-4 text-xs">
+          <form @submit.prevent="handleSaveBlacklist" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 text-xs bg-[#0d1117]">
             <div>
-              <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1.5 font-bold">
+              <label class="block font-medium text-[#e6edf3] mb-1.5">
                 Pilih Member Dari Database
               </label>
               <SearchableSelect
@@ -356,48 +405,48 @@ const confirmDeleteBlacklist = async () => {
                 :icon="Users"
                 @change="onSelectMemberForBlacklist"
               />
-              <p class="text-[10px] text-gray-500 mt-1">Memilih member akan otomatis mengisi data Member Code, Nama, dan Nickname.</p>
+              <p class="text-[11px] text-[#8b949e] mt-1">Memilih member akan mengisi otomatis Member Code, Nama, dan Nickname.</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 p-3 rounded-xl bg-black/40 border border-white/5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-md bg-[#161b22] border border-[#30363d]">
               <div>
-                <span class="text-[10px] text-gray-500 font-mono uppercase">Member Code</span>
+                <span class="text-[11px] text-[#8b949e]">Member Code</span>
                 <input
                   v-model="blacklistForm.member_code"
                   type="text"
                   placeholder="X5-MEMBER-..."
-                  class="w-full mt-1 p-2 rounded-lg bg-black/60 border border-gray-800 text-cyan-300 font-mono text-xs outline-none"
+                  class="gh-input w-full h-8 mt-1 px-2.5 text-[#58a6ff] font-mono text-xs"
                 />
               </div>
               <div>
-                <span class="text-[10px] text-gray-500 font-mono uppercase">Nickname</span>
+                <span class="text-[11px] text-[#8b949e]">Nickname *</span>
                 <input
                   v-model="blacklistForm.nickname"
                   type="text"
                   required
                   placeholder="Nickname"
-                  class="w-full mt-1 p-2 rounded-lg bg-black/60 border border-gray-800 text-white font-orbitron text-xs outline-none"
+                  class="gh-input w-full h-8 mt-1 px-2.5 text-xs"
                 />
               </div>
               <div class="col-span-1 sm:col-span-2">
-                <span class="text-[10px] text-gray-500 font-mono uppercase">Nama Lengkap</span>
+                <span class="text-[11px] text-[#8b949e]">Nama Lengkap</span>
                 <input
                   v-model="blacklistForm.nama"
                   type="text"
                   placeholder="Nama Lengkap Member"
-                  class="w-full mt-1 p-2 rounded-lg bg-black/60 border border-gray-800 text-gray-300 text-xs outline-none"
+                  class="gh-input w-full h-8 mt-1 px-2.5 text-xs"
                 />
               </div>
             </div>
 
             <div>
-              <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1.5 font-bold">
+              <label class="block font-medium text-[#e6edf3] mb-1">
                 Kategori / Alasan Sanksi
               </label>
               <select
                 v-model="blacklistForm.kategori"
                 @change="onKategoriChange(blacklistForm.kategori)"
-                class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-red-500 text-white text-xs outline-none"
+                class="gh-input w-full h-9 px-3 text-xs"
               >
                 <option v-for="cat in blacklistCategories" :key="cat.id" :value="cat.id">
                   {{ cat.name }}
@@ -407,31 +456,31 @@ const confirmDeleteBlacklist = async () => {
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">
+                <label class="block font-medium text-[#e6edf3] mb-1">
                   Tipe Sanksi
                 </label>
                 <select
                   v-model="blacklistForm.is_blacklist"
-                  class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-red-500 text-white text-xs outline-none"
+                  class="gh-input w-full h-9 px-3 text-xs"
                 >
                   <option value="N">Outlist Sementara (Durasi Bulan)</option>
                   <option value="Y">Blacklist Permanen</option>
                 </select>
               </div>
               <div>
-                <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">
+                <label class="block font-medium text-[#e6edf3] mb-1">
                   Tanggal Keluar
                 </label>
                 <input
                   v-model="blacklistForm.out_date"
                   type="date"
-                  class="w-full p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-red-500 text-white text-xs outline-none"
+                  class="gh-input w-full h-9 px-3 text-xs [color-scheme:dark]"
                 />
               </div>
             </div>
 
             <div v-if="blacklistForm.is_blacklist === 'N'">
-              <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">
+              <label class="block font-medium text-[#e6edf3] mb-1">
                 Durasi Sanksi (Bulan)
               </label>
               <div class="flex items-center gap-2">
@@ -440,41 +489,41 @@ const confirmDeleteBlacklist = async () => {
                   type="number"
                   min="1"
                   max="60"
-                  class="w-24 p-2.5 rounded-xl bg-black/60 border border-gray-800 focus:border-red-500 text-white text-xs outline-none text-center font-bold"
+                  class="gh-input w-24 h-9 px-2.5 text-center font-semibold text-xs"
                 />
-                <span class="text-xs text-gray-400 font-mono">Bulan (Default 3 bulan untuk Out Community)</span>
+                <span class="text-xs text-[#8b949e]">Bulan (Default 3 bulan untuk Out Community)</span>
               </div>
             </div>
 
             <div>
-              <label class="block font-orbitron text-gray-300 uppercase tracking-wider mb-1 font-bold">
+              <label class="block font-medium text-[#e6edf3] mb-1">
                 Keterangan Alasan (Remarks)
               </label>
               <textarea
                 v-model="blacklistForm.remarks"
                 rows="3"
                 placeholder="Tuliskan alasan rinci, bukti nomor rekening jika penipuan, atau keterangan keluar..."
-                class="w-full p-3 rounded-xl bg-black/60 border border-gray-800 focus:border-red-500 text-white text-xs outline-none"
+                class="gh-input w-full p-2.5 text-xs"
               ></textarea>
             </div>
 
-            <div v-if="blacklistFormError" class="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300 text-xs flex items-center gap-2">
-              <AlertTriangle class="w-4 h-4 flex-shrink-0 text-red-400" />
+            <div v-if="blacklistFormError" class="p-3 rounded-md bg-[#f85149]/10 border border-[#f85149]/40 text-[#ff7b72] text-xs flex items-center gap-2">
+              <AlertTriangle class="w-4 h-4 shrink-0" />
               <span>{{ blacklistFormError }}</span>
             </div>
 
-            <div class="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-3 border-t border-white/5">
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-[#30363d]">
               <button
                 type="button"
                 @click="addBlacklistModalOpen = false"
-                class="w-full sm:w-auto px-4 py-2 rounded-xl border border-gray-800 text-gray-400 hover:text-white text-xs font-orbitron transition cursor-pointer"
+                class="gh-btn w-full sm:w-auto h-8 px-4 text-xs cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 :disabled="isSavingBlacklist"
-                class="w-full sm:w-auto px-6 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-orbitron font-bold transition flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(239,68,68,0.3)] disabled:opacity-50 cursor-pointer"
+                class="w-full sm:w-auto h-8 px-4 rounded-md bg-[#da3633] hover:bg-[#f85149] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw v-if="isSavingBlacklist" class="w-3.5 h-3.5 animate-spin" />
                 <span>{{ isSavingBlacklist ? 'Menyimpan...' : 'Simpan Data Sanksi' }}</span>
@@ -489,30 +538,30 @@ const confirmDeleteBlacklist = async () => {
     <Teleport to="body">
       <div
         v-if="deleteBlacklistModalOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
+        class="admin-primer fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
       >
-        <div class="rounded-2xl border border-red-500/40 bg-[#0d121c] p-6 w-full max-w-md shadow-[0_0_50px_rgba(239,68,68,0.3)]">
-          <div class="flex items-center gap-3 text-red-400 mb-4">
-            <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center">
-              <Trash2 class="w-5 h-5" />
+        <div class="rounded-md border border-[#30363d] bg-[#161b22] p-5 w-full max-w-md shadow-2xl">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-md bg-[#f85149]/10 border border-[#f85149]/30 flex items-center justify-center text-[#f85149]">
+              <Trash2 class="w-4 h-4" />
             </div>
             <div>
-              <h4 class="font-bold font-orbitron text-sm uppercase tracking-wider text-white">Hapus Status Sanksi</h4>
-              <p class="text-[11px] text-gray-400 font-mono">Tindakan ini akan mencabut status blacklist/outlist.</p>
+              <h4 class="font-semibold text-sm text-[#e6edf3]">Hapus Status Sanksi</h4>
+              <p class="text-xs text-[#8b949e]">Tindakan ini akan mencabut status blacklist/outlist.</p>
             </div>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-black/40 border border-white/5 space-y-1 mb-5 text-xs font-mono">
-            <div class="text-white font-bold">{{ blacklistToDelete?.nickname }}</div>
-            <div class="text-gray-400">Nama: {{ blacklistToDelete?.nama }}</div>
-            <div class="text-gray-500 text-[10px]">Alasan: {{ blacklistToDelete?.remarks || blacklistToDelete?.pelanggaran }}</div>
+          <div class="p-3 rounded-md bg-[#0d1117] border border-[#30363d] space-y-1 mb-4 text-xs">
+            <div class="text-[#e6edf3] font-semibold">{{ blacklistToDelete?.nickname }}</div>
+            <div class="text-[#8b949e]">Nama: {{ blacklistToDelete?.nama }}</div>
+            <div class="text-[#8b949e]">Alasan: {{ blacklistToDelete?.remarks || blacklistToDelete?.pelanggaran }}</div>
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/5">
+          <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-2">
             <button
               type="button"
               @click="deleteBlacklistModalOpen = false"
-              class="px-4 py-2 rounded-xl border border-gray-800 text-gray-400 hover:text-white text-xs font-orbitron transition cursor-pointer"
+              class="gh-btn w-full sm:w-auto h-8 px-4 text-xs cursor-pointer"
             >
               Batal
             </button>
@@ -520,7 +569,7 @@ const confirmDeleteBlacklist = async () => {
               type="button"
               :disabled="isDeletingBlacklist"
               @click="confirmDeleteBlacklist"
-              class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-orbitron font-bold transition flex items-center gap-1.5 shadow-[0_0_20px_rgba(239,68,68,0.4)] disabled:opacity-50 cursor-pointer"
+              class="w-full sm:w-auto h-8 px-4 rounded-md bg-[#da3633] hover:bg-[#f85149] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw v-if="isDeletingBlacklist" class="w-3.5 h-3.5 animate-spin" />
               <span>{{ isDeletingBlacklist ? 'Menghapus...' : 'Ya, Cabut Sanksi' }}</span>

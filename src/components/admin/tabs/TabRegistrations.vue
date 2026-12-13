@@ -113,7 +113,10 @@ const filteredRegistrations = computed(() => {
       has(r.tester) ||
       has(r.domisili) ||
       has(r.user_ip) ||
-      has(r.user_location)
+      has(r.user_location) ||
+      has(r.gps_address) ||
+      has(r.ip_location) ||
+      has(r.isp_org)
   );
 });
 
@@ -150,8 +153,15 @@ const exportRegistrationsToExcel = () => {
     Divisi: r.divisi_community || '-',
     Tester: r.tester || '-',
     'IP Address': r.user_ip || '-',
-    'Lokasi (GeoIP)': r.user_location || '-',
+    'ISP / Provider': r.isp_org || '-',
+    'Lokasi Utama': r.user_location || '-',
+    'Lokasi (GeoIP)': r.ip_location || r.user_location || '-',
+    'Lokasi GPS': r.gps_address || '-',
+    'Koordinat GPS': r.gps_latitude != null && r.gps_longitude != null ? `${r.gps_latitude}, ${r.gps_longitude}` : '-',
+    'Akurasi GPS (m)': r.gps_accuracy ?? '-',
+    'Status Izin GPS': r.gps_status || '-',
     'VPN / Proxy': r.is_vpn || '-',
+    'Alasan Deteksi VPN': r.vpn_risk_reason || '-',
     'User Agent': r.user_agent || '-',
     Quote: r.quote || '-',
     'Waktu Registrasi': `${formatRegDate(r.created_at)} ${formatRegTime(r.created_at)}`,
@@ -387,6 +397,13 @@ const executeDeleteRegistration = async () => {
                 {{ reg.is_vpn.toLowerCase().includes('terdeteksi') ? 'VPN Terdeteksi' : 'Clean IP' }}
               </span>
               <span
+                v-if="reg.gps_status"
+                class="text-[10px] px-2 py-0.5 rounded-full border font-medium whitespace-nowrap"
+                :class="reg.gps_status === 'granted' ? 'border-[#2f81f7]/30 text-[#58a6ff] bg-[#2f81f7]/10' : 'border-[#d29922]/30 text-[#e3b341] bg-[#d29922]/10'"
+              >
+                {{ reg.gps_status === 'granted' ? 'GPS Aktif' : `GPS ${reg.gps_status}` }}
+              </span>
+              <span
                 v-if="reg.email_status"
                 class="text-[10px] px-2 py-0.5 rounded-full border whitespace-nowrap"
                 :class="reg.email_status === 'sent' ? 'border-[#3fb950]/30 text-[#3fb950] bg-[#238636]/15' : 'border-[#30363d] text-[#8b949e] bg-[#161b22]'"
@@ -494,17 +511,36 @@ const executeDeleteRegistration = async () => {
             <div class="gh-card p-3 space-y-1">
               <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
                 <Globe class="w-3 h-3 text-[#58a6ff]" />
-                <span>IP Address Klien</span>
+                <span>IP Address &amp; ISP</span>
               </div>
               <div class="font-mono text-[#58a6ff]">{{ reg.user_ip || '-' }}</div>
+              <div class="text-[11px] text-[#8b949e] truncate" :title="reg.isp_org || ''">
+                {{ reg.isp_org || reg.ip_location || '-' }}
+              </div>
             </div>
 
             <div class="gh-card p-3 space-y-1">
               <div class="flex items-center gap-1.5 text-[#8b949e] text-[11px]">
-                <MapPin class="w-3 h-3 text-[#8b949e]" />
-                <span>Lokasi Terdeteksi</span>
+                <MapPin class="w-3 h-3 text-[#3fb950]" />
+                <span>Lokasi GPS &amp; GeoIP</span>
               </div>
-              <div class="text-[#e6edf3]">{{ reg.user_location || '-' }}</div>
+              <div class="text-[#e6edf3]">{{ reg.gps_address || reg.user_location || '-' }}</div>
+              <div class="flex items-center gap-2 flex-wrap text-[11px]">
+                <a
+                  v-if="reg.gps_latitude != null && reg.gps_longitude != null"
+                  :href="`https://www.google.com/maps?q=${reg.gps_latitude},${reg.gps_longitude}`"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[#58a6ff] hover:underline inline-flex items-center gap-1 font-mono"
+                  @click.stop
+                >
+                  <span>Maps ({{ Number(reg.gps_latitude).toFixed(4) }}, {{ Number(reg.gps_longitude).toFixed(4) }})</span>
+                  <ExternalLink class="w-3 h-3" />
+                </a>
+                <span v-if="reg.gps_accuracy != null" class="text-[#8b949e] font-mono">±{{ reg.gps_accuracy }}m</span>
+                <span v-else-if="reg.ip_location && reg.gps_address" class="text-[#8b949e]">IP: {{ reg.ip_location }}</span>
+                <span v-else-if="reg.gps_status && reg.gps_status !== 'granted'" class="text-[#e3b341]">GPS: {{ reg.gps_status }}</span>
+              </div>
             </div>
 
             <div class="gh-card p-3 space-y-1">
@@ -517,6 +553,9 @@ const executeDeleteRegistration = async () => {
                 :class="reg.is_vpn && reg.is_vpn.toLowerCase().includes('terdeteksi') ? 'text-[#ff7b72]' : 'text-[#3fb950]'"
               >
                 {{ reg.is_vpn || '-' }}
+              </div>
+              <div v-if="reg.vpn_risk_reason" class="text-[11px] text-[#8b949e]">
+                {{ reg.vpn_risk_reason }}
               </div>
             </div>
 

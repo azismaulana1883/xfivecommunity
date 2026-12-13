@@ -4,7 +4,7 @@ import axios from 'axios';
 import {
   User, Gamepad2, Calendar, Phone, MapPin, UserCheck,
   Users, AtSign, Mail, Quote as QuoteIcon, RefreshCw, ShieldCheck, MousePointerClick,
-  Upload, Camera, Image as ImageIcon, Check, AlertCircle, X, Sparkles,
+  Upload, Camera, Image as ImageIcon, Check, AlertCircle, X, Sparkles, LocateFixed,
 } from 'lucide-vue-next';
 import CloudflareBadge from './CloudflareBadge.vue';
 import SearchableSelect from './SearchableSelect.vue';
@@ -615,10 +615,54 @@ const reloadTurnstile = () => {
   ensureTurnstile();
 };
 
+const gpsLat = ref<number | null>(null);
+const gpsLon = ref<number | null>(null);
+const gpsAccuracy = ref<number | null>(null);
+const gpsState = ref<'idle' | 'loading' | 'granted' | 'denied' | 'timeout' | 'unavailable'>('idle');
+const gpsErrorMsg = ref('');
+
+const requestGpsLocation = () => {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    gpsState.value = 'unavailable';
+    gpsErrorMsg.value = 'Browser atau perangkat tidak mendukung fitur lokasi GPS.';
+    return;
+  }
+
+  gpsState.value = 'loading';
+  gpsErrorMsg.value = '';
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      gpsLat.value = pos.coords.latitude;
+      gpsLon.value = pos.coords.longitude;
+      gpsAccuracy.value = Math.round(pos.coords.accuracy);
+      gpsState.value = 'granted';
+    },
+    (err) => {
+      if (err.code === err.PERMISSION_DENIED) {
+        gpsState.value = 'denied';
+        gpsErrorMsg.value = 'Izin lokasi ditolak. Aktifkan izin lokasi di browser agar verifikasi domisili lebih akurat.';
+      } else if (err.code === err.TIMEOUT) {
+        gpsState.value = 'timeout';
+        gpsErrorMsg.value = 'Waktu deteksi GPS habis. Klik Muat Ulang Lokasi untuk mencoba lagi.';
+      } else {
+        gpsState.value = 'unavailable';
+        gpsErrorMsg.value = 'Lokasi perangkat tidak dapat dideteksi saat ini.';
+      }
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0,
+    }
+  );
+};
+
 onMounted(() => {
   restoreDraft();
   loadProvinces();
   ensureTurnstile();
+  requestGpsLocation();
 });
 
 onUnmounted(() => {
@@ -696,6 +740,11 @@ const submitForm = async () => {
       avatar_image_path: avatarDataUri.value,
       avatar: avatarDataUri.value,
       avatarUrl: avatarDataUri.value,
+      gps_latitude: gpsLat.value,
+      gps_longitude: gpsLon.value,
+      gps_accuracy: gpsAccuracy.value,
+      gps_status: gpsState.value,
+      client_timezone: typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : null,
       turnstileToken: turnstileToken.value || 'dev-bypass-token',
     };
 
@@ -959,6 +1008,70 @@ const submitForm = async () => {
               <div class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Domisili Terformat</div>
               <div class="text-xs text-cyan-200 font-mono break-words font-semibold">{{ form.domisili }}</div>
             </div>
+          </div>
+
+          <!-- Validasi Lokasi GPS Perangkat -->
+          <div
+            class="p-3 rounded-xl border bg-black/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition"
+            :class="
+              gpsState === 'granted' ? 'border-emerald-500/40' :
+              gpsState === 'denied' ? 'border-amber-500/40' :
+              'border-white/10'
+            "
+          >
+            <div class="flex items-start gap-2.5 min-w-0">
+              <LocateFixed
+                class="w-4 h-4 shrink-0 mt-0.5"
+                :class="
+                  gpsState === 'granted' ? 'text-emerald-400' :
+                  gpsState === 'loading' ? 'text-cyan-400 animate-pulse' :
+                  gpsState === 'denied' ? 'text-amber-400' :
+                  'text-gray-400'
+                "
+              />
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold uppercase tracking-wider flex items-center gap-2 flex-wrap">
+                  <span class="text-white">Verifikasi Lokasi GPS</span>
+                  <span
+                    v-if="gpsState === 'granted'"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                  >
+                    Terkunci (±{{ gpsAccuracy ?? '?' }}m)
+                  </span>
+                  <span
+                    v-else-if="gpsState === 'loading'"
+                    class="text-[10px] font-mono text-cyan-300"
+                  >
+                    Mendeteksi koordinat...
+                  </span>
+                  <span
+                    v-else
+                    class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                  >
+                    {{ gpsState === 'denied' ? 'Izin Ditolak' : 'Belum Aktif' }}
+                  </span>
+                </div>
+                <p v-if="gpsState === 'granted' && gpsLat !== null && gpsLon !== null" class="text-[11px] font-mono text-gray-400 mt-0.5">
+                  Koordinat: {{ gpsLat.toFixed(5) }}, {{ gpsLon.toFixed(5) }}
+                </p>
+                <p v-else-if="gpsErrorMsg" class="text-[11px] text-amber-300/90 mt-0.5 leading-snug">
+                  {{ gpsErrorMsg }}
+                </p>
+                <p v-else class="text-[11px] text-gray-400 mt-0.5">
+                  Membantu admin memastikan kesesuaian domisili &amp; mencegah false-positive VPN.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              @click="requestGpsLocation"
+              :disabled="gpsState === 'loading'"
+              class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-cyan-500/15 border border-white/15 hover:border-cyan-400/50 text-xs font-mono text-cyan-300 inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-50"
+            >
+              <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': gpsState === 'loading' }" />
+              <span>{{ gpsState === 'granted' ? 'Perbarui GPS' : 'Aktifkan GPS' }}</span>
+            </button>
           </div>
 
           <p v-if="showError('domisili')" class="ff-error">{{ errors.domisili }}</p>

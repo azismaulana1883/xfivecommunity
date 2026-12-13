@@ -19,7 +19,15 @@ export interface RegistrationItem {
   tester: string | null;
   user_ip: string | null;
   user_location: string | null;
+  ip_location?: string | null;
+  isp_org?: string | null;
   is_vpn: string | null;
+  vpn_risk_reason?: string | null;
+  gps_latitude?: number | null;
+  gps_longitude?: number | null;
+  gps_accuracy?: number | null;
+  gps_address?: string | null;
+  gps_status?: string | null;
   user_agent: string | null;
   quote: string | null;
   username_sosmed: string | null;

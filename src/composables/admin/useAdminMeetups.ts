@@ -51,6 +51,14 @@ export interface MeetupAttendanceItem {
   scanned_at?: string;
 }
 
+export interface MeetupMemberLookupItem {
+  id: number;
+  member_code: string;
+  name: string;
+  nickname: string;
+  domisili?: string;
+}
+
 export function useAdminMeetups() {
   const meetupsList = ref<MeetupItem[]>([]);
   const loadingMeetups = ref(false);
@@ -229,7 +237,7 @@ export function useAdminMeetups() {
     meetupId: number,
     memberCode: string,
     status: string,
-    keterangan: string = 'Diubah oleh admin'
+    keterangan: string
   ) => {
     try {
       const res = await adminApi.post(`/api/v1/meetups/${meetupId}/attendance`, {
@@ -240,7 +248,11 @@ export function useAdminMeetups() {
       if (res.data?.success) {
         await fetchMeetups();
         notifyDataChanged('meetups');
-        return { success: true };
+        return {
+          success: true,
+          message: res.data?.message,
+          data: res.data?.data
+        };
       }
       return { success: false, message: res.data?.message || 'Gagal mengubah status absensi.' };
     } catch (err: any) {
@@ -248,6 +260,31 @@ export function useAdminMeetups() {
         success: false,
         message: err.response?.data?.message || 'Gagal mengubah status absensi.'
       };
+    }
+  };
+
+  const searchVerifiedMembersForMeetup = async (search: string): Promise<MeetupMemberLookupItem[]> => {
+    try {
+      const res = await adminApi.get('/api/v1/members', {
+        params: {
+          verified: 1,
+          search: search.trim(),
+          limit: 25
+        }
+      });
+      const rows = Array.isArray(res.data?.data) ? res.data.data : [];
+      return rows
+        .filter((m: any) => m.member_code)
+        .map((m: any) => ({
+          id: m.id,
+          member_code: m.member_code,
+          name: m.name || '-',
+          nickname: m.nickname || '-',
+          domisili: m.domisili || '-'
+        }));
+    } catch (err) {
+      console.error('Gagal mencari data member terverifikasi:', err);
+      return [];
     }
   };
 
@@ -272,6 +309,7 @@ export function useAdminMeetups() {
     deleteMeetup,
     fetchAttendances,
     updateAttendanceStatus,
+    searchVerifiedMembersForMeetup,
     parseMapsLink
   };
 }

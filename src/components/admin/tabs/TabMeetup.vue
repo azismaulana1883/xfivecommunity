@@ -17,14 +17,16 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Pencil
+  Pencil,
+  UserPlus
 } from 'lucide-vue-next';
 import * as XLSX from 'xlsx';
 import {
   useAdminMeetups,
   type MeetupItem,
   type MeetupAttendanceItem,
-  type MeetupCategory
+  type MeetupCategory,
+  type MeetupMemberLookupItem
 } from '@/composables/admin/useAdminMeetups';
 import { formatDate } from '@/utils/admin/adminFormatters';
 import { compressBannerImage, formatFileSize } from '@/utils/imageCompressor';
@@ -50,12 +52,27 @@ const {
   deleteMeetup,
   fetchAttendances,
   updateAttendanceStatus,
+  searchVerifiedMembersForMeetup,
   parseMapsLink
 } = useAdminMeetups();
 
 const canApproveExpUp = computed(() => {
-  const role = (currentUser.role || '').toLowerCase();
+  const role = (currentUser.role || '').toLowerCase().trim();
   return ['superadmin', 'owner', 'leader', 'vice_leader', 'vice'].includes(role);
+});
+
+const canManageManualAttendance = computed(() => {
+  const role = (currentUser.role || '').toLowerCase().trim();
+  return [
+    'superadmin',
+    'owner',
+    'admin',
+    'leader',
+    'vice_leader',
+    'vice',
+    'staff_meet',
+    'staff_meetup'
+  ].includes(role);
 });
 
 const meetupSearch = ref('');
@@ -87,6 +104,28 @@ const attendanceSearchQuery = ref('');
 const attendancePage = ref(1);
 const attendancePageSize = 10;
 const isFinalizingMeetup = ref(false);
+
+// State: Input Presensi Manual (Lupa Absen) & Remark Wajib
+const manualAttModalOpen = ref(false);
+const manualAttMode = ref<'add' | 'edit'>('add');
+const manualAttSearchQuery = ref('');
+const manualAttSearchResults = ref<MeetupMemberLookupItem[]>([]);
+const isSearchingManualMembers = ref(false);
+const selectedManualMember = ref<MeetupMemberLookupItem | null>(null);
+const manualAttForm = reactive({
+  status: 'HADIR' as 'HADIR' | 'IZIN' | 'TIDAK_HADIR',
+  remark: ''
+});
+const manualAttError = ref('');
+const isSavingManualAtt = ref(false);
+let manualMemberSearchTimer: ReturnType<typeof setTimeout> | null = null;
+
+const QUICK_MANUAL_REMARKS = [
+  'Hadir di lokasi, lupa scan QR saat acara',
+  'Hadir di lokasi, kendala GPS / sinyal HP bermasalah',
+  'Hadir menyusul / HP lowbat saat sesi absensi',
+  'Izin berhalangan (konfirmasi langsung ke Staff)'
+];
 
 const qrModalOpen = ref(false);
 const qrMeetup = ref<MeetupItem | null>(null);
@@ -620,16 +659,105 @@ const handleFinalizeMeetup = async (m: MeetupItem) => {
   isFinalizingMeetup.value = false;
 };
 
-const changeAttendanceStatus = async (att: MeetupAttendanceItem, newStatus: string) => {
-  const res = await updateAttendanceStatus(att.meetup_id, att.member_code, newStatus);
-  if (res.success) {
-    toast.success(`Status ${att.nickname} diubah menjadi ${newStatus}.`, 'Absensi Diperbarui');
-    if (selectedMeetup.value) {
-      await loadAttendances(selectedMeetup.value.id);
-    }
-  } else {
-    toast.error(res.message || 'Gagal mengubah status absensi.', 'Gagal');
+const stripManualPrefix = (text?: string | null) => {
+  return String(text || '').replace(/^\[Manual\s+@[^\]]+\]\s*/i, '').trim();
+};
+
+const existingAttendanceForSelectedMember = computed(() => {
+  if (!selectedManualMember.value) return null;
+  return attendancesList.value.find((a) => a.member_code === selectedManualMember.value?.member_code) || null;
+});
+
+const runManualMemberSearch = async (query: string) => {
+  isSearchingManualMembers.value = true;
+  manualAttSearchResults.value = await searchVerifiedMembersForMeetup(query);
+  isSearchingManualMembers.value = false;
+};
+
+watch(manualAttSearchQuery, (val) => {
+  if (!manualAttModalOpen.value || manualAttMode.value !== 'add') return;
+  if (manualMemberSearchTimer) clearTimeout(manualMemberSearchTimer);
+  manualMemberSearchTimer = setTimeout(() => {
+    runManualMemberSearch(val);
+  }, 250);
+});
+
+const openAddManualAttendanceModal = async () => {
+  if (!canManageManualAttendance.value) {
+    toast.error('Hanya Superadmin, Owner, Leader, Vice Leader, atau Staff Meet Up yang berwenang.', 'Akses Ditolak');
+    return;
   }
+  manualAttMode.value = 'add';
+  selectedManualMember.value = null;
+  manualAttSearchQuery.value = '';
+  manualAttForm.status = 'HADIR';
+  manualAttForm.remark = 'Hadir di lokasi, lupa scan QR saat acara';
+  manualAttError.value = '';
+  manualAttModalOpen.value = true;
+  await runManualMemberSearch('');
+};
+
+const openEditAttendanceRemarkModal = (
+  att: MeetupAttendanceItem,
+  targetStatus: 'HADIR' | 'IZIN' | 'TIDAK_HADIR'
+) => {
+  if (!canManageManualAttendance.value) {
+    toast.error('Hanya Superadmin, Owner, Leader, Vice Leader, atau Staff Meet Up yang berwenang.', 'Akses Ditolak');
+    return;
+  }
+  manualAttMode.value = 'edit';
+  selectedManualMember.value = {
+    id: att.id,
+    member_code: att.member_code,
+    name: att.member_name || '-',
+    nickname: att.nickname,
+    domisili: att.member_domisili || '-'
+  };
+  manualAttForm.status = targetStatus;
+  const existingClean = stripManualPrefix(att.keterangan);
+  if (targetStatus === 'HADIR' && (!existingClean || existingClean.startsWith('Tidak Hadir'))) {
+    manualAttForm.remark = 'Hadir di lokasi, lupa scan QR saat acara';
+  } else if (targetStatus === 'IZIN' && (!existingClean || existingClean.startsWith('Tidak Hadir'))) {
+    manualAttForm.remark = 'Izin berhalangan (konfirmasi langsung ke Staff)';
+  } else {
+    manualAttForm.remark = existingClean;
+  }
+  manualAttError.value = '';
+  manualAttModalOpen.value = true;
+};
+
+const handleSaveManualAttendance = async () => {
+  manualAttError.value = '';
+  if (!selectedMeetup.value) return;
+  if (!selectedManualMember.value) {
+    manualAttError.value = 'Pilih member yang akan dicatat terlebih dahulu.';
+    return;
+  }
+  const cleanRemark = stripManualPrefix(manualAttForm.remark);
+  if (cleanRemark.length < 5) {
+    manualAttError.value = 'Catatan khusus (remark) wajib diisi minimal 5 karakter sebagai bukti alasan penyesuaian.';
+    return;
+  }
+
+  isSavingManualAtt.value = true;
+  const res = await updateAttendanceStatus(
+    selectedMeetup.value.id,
+    selectedManualMember.value.member_code,
+    manualAttForm.status,
+    cleanRemark
+  );
+
+  if (res.success) {
+    manualAttModalOpen.value = false;
+    toast.success(
+      res.message || `Presensi ${selectedManualMember.value.nickname} berhasil disimpan sebagai ${manualAttForm.status}.`,
+      'Presensi Disimpan'
+    );
+    await loadAttendances(selectedMeetup.value.id);
+  } else {
+    manualAttError.value = res.message || 'Gagal menyimpan catatan presensi manual.';
+  }
+  isSavingManualAtt.value = false;
 };
 
 const handleDeleteMeetup = async (m: MeetupItem) => {
@@ -664,6 +792,13 @@ const exportAttendanceToExcel = () => {
     Domisili: att.member_domisili || '-',
     Status: att.status || '-',
     'Poin Delta': att.points_delta,
+    'EXP Delta': att.exp_delta || 0,
+    Metode:
+      att.distance_meters !== null && att.distance_meters !== undefined
+        ? 'Scan QR GPS'
+        : String(att.keterangan || '').startsWith('[Manual')
+          ? 'Input Manual Admin'
+          : 'Sistem / Finalisasi',
     Keterangan: att.keterangan || '-',
     'Jarak (Meter)': att.distance_meters !== null && att.distance_meters !== undefined ? `${att.distance_meters}m` : '-',
     'Waktu Scan': att.scanned_at ? new Date(att.scanned_at).toLocaleString('id-ID') : '-',
@@ -1528,6 +1663,17 @@ const exportAttendanceToExcel = () => {
 
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 shrink-0">
                   <button
+                    v-if="canManageManualAttendance"
+                    type="button"
+                    @click="openAddManualAttendanceModal"
+                    class="gh-btn-blue h-8 px-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                    title="Catat member yang hadir tapi lupa scan QR atau tambah izin manual"
+                  >
+                    <UserPlus class="w-3.5 h-3.5 shrink-0" />
+                    <span>Catat Lupa Absen</span>
+                  </button>
+
+                  <button
                     type="button"
                     @click="exportAttendanceToExcel"
                     class="gh-btn h-8 px-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
@@ -1619,21 +1765,58 @@ const exportAttendanceToExcel = () => {
                         {{ att.points_delta > 0 ? '+' : '' }}{{ att.points_delta }}
                       </span>
                     </td>
-                    <td class="py-2.5 px-3 text-xs min-w-[180px]">
+                    <td class="py-2.5 px-3 text-xs min-w-[200px]">
+                      <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                        <span
+                          v-if="String(att.keterangan || '').startsWith('[Manual')"
+                          class="px-1.5 py-0.5 rounded bg-[#d29922]/15 border border-[#d29922]/35 text-[#e3b341] text-[10px] font-medium whitespace-nowrap"
+                        >
+                          Input Manual Admin
+                        </span>
+                        <span
+                          v-if="att.exp_delta && att.exp_delta > 0"
+                          class="px-1.5 py-0.5 rounded bg-[#238636]/15 border border-[#3fb950]/30 text-[#3fb950] text-[10px] font-mono font-medium whitespace-nowrap"
+                        >
+                          +{{ att.exp_delta }} EXP
+                        </span>
+                      </div>
                       <div class="text-[#e6edf3]">{{ att.keterangan || '-' }}</div>
                       <div v-if="att.distance_meters !== null && att.distance_meters !== undefined" class="text-[11px] font-mono text-[#58a6ff] mt-0.5">
                         📍 {{ att.distance_meters }}m · {{ att.scanned_at ? new Date(att.scanned_at).toLocaleTimeString('id-ID') : '' }}
                       </div>
                     </td>
                     <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        @click="changeAttendanceStatus(att, att.status === 'IZIN' ? 'HADIR' : 'IZIN')"
-                        class="gh-btn h-7 px-2.5 text-[11px] cursor-pointer whitespace-nowrap"
-                        title="Atur Dispensasi / Izin Dinas, Sakit, atau Kapal"
-                      >
-                        {{ att.status === 'IZIN' ? 'Ubah Hadir' : 'Set Izin (0 Poin)' }}
-                      </button>
+                      <div v-if="canManageManualAttendance" class="inline-flex items-center justify-end gap-1">
+                        <button
+                          v-if="att.status !== 'HADIR'"
+                          type="button"
+                          @click="openEditAttendanceRemarkModal(att, 'HADIR')"
+                          class="gh-btn-primary h-7 px-2.5 text-[11px] cursor-pointer whitespace-nowrap"
+                          title="Tandai hadir susulan (lupa scan QR) + wajib remark"
+                        >
+                          Tandai Hadir
+                        </button>
+                        <button
+                          v-else
+                          type="button"
+                          @click="openEditAttendanceRemarkModal(att, 'HADIR')"
+                          class="gh-btn h-7 px-2 text-[11px] cursor-pointer whitespace-nowrap"
+                          title="Edit catatan khusus / remark kehadiran"
+                        >
+                          Remark
+                        </button>
+
+                        <button
+                          v-if="att.status !== 'IZIN'"
+                          type="button"
+                          @click="openEditAttendanceRemarkModal(att, 'IZIN')"
+                          class="gh-btn h-7 px-2.5 text-[11px] cursor-pointer whitespace-nowrap"
+                          title="Atur Dispensasi / Izin Dinas, Sakit, atau Kapal (+ wajib remark)"
+                        >
+                          Set Izin
+                        </button>
+                      </div>
+                      <span v-else class="text-[11px] text-[#6e7681] italic">View only</span>
                     </td>
                   </tr>
                 </tbody>
@@ -1691,6 +1874,144 @@ const exportAttendanceToExcel = () => {
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Modal: Input Presensi Manual (Lupa Absen) & Remark Wajib -->
+    <Teleport to="body">
+      <div
+        v-if="manualAttModalOpen"
+        class="admin-primer fixed inset-0 z-[10000] flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto"
+        @click.self="manualAttModalOpen = false"
+      >
+        <div
+          class="rounded-md border border-[#30363d] bg-[#161b22] w-full max-w-lg shadow-2xl my-auto flex flex-col overflow-hidden"
+          style="max-height: min(90vh, 660px);"
+        >
+          <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-[#30363d] bg-[#0d1117] shrink-0">
+            <div class="flex items-center gap-2 text-[#e6edf3] font-semibold text-sm">
+              <UserPlus class="w-4 h-4 text-[#58a6ff]" />
+              <span>{{ manualAttMode === 'add' ? 'Catat Presensi Manual (Lupa Absen)' : 'Ubah Status & Catatan Khusus (Remark)' }}</span>
+            </div>
+            <button type="button" @click="manualAttModalOpen = false" class="gh-btn w-7 h-7 flex items-center justify-center text-xs cursor-pointer">✕</button>
+          </div>
+
+          <form @submit.prevent="handleSaveManualAttendance" class="p-4 sm:p-5 space-y-3.5 text-xs bg-[#0d1117] overflow-y-auto flex-1">
+            <!-- Pencarian Member (Mode Tambah) -->
+            <div v-if="manualAttMode === 'add'" class="space-y-2">
+              <label class="block font-medium text-[#e6edf3]">Cari Member Terverifikasi *</label>
+              <div class="relative">
+                <Search class="w-3.5 h-3.5 text-[#6e7681] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  v-model="manualAttSearchQuery"
+                  type="text"
+                  placeholder="Ketik Nickname, Nama, atau Member Code..."
+                  class="gh-input w-full h-9 pl-8 pr-3 text-xs"
+                />
+              </div>
+
+              <div class="max-h-40 overflow-y-auto rounded-md border border-[#30363d] bg-[#161b22] divide-y divide-[#21262d]">
+                <div v-if="isSearchingManualMembers" class="p-3 text-center text-[#8b949e] text-xs">
+                  <RefreshCw class="w-4 h-4 animate-spin inline mr-1.5 text-[#58a6ff]" />
+                  Mencari data member...
+                </div>
+                <div v-else-if="manualAttSearchResults.length === 0" class="p-3 text-center text-[#8b949e] text-xs">
+                  Tidak ada member terverifikasi yang cocok.
+                </div>
+                <button
+                  v-else
+                  v-for="mem in manualAttSearchResults"
+                  :key="mem.member_code"
+                  type="button"
+                  @click="selectedManualMember = mem"
+                  class="w-full text-left px-3 py-2 flex items-center justify-between gap-2 transition cursor-pointer"
+                  :class="selectedManualMember?.member_code === mem.member_code ? 'bg-[#1f6feb]/20 text-[#e6edf3]' : 'hover:bg-[#21262d] text-[#e6edf3]'"
+                >
+                  <div class="min-w-0">
+                    <div class="font-semibold truncate">{{ mem.nickname }} <span class="text-[#8b949e] font-normal">({{ mem.name }})</span></div>
+                    <div class="text-[11px] text-[#8b949e] font-mono truncate">{{ mem.member_code }} · {{ mem.domisili || '-' }}</div>
+                  </div>
+                  <span
+                    v-if="attendancesList.some((a) => a.member_code === mem.member_code)"
+                    class="shrink-0 px-1.5 py-0.5 rounded bg-[#d29922]/15 border border-[#d29922]/30 text-[#e3b341] text-[10px]"
+                  >
+                    {{ attendancesList.find((a) => a.member_code === mem.member_code)?.status }}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Info Member Terpilih -->
+            <div
+              v-if="selectedManualMember"
+              class="p-2.5 rounded-md bg-[#161b22] border border-[#30363d] flex items-center justify-between gap-2"
+            >
+              <div class="min-w-0">
+                <div class="text-[11px] text-[#8b949e]">Member Terpilih</div>
+                <div class="font-semibold text-[#e6edf3] truncate">{{ selectedManualMember.nickname }} ({{ selectedManualMember.name }})</div>
+                <div class="text-[11px] font-mono text-[#58a6ff]">{{ selectedManualMember.member_code }} · {{ selectedManualMember.domisili }}</div>
+              </div>
+              <span
+                v-if="existingAttendanceForSelectedMember"
+                class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#d29922]/15 border border-[#d29922]/30 text-[#e3b341]"
+              >
+                Status Lama: {{ existingAttendanceForSelectedMember.status }}
+              </span>
+            </div>
+
+            <!-- Status Presensi -->
+            <div>
+              <label class="block font-medium text-[#e6edf3] mb-1">Status Presensi *</label>
+              <select v-model="manualAttForm.status" class="gh-input w-full h-9 px-3 text-xs">
+                <option value="HADIR">HADIR (+1 Poin &amp; +EXP)</option>
+                <option value="IZIN">IZIN (Dispensasi 0 Poin)</option>
+                <option value="TIDAK_HADIR">TIDAK_HADIR</option>
+              </select>
+            </div>
+
+            <!-- Preset & Remark Wajib -->
+            <div>
+              <label class="block font-medium text-[#e6edf3] mb-1.5">Catatan Khusus / Remark Wajib (Audit) *</label>
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                <button
+                  v-for="preset in QUICK_MANUAL_REMARKS"
+                  :key="preset"
+                  type="button"
+                  @click="manualAttForm.remark = preset"
+                  class="gh-btn px-2 py-1 text-[10px] cursor-pointer text-left"
+                >
+                  + {{ preset }}
+                </button>
+              </div>
+              <textarea
+                v-model="manualAttForm.remark"
+                rows="3"
+                required
+                placeholder="Contoh: Hadir langsung di lokasi bersama member Jakarta, lupa scan QR..."
+                class="gh-input w-full p-2.5 text-xs"
+              ></textarea>
+              <p class="text-[11px] text-[#8b949e] mt-1">
+                Otomatis tercatat sebagai penanggung jawab: <strong class="text-[#58a6ff]">@{{ currentUser.username || 'admin' }}</strong>
+              </p>
+            </div>
+
+            <div v-if="manualAttError" class="p-2.5 rounded-md bg-[#f85149]/10 border border-[#f85149]/40 text-[#ff7b72] text-xs">
+              {{ manualAttError }}
+            </div>
+
+            <div class="pt-3 flex flex-col-reverse sm:flex-row justify-end gap-2 border-t border-[#30363d]">
+              <button type="button" @click="manualAttModalOpen = false" class="gh-btn w-full sm:w-auto h-8 px-4 text-xs cursor-pointer">Batal</button>
+              <button
+                type="submit"
+                :disabled="isSavingManualAtt || !selectedManualMember"
+                class="gh-btn-primary w-full sm:w-auto h-8 px-4 text-xs inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw v-if="isSavingManualAtt" class="w-3.5 h-3.5 animate-spin" />
+                <span>{{ isSavingManualAtt ? 'Menyimpan...' : 'Simpan Presensi Manual' }}</span>
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </Teleport>

@@ -39,10 +39,22 @@
       <div v-else class="space-y-5">
         <!-- MEETUP INFO CARD -->
         <div class="rounded-2xl border border-cyan-500/30 bg-[#0d1424] p-5 shadow-[0_0_30px_rgba(0,255,255,0.08)]">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <span class="px-2.5 py-0.5 rounded-lg bg-cyan-950 border border-cyan-500/40 text-cyan-300 font-orbitron text-[10px] font-bold uppercase">
-              📍 WILAYAH {{ currentMeetup.region }}
-            </span>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span
+                class="px-2.5 py-0.5 rounded-lg font-orbitron text-[10px] font-bold uppercase border"
+                :class="
+                  (currentMeetup.category || 'MEETUP').toUpperCase() === 'NONGKRONG'
+                    ? 'bg-purple-950 border-purple-500/40 text-purple-300'
+                    : 'bg-blue-950 border-blue-500/40 text-blue-300'
+                "
+              >
+                {{ (currentMeetup.category || 'MEETUP').toUpperCase() === 'NONGKRONG' ? '☕ NONGKRONG SANTAI' : '🎯 MEET UP RESMI' }}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-cyan-950 border border-cyan-500/40 text-cyan-300 font-orbitron text-[10px] font-bold uppercase">
+                📍 WILAYAH {{ currentMeetup.region }}
+              </span>
+            </div>
             <span class="px-2.5 py-0.5 rounded-lg bg-emerald-950 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold">
               ● SEDANG BERLANGSUNG
             </span>

@@ -16,10 +16,16 @@ import {
   FileSpreadsheet,
   ChevronLeft,
   ChevronRight,
-  ExternalLink
+  ExternalLink,
+  Pencil
 } from 'lucide-vue-next';
 import * as XLSX from 'xlsx';
-import { useAdminMeetups, type MeetupItem, type MeetupAttendanceItem } from '@/composables/admin/useAdminMeetups';
+import {
+  useAdminMeetups,
+  type MeetupItem,
+  type MeetupAttendanceItem,
+  type MeetupCategory
+} from '@/composables/admin/useAdminMeetups';
 import { formatDate } from '@/utils/admin/adminFormatters';
 import { compressBannerImage, formatFileSize } from '@/utils/imageCompressor';
 import { useToast } from '@/composables/useToast';
@@ -37,6 +43,7 @@ const {
   loadingMeetups,
   fetchMeetups,
   saveMeetup,
+  updateMeetup,
   approveExpUp,
   rejectExpUp,
   finalizeMeetup,
@@ -53,7 +60,12 @@ const canApproveExpUp = computed(() => {
 
 const meetupSearch = ref('');
 const meetupRegionFilter = ref('all');
+const meetupCategoryFilter = ref<'all' | MeetupCategory>('all');
 const addMeetupModalOpen = ref(false);
+const meetupModalMode = ref<'create' | 'edit'>('create');
+const editingMeetupId = ref<number | null>(null);
+const editingOriginalCategory = ref<MeetupCategory>('MEETUP');
+const editingOriginalStatus = ref<MeetupItem['status']>('ACTIVE');
 const isSavingMeetup = ref(false);
 const meetupFormError = ref('');
 const meetupBannerMode = ref<'url' | 'upload'>('url');
@@ -115,6 +127,8 @@ const onSelectedRegionsChange = (vals: string[]) => {
 
 const meetupForm = reactive({
   title: '',
+  category: 'MEETUP' as MeetupCategory,
+  status: 'ACTIVE' as MeetupItem['status'],
   meetup_date: getLocalTodayDate(),
   start_time: '14:00',
   end_time: '18:00',
@@ -131,6 +145,21 @@ const meetupForm = reactive({
   exp_up_note: '',
 });
 
+const getNormalizedCategory = (cat?: string | null): MeetupCategory => {
+  return String(cat || '').toUpperCase().trim() === 'NONGKRONG' ? 'NONGKRONG' : 'MEETUP';
+};
+
+const toDateInputValue = (raw?: string | null) => {
+  if (!raw) return getLocalTodayDate();
+  const s = String(raw).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toISOString().slice(0, 10);
+  }
+  return getLocalTodayDate();
+};
+
 onMounted(() => {
   if (meetupsList.value.length === 0) {
     fetchMeetups();
@@ -139,6 +168,9 @@ onMounted(() => {
 
 const filteredMeetups = computed(() => {
   let list = meetupsList.value;
+  if (meetupCategoryFilter.value !== 'all') {
+    list = list.filter((m) => getNormalizedCategory(m.category) === meetupCategoryFilter.value);
+  }
   if (meetupRegionFilter.value !== 'all') {
     const f = meetupRegionFilter.value.toUpperCase();
     list = list.filter((m) => {
@@ -227,7 +259,13 @@ const setQuickMeetupDate = (offsetDays: number | 'next-sat' | 'next-sun') => {
 };
 
 const openAddMeetupModal = () => {
+  meetupModalMode.value = 'create';
+  editingMeetupId.value = null;
+  editingOriginalCategory.value = 'MEETUP';
+  editingOriginalStatus.value = 'ACTIVE';
   meetupForm.title = '';
+  meetupForm.category = 'MEETUP';
+  meetupForm.status = 'ACTIVE';
   meetupForm.meetup_date = getLocalTodayDate();
   meetupForm.start_time = '14:00';
   meetupForm.end_time = '18:00';
@@ -243,6 +281,42 @@ const openAddMeetupModal = () => {
   meetupForm.has_exp_up = false;
   meetupForm.exp_multiplier = 2.0;
   meetupForm.exp_up_note = '';
+  meetupFormError.value = '';
+  mapsParseFeedback.value = null;
+  meetupBannerMode.value = 'url';
+  meetupBannerError.value = '';
+  meetupBannerCompressionStats.value = null;
+  addMeetupModalOpen.value = true;
+};
+
+const openEditMeetupModal = (m: MeetupItem) => {
+  const cat = getNormalizedCategory(m.category);
+  meetupModalMode.value = 'edit';
+  editingMeetupId.value = m.id;
+  editingOriginalCategory.value = cat;
+  editingOriginalStatus.value = m.status;
+  meetupForm.title = m.title || '';
+  meetupForm.category = cat;
+  meetupForm.status = m.status || 'ACTIVE';
+  meetupForm.meetup_date = toDateInputValue(m.meetup_date);
+  meetupForm.start_time = m.start_time || '14:00';
+  meetupForm.end_time = m.end_time || '18:00';
+  const parsedRegions = (m.region || 'TANGERANG')
+    .split(',')
+    .map((r) => r.trim().toUpperCase())
+    .filter(Boolean);
+  selectedRegions.value = parsedRegions.length > 0 ? parsedRegions : ['TANGERANG'];
+  meetupForm.region = selectedRegions.value.join(', ');
+  meetupForm.location_name = m.location_name || '';
+  meetupForm.banner_image = m.banner_image || '';
+  meetupForm.maps_url = m.maps_url || '';
+  meetupForm.latitude = Number(m.latitude) || -6.2412;
+  meetupForm.longitude = Number(m.longitude) || 106.6212;
+  meetupForm.radius_meters = Number(m.radius_meters) || 10;
+  meetupForm.description = m.description || '';
+  meetupForm.has_exp_up = Boolean(m.has_exp_up);
+  meetupForm.exp_multiplier = Number(m.exp_multiplier) || 2.0;
+  meetupForm.exp_up_note = m.exp_up_note || '';
   meetupFormError.value = '';
   mapsParseFeedback.value = null;
   meetupBannerMode.value = 'url';
@@ -313,7 +387,11 @@ const resetMeetupBanner = () => {
 const insertMeetupDescriptionTemplate = (type: 'ketentuan' | 'dresscode' | 'rundown') => {
   let template = '';
   if (type === 'ketentuan') {
-    template = `\n\n⚠️ KETENTUAN KEHADIRAN & POINT MEETUP:\n- Wajib hadir bagi seluruh member regional sesuai agenda.\n- Kehadiran bernilai +1 Point Keaktifan Komunitas.\n- Member yang mangkir / tidak hadir tanpa konfirmasi dikenakan penalti -1 Point.\n- Izin dinas / sakit wajib konfirmasi ke staff sebelum acara dimulai (Dispensasi 0 Point).`;
+    if (meetupForm.category === 'NONGKRONG') {
+      template = `\n\n☕ KETENTUAN NONGKRONG SANTAI & POINT:\n- Bersifat kumpul santai / opsional bagi seluruh member.\n- Kehadiran tetap bernilai +1 Point Keaktifan Komunitas & +EXP.\n- Member yang berhalangan hadir TETAP AMAN (0 Point, tidak dikenakan penalti minus).`;
+    } else {
+      template = `\n\n⚠️ KETENTUAN KEHADIRAN & POINT MEETUP:\n- Wajib hadir bagi seluruh member regional sesuai agenda.\n- Kehadiran bernilai +1 Point Keaktifan Komunitas.\n- Member yang mangkir / tidak hadir tanpa konfirmasi dikenakan penalti -1 Point.\n- Izin dinas / sakit wajib konfirmasi ke staff sebelum acara dimulai (Dispensasi 0 Point).`;
+    }
   } else if (type === 'dresscode') {
     template = `\n\n👕 DRESSCODE & ATURAN:\n- Pakaian bebas, rapi, dan sopan (Kaos Komunitas XFIVE sangat disarankan).\n- Dilarang membawa senjata tajam / miras / zat terlarang.\n- Menjaga nama baik komunitas XFIVE dan kebersihan venue.`;
   } else if (type === 'rundown') {
@@ -409,8 +487,9 @@ const handleSaveMeetup = async () => {
   }
 
   isSavingMeetup.value = true;
-  const res = await saveMeetup({
+  const commonPayload = {
     title: meetupForm.title.trim(),
+    category: meetupForm.category,
     meetup_date: meetupForm.meetup_date,
     start_time: meetupForm.start_time,
     end_time: meetupForm.end_time,
@@ -425,13 +504,34 @@ const handleSaveMeetup = async () => {
     has_exp_up: meetupForm.has_exp_up,
     exp_multiplier: Number(meetupForm.exp_multiplier) || 2.0,
     exp_up_note: meetupForm.exp_up_note.trim(),
-  });
+  };
 
-  if (res.success) {
-    addMeetupModalOpen.value = false;
-    toast.success('Agenda meetup berhasil dibuat!', 'Berhasil');
+  if (meetupModalMode.value === 'edit' && editingMeetupId.value) {
+    const res = await updateMeetup(editingMeetupId.value, {
+      ...commonPayload,
+      status: meetupForm.status,
+    });
+    if (res.success) {
+      addMeetupModalOpen.value = false;
+      toast.success(res.message || 'Agenda meetup berhasil diperbarui!', 'Agenda Diperbarui');
+      if (selectedMeetup.value && selectedMeetup.value.id === editingMeetupId.value) {
+        const refreshed = meetupsList.value.find((item) => item.id === editingMeetupId.value);
+        if (refreshed) selectedMeetup.value = refreshed;
+        if (monitorMeetupModalOpen.value) {
+          await loadAttendances(editingMeetupId.value);
+        }
+      }
+    } else {
+      meetupFormError.value = res.message || 'Gagal memperbarui agenda meetup.';
+    }
   } else {
-    meetupFormError.value = res.message || 'Gagal membuat meetup.';
+    const res = await saveMeetup(commonPayload);
+    if (res.success) {
+      addMeetupModalOpen.value = false;
+      toast.success('Agenda meetup berhasil dibuat!', 'Berhasil');
+    } else {
+      meetupFormError.value = res.message || 'Gagal membuat meetup.';
+    }
   }
   isSavingMeetup.value = false;
 };
@@ -495,10 +595,13 @@ const loadAttendances = async (meetupId: number) => {
 };
 
 const handleFinalizeMeetup = async (m: MeetupItem) => {
+  const isNongkrong = getNormalizedCategory(m.category) === 'NONGKRONG';
   const ok = await confirmModal({
-    title: 'FINALISASI MEETUP & PENALTI',
-    message: `Apakah kamu yakin ingin menyelesaikan meetup "${m.title}"?\nSeluruh member yang berstatus TIDAK_HADIR akan langsung dikenakan penalti -1 Poin di profil mereka.`,
-    confirmText: 'Ya, Finalisasi Sekarang',
+    title: isNongkrong ? 'SELESAIKAN AGENDA NONGKRONG?' : 'FINALISASI MEETUP & PENALTI',
+    message: isNongkrong
+      ? `Selesaikan agenda Nongkrong "${m.title}"?\nKarena kategori Nongkrong, member yang tidak hadir TETAP AMAN (0 Poin / tidak terkena penalti minus).`
+      : `Apakah kamu yakin ingin menyelesaikan meetup "${m.title}"?\nSeluruh member wilayah target yang berstatus TIDAK_HADIR akan langsung dikenakan penalti -1 Poin di profil mereka.`,
+    confirmText: isNongkrong ? 'Ya, Selesaikan' : 'Ya, Finalisasi Sekarang',
     cancelText: 'Batal',
     type: 'danger',
   });
@@ -595,6 +698,15 @@ const exportAttendanceToExcel = () => {
         </div>
 
         <select
+          v-model="meetupCategoryFilter"
+          class="gh-input h-8 px-2.5 text-xs"
+        >
+          <option value="all">Semua Kategori</option>
+          <option value="MEETUP">Meet Up Resmi</option>
+          <option value="NONGKRONG">Nongkrong Santai</option>
+        </select>
+
+        <select
           v-model="meetupRegionFilter"
           class="gh-input h-8 px-2.5 text-xs"
         >
@@ -657,7 +769,19 @@ const exportAttendanceToExcel = () => {
               class="hover:bg-[#161b22]/70 transition-colors"
             >
               <td class="py-2.5 px-3.5">
-                <div class="font-semibold text-[#e6edf3] text-xs">{{ m.title }}</div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-semibold text-[#e6edf3] text-xs">{{ m.title }}</span>
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-medium border whitespace-nowrap"
+                    :class="
+                      getNormalizedCategory(m.category) === 'NONGKRONG'
+                        ? 'bg-[#a371f7]/10 border-[#a371f7]/35 text-[#d2a8ff]'
+                        : 'bg-[#2f81f7]/10 border-[#2f81f7]/30 text-[#58a6ff]'
+                    "
+                  >
+                    {{ getNormalizedCategory(m.category) === 'NONGKRONG' ? 'Nongkrong (Aman 0 Poin)' : 'Meet Up Resmi (-1 Mangkir)' }}
+                  </span>
+                </div>
                 <div class="text-[11px] text-[#58a6ff] font-mono mt-0.5">Token: {{ m.qr_token }}</div>
 
                 <!-- EXP UP Booster Status Badge -->
@@ -786,12 +910,26 @@ const exportAttendanceToExcel = () => {
                   </button>
 
                   <button
+                    type="button"
+                    @click="openEditMeetupModal(m)"
+                    class="gh-btn h-7 px-2 text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                    title="Edit data agenda, kategori, lokasi & aturan meetup"
+                  >
+                    <Pencil class="w-3 h-3 text-[#d29922]" />
+                    <span>Edit</span>
+                  </button>
+
+                  <button
                     v-if="m.status === 'ACTIVE'"
                     type="button"
                     @click="handleFinalizeMeetup(m)"
                     :disabled="isFinalizingMeetup"
                     class="gh-btn-primary h-7 px-2 text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                    title="Selesaikan meetup & kenakan penalti -1 poin otomatis bagi yang mangkir"
+                    :title="
+                      getNormalizedCategory(m.category) === 'NONGKRONG'
+                        ? 'Selesaikan agenda Nongkrong (tanpa penalti -1 poin)'
+                        : 'Selesaikan meetup & kenakan penalti -1 poin otomatis bagi yang mangkir'
+                    "
                   >
                     <Check class="w-3 h-3" />
                     <span>Finalisasi</span>
@@ -829,7 +967,19 @@ const exportAttendanceToExcel = () => {
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="font-semibold text-sm text-[#e6edf3]">{{ m.title }}</div>
-              <div class="text-[11px] text-[#58a6ff] font-mono">{{ m.qr_token }}</div>
+              <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                <span
+                  class="px-2 py-0.5 rounded-full text-[10px] font-medium border whitespace-nowrap"
+                  :class="
+                    getNormalizedCategory(m.category) === 'NONGKRONG'
+                      ? 'bg-[#a371f7]/10 border-[#a371f7]/35 text-[#d2a8ff]'
+                      : 'bg-[#2f81f7]/10 border-[#2f81f7]/30 text-[#58a6ff]'
+                  "
+                >
+                  {{ getNormalizedCategory(m.category) === 'NONGKRONG' ? 'Nongkrong (0 Poin Mangkir)' : 'Meet Up Resmi' }}
+                </span>
+                <span class="text-[11px] text-[#58a6ff] font-mono">{{ m.qr_token }}</span>
+              </div>
             </div>
             <span
               class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium border"
@@ -871,6 +1021,9 @@ const exportAttendanceToExcel = () => {
             <button type="button" @click="openMonitorModal(m)" class="gh-btn h-8 px-2.5 text-xs inline-flex items-center gap-1 flex-1 justify-center">
               <Users class="w-3.5 h-3.5" /> Absensi
             </button>
+            <button type="button" @click="openEditMeetupModal(m)" class="gh-btn h-8 px-2.5 text-xs inline-flex items-center gap-1 flex-1 justify-center">
+              <Pencil class="w-3.5 h-3.5 text-[#d29922]" /> Edit
+            </button>
             <button
               v-if="m.status === 'ACTIVE'"
               type="button"
@@ -901,13 +1054,108 @@ const exportAttendanceToExcel = () => {
         >
           <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[#30363d] bg-[#0d1117] shrink-0">
             <div class="flex items-center gap-2 text-[#e6edf3] font-semibold text-sm">
-              <Plus class="w-4 h-4 text-[#3fb950]" />
-              <span>Inisiasi Agenda Meetup Baru</span>
+              <Pencil v-if="meetupModalMode === 'edit'" class="w-4 h-4 text-[#d29922]" />
+              <Plus v-else class="w-4 h-4 text-[#3fb950]" />
+              <span>{{ meetupModalMode === 'edit' ? 'Edit Agenda Meetup' : 'Inisiasi Agenda Meetup Baru' }}</span>
             </div>
             <button type="button" @click="addMeetupModalOpen = false" class="gh-btn w-7 h-7 flex items-center justify-center text-xs cursor-pointer">✕</button>
           </div>
 
           <form @submit.prevent="handleSaveMeetup" class="p-4 sm:p-5 space-y-3.5 text-xs bg-[#0d1117] overflow-y-auto flex-1">
+            <!-- Notice Proteksi Absensi Saat Edit -->
+            <div
+              v-if="meetupModalMode === 'edit'"
+              class="p-2.5 rounded-md bg-[#2f81f7]/10 border border-[#2f81f7]/30 text-[#79c0ff] text-[11px] leading-relaxed"
+            >
+              Data member yang sudah absen / scan QR pada agenda ini <strong>tetap aman dan tidak akan terhapus</strong> saat kamu mengedit detail atau kategori acara.
+            </div>
+
+            <!-- Pemilih Kategori Acara -->
+            <div>
+              <label class="block font-medium text-[#e6edf3] mb-1.5">Kategori Agenda *</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  @click="meetupForm.category = 'MEETUP'"
+                  class="text-left p-2.5 rounded-md border transition cursor-pointer"
+                  :class="
+                    meetupForm.category === 'MEETUP'
+                      ? 'bg-[#2f81f7]/10 border-[#58a6ff] text-[#e6edf3]'
+                      : 'bg-[#161b22] border-[#30363d] text-[#8b949e] hover:border-[#8b949e]'
+                  "
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-xs text-[#58a6ff]">Meet Up Resmi</span>
+                    <span
+                      class="w-3.5 h-3.5 rounded-full border flex items-center justify-center"
+                      :class="meetupForm.category === 'MEETUP' ? 'border-[#58a6ff] bg-[#58a6ff]' : 'border-[#30363d]'"
+                    >
+                      <span v-if="meetupForm.category === 'MEETUP'" class="w-1.5 h-1.5 rounded-full bg-[#0d1117]"></span>
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-[#8b949e] mt-1 leading-snug">
+                    Wajib regional target. Tidak hadir tanpa izin terkena <strong>-1 Poin</strong>. Hadir +1 Poin &amp; EXP.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  @click="meetupForm.category = 'NONGKRONG'"
+                  class="text-left p-2.5 rounded-md border transition cursor-pointer"
+                  :class="
+                    meetupForm.category === 'NONGKRONG'
+                      ? 'bg-[#a371f7]/15 border-[#a371f7] text-[#e6edf3]'
+                      : 'bg-[#161b22] border-[#30363d] text-[#8b949e] hover:border-[#8b949e]'
+                  "
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-xs text-[#d2a8ff]">Nongkrong Santai</span>
+                    <span
+                      class="w-3.5 h-3.5 rounded-full border flex items-center justify-center"
+                      :class="meetupForm.category === 'NONGKRONG' ? 'border-[#a371f7] bg-[#a371f7]' : 'border-[#30363d]'"
+                    >
+                      <span v-if="meetupForm.category === 'NONGKRONG'" class="w-1.5 h-1.5 rounded-full bg-[#0d1117]"></span>
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-[#8b949e] mt-1 leading-snug">
+                    Tidak hadir aman (<strong>0 Poin</strong>, bebas minus). Member yang hadir tetap dapat +1 Poin &amp; EXP.
+                  </p>
+                </button>
+              </div>
+
+              <!-- Peringatan Konversi Poin Saat Ubah MEETUP -> NONGKRONG -->
+              <div
+                v-if="meetupModalMode === 'edit' && editingOriginalCategory !== 'NONGKRONG' && meetupForm.category === 'NONGKRONG'"
+                class="mt-2 p-2.5 rounded-md bg-[#d29922]/10 border border-[#d29922]/40 text-[#e3b341] text-[11px] flex items-start gap-2"
+              >
+                <AlertTriangle class="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  Saat disimpan, seluruh member yang sebelumnya tercatat minus (<code>-1 Poin</code> / Tidak Hadir) pada acara ini otomatis dipulihkan menjadi <strong>0 Poin</strong>. Member yang sudah <code>HADIR</code> atau <code>IZIN</code> datanya tetap utuh.
+                </span>
+              </div>
+
+              <!-- Peringatan Saat Ubah NONGKRONG -> MEETUP pada Agenda COMPLETED -->
+              <div
+                v-else-if="meetupModalMode === 'edit' && editingOriginalCategory === 'NONGKRONG' && meetupForm.category === 'MEETUP' && editingOriginalStatus === 'COMPLETED'"
+                class="mt-2 p-2.5 rounded-md bg-[#21262d] border border-[#30363d] text-[#8b949e] text-[11px] flex items-start gap-2"
+              >
+                <AlertTriangle class="w-4 h-4 shrink-0 mt-0.5 text-[#e3b341]" />
+                <span>
+                  Agenda ini sudah berstatus <strong>COMPLETED</strong>. Mengubah kategori kembali ke Meet Up Resmi <strong>tidak otomatis</strong> memberi penalti minus ke member secara diam-diam. Jika memang ingin memberlakukan penalti regional, ubah status ke <code>ACTIVE</code> lalu jalankan tombol <strong>Finalisasi</strong> kembali.
+                </span>
+              </div>
+            </div>
+
+            <div v-if="meetupModalMode === 'edit'">
+              <label class="block font-medium text-[#e6edf3] mb-1">Status Agenda</label>
+              <select v-model="meetupForm.status" class="gh-input w-full h-9 px-3 text-xs">
+                <option value="ACTIVE">ACTIVE (Sedang Berlangsung / Bisa Scan QR)</option>
+                <option value="UPCOMING">UPCOMING (Akan Datang)</option>
+                <option value="COMPLETED">COMPLETED (Selesai)</option>
+                <option value="CANCELLED">CANCELLED (Dibatalkan)</option>
+              </select>
+            </div>
+
             <div>
               <label class="block font-medium text-[#e6edf3] mb-1">Judul Acara Meetup *</label>
               <input
@@ -1203,7 +1451,7 @@ const exportAttendanceToExcel = () => {
                 class="gh-btn-primary w-full sm:w-auto h-8 px-4 text-xs inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw v-if="isSavingMeetup" class="w-3.5 h-3.5 animate-spin" />
-                <span>{{ isSavingMeetup ? 'Menyimpan...' : 'Buat Agenda Meetup' }}</span>
+                <span>{{ isSavingMeetup ? 'Menyimpan...' : (meetupModalMode === 'edit' ? 'Simpan Perubahan' : 'Buat Agenda Meetup') }}</span>
               </button>
             </div>
           </form>

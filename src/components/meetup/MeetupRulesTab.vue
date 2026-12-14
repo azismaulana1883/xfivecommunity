@@ -94,6 +94,26 @@
             *Member yang terkena teguran masih diberikan kesempatan untuk memulihkan poin sesuai ketentuan yang berlaku.
           </p>
         </div>
+
+        <div class="p-5 rounded-2xl bg-purple-950/20 border border-purple-500/30 space-y-3">
+          <h3 class="text-base font-bold font-orbitron text-purple-300 flex items-center gap-2">
+            <span>☕ 5. KATEGORI AGENDA: MEET UP RESMI VS NONGKRONG</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-black/50 border border-cyan-500/30 space-y-1.5">
+              <div class="font-bold font-orbitron text-cyan-300">🎯 MEET UP RESMI</div>
+              <p class="text-gray-300 leading-relaxed">
+                Agenda resmi komunitas. Member di wilayah domisili target wajib hadir/izin. Tidak hadir tanpa konfirmasi dikenakan <strong>-1 poin</strong>, sedangkan hadir mendapat <strong>+1 poin &amp; EXP</strong>.
+              </p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-black/50 border border-purple-500/30 space-y-1.5">
+              <div class="font-bold font-orbitron text-purple-300">☕ NONGKRONG SANTAI</div>
+              <p class="text-gray-300 leading-relaxed">
+                Agenda kumpul santai / opsional. Member yang berhalangan hadir <strong>aman (0 poin / bebas penalti minus)</strong>. Member yang tetap hadir &amp; scan QR tetap memperoleh <strong>+1 poin &amp; EXP</strong>.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

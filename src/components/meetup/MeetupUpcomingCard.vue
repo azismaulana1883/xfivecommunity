@@ -68,7 +68,17 @@
           <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-transparent"></div>
 
           <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
-            <div class="flex flex-wrap items-center gap-1.5 max-w-[70%]">
+            <div class="flex flex-wrap items-center gap-1.5 max-w-[72%]">
+              <span
+                class="px-2.5 py-1 rounded-xl text-[10px] font-bold font-orbitron uppercase border backdrop-blur-md shadow-md"
+                :class="
+                  (current.category || 'MEETUP').toUpperCase() === 'NONGKRONG'
+                    ? 'bg-purple-950/80 border-purple-400/50 text-purple-200'
+                    : 'bg-cyan-950/80 border-cyan-400/50 text-cyan-200'
+                "
+              >
+                {{ (current.category || 'MEETUP').toUpperCase() === 'NONGKRONG' ? '☕ NONGKRONG SANTAI' : '🎯 MEET UP RESMI' }}
+              </span>
               <span
                 v-for="r in (current.region || '').split(',').map((s: string) => s.trim()).filter(Boolean)"
                 :key="r"

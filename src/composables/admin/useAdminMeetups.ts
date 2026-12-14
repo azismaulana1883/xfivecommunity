@@ -2,9 +2,12 @@ import { ref } from 'vue';
 import { adminApi } from '@/utils/admin/adminApi';
 import { notifyDataChanged } from '@/composables/useDataSync';
 
+export type MeetupCategory = 'MEETUP' | 'NONGKRONG';
+
 export interface MeetupItem {
   id: number;
   title: string;
+  category?: MeetupCategory;
   meetup_date: string;
   start_time: string;
   end_time: string;
@@ -68,6 +71,7 @@ export function useAdminMeetups() {
 
   const saveMeetup = async (payload: {
     title: string;
+    category: MeetupCategory;
     meetup_date: string;
     start_time: string;
     end_time: string;
@@ -95,6 +99,48 @@ export function useAdminMeetups() {
       return {
         success: false,
         message: err.response?.data?.message || 'Terjadi kesalahan saat membuat meetup.'
+      };
+    }
+  };
+
+  const updateMeetup = async (
+    id: number,
+    payload: {
+      title: string;
+      category: MeetupCategory;
+      status?: 'UPCOMING' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+      meetup_date: string;
+      start_time: string;
+      end_time: string;
+      region: string;
+      location_name: string;
+      banner_image?: string | null;
+      maps_url?: string;
+      latitude: number;
+      longitude: number;
+      radius_meters: number;
+      description?: string;
+      has_exp_up?: boolean;
+      exp_multiplier?: number;
+      exp_up_note?: string;
+    }
+  ) => {
+    try {
+      const res = await adminApi.put(`/api/v1/meetups/${id}`, payload);
+      if (res.data?.success) {
+        await fetchMeetups();
+        notifyDataChanged('meetups');
+        return {
+          success: true,
+          message: res.data?.message,
+          adjusted_penalties_count: res.data?.adjusted_penalties_count || 0
+        };
+      }
+      return { success: false, message: res.data?.message || 'Gagal memperbarui agenda meetup.' };
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err.response?.data?.message || 'Terjadi kesalahan saat memperbarui agenda meetup.'
       };
     }
   };
@@ -219,6 +265,7 @@ export function useAdminMeetups() {
     loadingMeetups,
     fetchMeetups,
     saveMeetup,
+    updateMeetup,
     approveExpUp,
     rejectExpUp,
     finalizeMeetup,

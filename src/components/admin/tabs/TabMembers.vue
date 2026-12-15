@@ -31,6 +31,7 @@ import ModalNicknameHistory from '@/components/admin/modals/ModalNicknameHistory
 import ModalEditMember from '@/components/admin/modals/ModalEditMember.vue';
 import ModalMemberExcelExport from '@/components/admin/modals/ModalMemberExcelExport.vue';
 import ModalMemberExcelImport from '@/components/admin/modals/ModalMemberExcelImport.vue';
+import ModalBulkBiometricUpload from '@/components/admin/modals/ModalBulkBiometricUpload.vue';
 
 const props = defineProps<{
   members: Member[];
@@ -77,6 +78,7 @@ const memberModalMode = ref<'create' | 'edit'>('edit');
 const memberToEdit = ref<Member | null>(null);
 const exportExcelModalOpen = ref(false);
 const importExcelModalOpen = ref(false);
+const bulkBioModalOpen = ref(false);
 
 const uniqueDomisiliList = computed(() => {
   const set = new Set<string>();
@@ -264,6 +266,17 @@ const handleMemberUpdated = () => {
           >
             <Upload class="w-3.5 h-3.5 shrink-0" />
             <span>Import / Sync Excel</span>
+          </button>
+
+          <button
+            v-if="canImportSync"
+            @click="bulkBioModalOpen = true"
+            type="button"
+            class="gh-btn h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            title="Upload massal foto biometrik (folder name-nick-X5-XXXXXXXX.jpg)"
+          >
+            <Camera class="w-3.5 h-3.5 text-[#58a6ff] shrink-0" />
+            <span>Upload Biometrik</span>
           </button>
 
           <button
@@ -990,6 +1003,13 @@ const handleMemberUpdated = () => {
       :is-open="importExcelModalOpen"
       @close="importExcelModalOpen = false"
       @synced="handleMemberUpdated"
+    />
+
+    <!-- Modal: Bulk Upload Foto Biometrik -->
+    <ModalBulkBiometricUpload
+      :is-open="bulkBioModalOpen"
+      @close="bulkBioModalOpen = false"
+      @uploaded="handleMemberUpdated"
     />
   </div>
 </template>

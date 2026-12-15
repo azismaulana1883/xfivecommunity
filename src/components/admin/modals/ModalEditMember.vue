@@ -19,7 +19,10 @@ import {
   Check,
   AlertCircle,
   Calendar,
-  UserCheck
+  UserCheck,
+  Mail,
+  Phone,
+  Send
 } from 'lucide-vue-next';
 import {
   useAdminMembers,
@@ -57,7 +60,7 @@ const emit = defineEmits<{
 
 const toast = useToast();
 const { currentUser } = useAdminAuth();
-const { createMember, updateMember } = useAdminMembers();
+const { createMember, updateMember, sendMemberCardEmail } = useAdminMembers();
 
 const isCreateMode = computed(() => props.mode === 'create');
 const isLeadership = computed(() => {
@@ -124,6 +127,8 @@ const form = reactive({
   name: '',
   nickname: '',
   dob: '',
+  email: '',
+  whatsapp: '',
   gender: '-',
   domisili: '',
   provinsi: '',
@@ -370,6 +375,8 @@ watch(
       form.name = '';
       form.nickname = '';
       form.dob = '';
+      form.email = '';
+      form.whatsapp = '';
       form.gender = '-';
       form.domisili = '';
       form.provinsi = '';
@@ -391,6 +398,7 @@ watch(
       form.instagram = '';
       form.facebook = '';
       form.twitter = '';
+      sendCardEmail.value = true;
       dobUseTextMode.value = false;
       avatarInputMode.value = 'upload';
       bioInputMode.value = 'upload';
@@ -404,7 +412,10 @@ watch(
       form.name = m.name || '';
       form.nickname = m.nickname || '';
       form.dob = m.dob || '';
+      form.email = m.email || '';
+      form.whatsapp = m.whatsapp || '';
       form.gender = m.gender || '-';
+      sendCardEmail.value = false;
       form.domisili = m.domisili || '';
       form.provinsi = m.provinsi || '';
       form.kabupaten_kota = m.kabupaten_kota || '';
@@ -622,6 +633,29 @@ const syncBgWithAvatar = () => {
   toast.info('Background profil disamakan dengan foto profil.');
 };
 
+const sendCardEmail = ref(false);
+const isSendingCardEmail = ref(false);
+
+const handleQuickSendCardEmail = async () => {
+  if (!props.member) return;
+  const emailVal = form.email.trim();
+  if (!emailVal || !emailVal.includes('@')) {
+    saveError.value = 'Isi alamat email yang valid terlebih dahulu sebelum mengirim kartu E-KTP.';
+    return;
+  }
+  saveError.value = '';
+  isSendingCardEmail.value = true;
+  const res = await sendMemberCardEmail(props.member.id, emailVal);
+  isSendingCardEmail.value = false;
+  if (res.success) {
+    toast.success(res.message, 'E-KTP Terkirim');
+    emit('updated');
+  } else {
+    saveError.value = res.message;
+    toast.error(res.message, 'Gagal Kirim Email');
+  }
+};
+
 const handleClose = () => {
   if (isSaving.value || isUploadingAvatar.value || isUploadingBio.value) return;
   stopBioCamera();
@@ -653,6 +687,8 @@ const handleSubmit = async () => {
     name: form.name.trim(),
     nickname: form.nickname.trim(),
     dob: form.dob.trim() || '-',
+    email: form.email.trim(),
+    whatsapp: form.whatsapp.trim(),
     gender: form.gender || '-',
     domisili: form.domisili.trim() || '-',
     provinsi: form.provinsi.trim(),
@@ -667,6 +703,7 @@ const handleSubmit = async () => {
     facebook: form.facebook.trim(),
     twitter: form.twitter.trim(),
     can_edit_full: form.can_edit_full,
+    send_card_email: Boolean(sendCardEmail.value && form.email.trim()),
   };
 
   if (isLeadership.value) {
@@ -1144,6 +1181,32 @@ const handleSubmit = async () => {
                 <option value="female">Perempuan (Female)</option>
               </select>
             </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[#e6edf3] mb-1 flex items-center gap-1.5">
+                <Mail class="w-3.5 h-3.5 text-[#58a6ff]" /> Email Member
+              </label>
+              <input
+                v-model="form.email"
+                type="email"
+                maxlength="150"
+                placeholder="email@contoh.com (untuk E-KTP Digital)"
+                class="gh-input w-full h-9 px-3 text-xs"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[#e6edf3] mb-1 flex items-center gap-1.5">
+                <Phone class="w-3.5 h-3.5 text-[#3fb950]" /> Nomor WhatsApp
+              </label>
+              <input
+                v-model="form.whatsapp"
+                type="text"
+                maxlength="40"
+                placeholder="628xxxxxxxxxx"
+                class="gh-input w-full h-9 px-3 text-xs font-mono"
+              />
+            </div>
           </div>
 
           <!-- Section 3: Wilayah Domisili 4 Tingkat -->
@@ -1344,6 +1407,38 @@ const handleSubmit = async () => {
                 />
               </div>
             </div>
+          </div>
+
+          <!-- Section 6: Pengiriman Kartu Member Digital (E-KTP & E-Passport) -->
+          <div class="gh-card p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+              <input
+                v-model="sendCardEmail"
+                type="checkbox"
+                :disabled="!form.email.trim()"
+                class="mt-0.5 rounded border-[#30363d] bg-[#0d1117] text-[#58a6ff] focus:ring-0 disabled:opacity-40"
+              />
+              <div>
+                <div class="text-xs font-medium text-[#e6edf3]">
+                  Kirim Kartu Member (E-KTP Digital &amp; Kunci Edit) ke Email setelah simpan
+                </div>
+                <div class="text-[11px] text-[#8b949e] mt-0.5">
+                  {{ form.email.trim() ? `Akan dikirim ke: ${form.email.trim()}` : 'Isi kolom Email Member di atas untuk mengaktifkan pengiriman.' }}
+                </div>
+              </div>
+            </label>
+
+            <button
+              v-if="!isCreateMode && props.member"
+              type="button"
+              @click="handleQuickSendCardEmail"
+              :disabled="isSendingCardEmail || !form.email.trim()"
+              class="gh-btn h-8 px-3 text-xs inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed text-[#58a6ff] border-[#58a6ff]/40 hover:bg-[#58a6ff]/10"
+            >
+              <RefreshCw v-if="isSendingCardEmail" class="w-3.5 h-3.5 animate-spin" />
+              <Send v-else class="w-3.5 h-3.5" />
+              <span>{{ isSendingCardEmail ? 'Mengirim...' : 'Kirim E-KTP Sekarang' }}</span>
+            </button>
           </div>
 
           <div

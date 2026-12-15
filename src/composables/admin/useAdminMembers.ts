@@ -18,6 +18,8 @@ export interface Member {
   kecamatan?: string;
   kelurahan_desa?: string;
   dob: string;
+  email?: string;
+  whatsapp?: string;
   gender: string;
   avatar: string;
   bgImage?: string;
@@ -47,6 +49,8 @@ export interface AdminUpdateMemberPayload {
   kecamatan?: string;
   kelurahan_desa?: string;
   dob?: string;
+  email?: string;
+  whatsapp?: string;
   gender?: string;
   avatar?: string;
   bgImage?: string;
@@ -57,6 +61,7 @@ export interface AdminUpdateMemberPayload {
   twitter?: string;
   verified?: boolean;
   can_edit_full?: boolean;
+  send_card_email?: boolean;
 }
 
 export interface AdminCreateMemberPayload extends AdminUpdateMemberPayload {
@@ -171,6 +176,33 @@ export function useAdminMembers() {
     }
   };
 
+  const sendMemberCardEmail = async (memberId: number, emailOverride?: string) => {
+    try {
+      const res = await adminApi.post(`/api/v1/admin/members/${memberId}/send-card-email`, {
+        ...(emailOverride ? { email: emailOverride, saveEmail: true } : {}),
+      });
+      if (res.data?.success) {
+        if (emailOverride) {
+          const target = members.value.find((item) => item.id === memberId);
+          if (target && !target.email) {
+            target.email = res.data?.to || emailOverride;
+          }
+        }
+        return {
+          success: true,
+          to: res.data?.to as string | undefined,
+          message: res.data?.message || 'Kartu E-KTP Digital berhasil dikirim ke email member.',
+        };
+      }
+      return { success: false, message: res.data?.message || 'Gagal mengirim kartu E-KTP ke email.' };
+    } catch (err: any) {
+      return {
+        success: false,
+        message: err.response?.data?.message || 'Terjadi kesalahan saat mengirim email kartu member.',
+      };
+    }
+  };
+
   const fetchHistory = async (memberCode?: string): Promise<HistoricalRecord[]> => {
     try {
       const url = memberCode
@@ -227,6 +259,7 @@ export function useAdminMembers() {
     toggleEditPermission,
     createMember,
     updateMember,
+    sendMemberCardEmail,
     fetchHistory,
     canCreateMember,
     canManageMember,

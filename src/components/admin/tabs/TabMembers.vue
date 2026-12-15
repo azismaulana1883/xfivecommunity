@@ -21,7 +21,9 @@ import {
   Edit,
   UserPlus,
   FileSpreadsheet,
-  Upload
+  Upload,
+  Mail,
+  Send
 } from 'lucide-vue-next';
 import { useAdminMembers, type Member, type HistoricalRecord } from '@/composables/admin/useAdminMembers';
 import { useAdminAuth } from '@/composables/admin/useAdminAuth';
@@ -47,6 +49,7 @@ const { currentUser } = useAdminAuth();
 const {
   deleteMember,
   toggleEditPermission,
+  sendMemberCardEmail,
   fetchHistory,
   canCreateMember: checkCanCreate,
   canManageMember: checkCanManage,
@@ -80,6 +83,12 @@ const exportExcelModalOpen = ref(false);
 const importExcelModalOpen = ref(false);
 const bulkBioModalOpen = ref(false);
 
+const emailModalOpen = ref(false);
+const emailTargetMember = ref<Member | null>(null);
+const emailRecipientInput = ref('');
+const emailSendError = ref('');
+const isSendingCardEmail = ref(false);
+
 const uniqueDomisiliList = computed(() => {
   const set = new Set<string>();
   props.members.forEach((m) => {
@@ -109,7 +118,9 @@ const filteredMembers = computed(() => {
         (m.nickname && m.nickname.toLowerCase().includes(q)) ||
         (m.member_code && m.member_code.toLowerCase().includes(q)) ||
         (m.unique_code_edit && m.unique_code_edit.toLowerCase().includes(q)) ||
-        (m.domisili && m.domisili.toLowerCase().includes(q))
+        (m.domisili && m.domisili.toLowerCase().includes(q)) ||
+        (m.email && m.email.toLowerCase().includes(q)) ||
+        (m.whatsapp && m.whatsapp.toLowerCase().includes(q))
     );
   }
 
@@ -200,6 +211,38 @@ const openEditMemberModal = (m: Member) => {
 
 const handleMemberUpdated = () => {
   emit('refresh');
+};
+
+const openSendCardEmailModal = (m: Member) => {
+  if (!canManage(m)) return;
+  emailTargetMember.value = m;
+  emailRecipientInput.value = m.email || '';
+  emailSendError.value = '';
+  emailModalOpen.value = true;
+};
+
+const confirmSendCardEmail = async () => {
+  if (!emailTargetMember.value) return;
+  const targetEmail = emailRecipientInput.value.trim().toLowerCase();
+  if (!targetEmail || !targetEmail.includes('@')) {
+    emailSendError.value = 'Masukkan alamat email yang valid.';
+    return;
+  }
+
+  emailSendError.value = '';
+  isSendingCardEmail.value = true;
+  const res = await sendMemberCardEmail(emailTargetMember.value.id, targetEmail);
+  isSendingCardEmail.value = false;
+
+  if (res.success) {
+    emailModalOpen.value = false;
+    emailTargetMember.value = null;
+    toast.success(res.message, 'E-KTP Terkirim');
+    emit('refresh');
+  } else {
+    emailSendError.value = res.message || 'Gagal mengirim kartu E-KTP Digital.';
+    toast.error(emailSendError.value, 'Gagal Kirim Email');
+  }
 };
 </script>
 
@@ -359,6 +402,13 @@ const handleMemberUpdated = () => {
                     <div class="text-xs text-[#8b949e] truncate max-w-[160px] leading-tight mt-0.5">
                       {{ m.name }}
                     </div>
+                    <div
+                      v-if="m.email || m.whatsapp"
+                      class="text-[10px] text-[#6e7681] truncate max-w-[175px] leading-tight mt-0.5 font-mono"
+                      :title="[m.email, m.whatsapp].filter(Boolean).join(' • ')"
+                    >
+                      {{ m.email || m.whatsapp }}
+                    </div>
                   </div>
                 </div>
               </td>
@@ -486,6 +536,18 @@ const handleMemberUpdated = () => {
                   >
                     <Edit class="w-3 h-3 shrink-0" />
                     <span>Edit</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="openSendCardEmailModal(m)"
+                    :disabled="!canManage(m)"
+                    class="gh-btn h-7 px-2 text-xs inline-flex items-center gap-1 whitespace-nowrap"
+                    :class="canManage(m) ? 'cursor-pointer hover:text-[#58a6ff]' : 'opacity-40 cursor-not-allowed'"
+                    :title="m.email ? `Kirim E-KTP Digital ke ${m.email}` : 'Isi email & kirim kartu E-KTP Digital'"
+                  >
+                    <Mail class="w-3 h-3 text-[#58a6ff] shrink-0" />
+                    <span>E-KTP</span>
                   </button>
 
                   <button
@@ -650,12 +712,12 @@ const handleMemberUpdated = () => {
           </div>
 
           <!-- Card Footer Actions -->
-          <div class="grid grid-cols-4 gap-1.5">
+          <div class="flex flex-wrap gap-1.5">
             <button
               type="button"
               @click="openEditMemberModal(m)"
               :disabled="!canManage(m)"
-              class="gh-btn h-8 px-2 text-xs inline-flex items-center justify-center gap-1"
+              class="gh-btn flex-1 min-w-[68px] h-8 px-2 text-xs inline-flex items-center justify-center gap-1"
               :class="canManage(m) ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'"
             >
               <Edit class="w-3 h-3" />
@@ -663,8 +725,18 @@ const handleMemberUpdated = () => {
             </button>
             <button
               type="button"
+              @click="openSendCardEmailModal(m)"
+              :disabled="!canManage(m)"
+              class="gh-btn flex-1 min-w-[74px] h-8 px-2 text-xs inline-flex items-center justify-center gap-1"
+              :class="canManage(m) ? 'cursor-pointer text-[#58a6ff]' : 'opacity-40 cursor-not-allowed'"
+            >
+              <Mail class="w-3 h-3" />
+              <span>E-KTP</span>
+            </button>
+            <button
+              type="button"
               @click="openPhotoVerificationModal(m)"
-              class="gh-btn h-8 px-2 text-xs inline-flex items-center justify-center gap-1 cursor-pointer"
+              class="gh-btn flex-1 min-w-[68px] h-8 px-2 text-xs inline-flex items-center justify-center gap-1 cursor-pointer"
             >
               <Camera class="w-3 h-3 text-[#58a6ff]" />
               <span>Foto</span>
@@ -672,7 +744,7 @@ const handleMemberUpdated = () => {
             <button
               type="button"
               @click="openHistoryModal(m.member_code)"
-              class="gh-btn h-8 px-2 text-xs inline-flex items-center justify-center gap-1 cursor-pointer"
+              class="gh-btn flex-1 min-w-[62px] h-8 px-2 text-xs inline-flex items-center justify-center gap-1 cursor-pointer"
             >
               <History class="w-3 h-3" />
               <span>Log</span>
@@ -681,7 +753,7 @@ const handleMemberUpdated = () => {
               type="button"
               @click="promptDeleteMember(m)"
               :disabled="!canManage(m)"
-              class="gh-btn-danger h-8 px-2 text-xs inline-flex items-center justify-center gap-1"
+              class="gh-btn-danger flex-1 min-w-[68px] h-8 px-2 text-xs inline-flex items-center justify-center gap-1"
               :class="canManage(m) ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'"
             >
               <Trash2 class="w-3 h-3" />
@@ -1011,5 +1083,81 @@ const handleMemberUpdated = () => {
       @close="bulkBioModalOpen = false"
       @uploaded="handleMemberUpdated"
     />
+
+    <!-- Modal: Kirim Kartu Member Digital (E-KTP) ke Email -->
+    <Teleport to="body">
+      <div
+        v-if="emailModalOpen && emailTargetMember"
+        class="admin-primer fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm"
+        @click.self="!isSendingCardEmail && (emailModalOpen = false)"
+      >
+        <div class="w-full max-w-md rounded-md border border-[#30363d] bg-[#161b22] shadow-2xl overflow-hidden">
+          <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#30363d] bg-[#0d1117]">
+            <div class="flex items-center gap-2 min-w-0">
+              <Mail class="w-4 h-4 text-[#58a6ff] shrink-0" />
+              <h3 class="text-sm font-semibold text-[#e6edf3] truncate">
+                Kirim E-KTP Digital — {{ emailTargetMember.nickname }}
+              </h3>
+            </div>
+            <button
+              type="button"
+              @click="emailModalOpen = false"
+              :disabled="isSendingCardEmail"
+              class="text-[#8b949e] hover:text-[#e6edf3] cursor-pointer disabled:opacity-40"
+            >
+              <X class="w-4 h-4" />
+            </button>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <p class="text-xs text-[#8b949e] leading-relaxed">
+              Sistem akan mengirim kartu identitas <strong class="text-[#e6edf3]">E-KTP Digital &amp; E-Passport</strong> beserta <span class="text-[#d2a8ff] font-mono">Kunci Edit Profil</span> milik <strong class="text-[#e6edf3]">{{ emailTargetMember.name }}</strong> ke email di bawah ini.
+            </p>
+
+            <div>
+              <label class="block text-xs font-medium text-[#e6edf3] mb-1">Alamat Email Tujuan *</label>
+              <input
+                v-model="emailRecipientInput"
+                type="email"
+                placeholder="contoh@email.com"
+                class="gh-input w-full h-9 px-3 text-xs"
+                @keyup.enter="confirmSendCardEmail"
+              />
+              <p v-if="!emailTargetMember.email" class="text-[11px] text-[#e3b341] mt-1">
+                Member belum memiliki email di database. Email ini akan otomatis disimpan ke profil member.
+              </p>
+            </div>
+
+            <div
+              v-if="emailSendError"
+              class="p-2.5 rounded-md bg-[#f85149]/10 border border-[#f85149]/40 text-[#ff7b72] text-xs"
+            >
+              {{ emailSendError }}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 px-4 py-3 border-t border-[#30363d] bg-[#0d1117]">
+            <button
+              type="button"
+              @click="emailModalOpen = false"
+              :disabled="isSendingCardEmail"
+              class="gh-btn h-8 px-3.5 text-xs cursor-pointer disabled:opacity-40"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              @click="confirmSendCardEmail"
+              :disabled="isSendingCardEmail || !emailRecipientInput.trim()"
+              class="gh-btn-primary h-8 px-3.5 text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+            >
+              <RefreshCw v-if="isSendingCardEmail" class="w-3.5 h-3.5 animate-spin" />
+              <Send v-else class="w-3.5 h-3.5" />
+              <span>{{ isSendingCardEmail ? 'Mengirim...' : 'Kirim E-KTP' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>

@@ -369,8 +369,12 @@ const communityRules = [
         content: '1. Anggota wajib menjunjung tinggi etika, adab, dan sopan santun dalam berkomunikasi.\n2. Dilarang keras melakukan diskriminasi atau berdiskusi mengenai SARA maupun politik.\n3. Dilarang menggunakan bahasa kasar, menghina, atau memprovokasi sesama anggota di grup komunitas.\n4. Dilarang membawa masalah personal ke ruang publik komunitas.\n5. Wajib menyapa sesama anggota dengan sapaan khas “X5!”.'
       },
       {
-        subtitle: 'Pasal 5 – Konten & Media',
-        content: '1. Dilarang mengirim konten pornografi, narkoba, judi online, atau kekerasan.\n2. Konten berupa edit, fanart, atau meme AyoDance diperbolehkan selama tidak melanggar etika.\n3. Dilarang menyebarkan nomor WhatsApp atau data pribadi anggota lain tanpa izin pemilik.'
+        subtitle: 'Pasal 5A – Kerahasiaan Informasi Internal Komunitas',
+        content: '1. Setiap anggota dilarang menyebarkan informasi internal XFIVE ke forum, grup, atau komunitas lain tanpa persetujuan pengurus.\n2. Informasi internal yang dimaksud meliputi daftar peserta Meetup, data kehadiran, daftar konsumsi atau makanan per anggota, data pribadi, serta informasi kegiatan internal lainnya.\n3. Anggota wajib menjaga dan menghormati informasi yang dibagikan untuk kepentingan internal komunitas.\n4. Pengecualian berlaku apabila informasi tersebut memang ditujukan untuk publikasi atau telah mendapatkan persetujuan pengurus.'
+      },
+      {
+        subtitle: 'Pasal 5B – Larangan Provokasi Antar Komunitas',
+        content: '1. Anggota dilarang melakukan tindakan yang bertujuan memancing, memperkeruh, atau menciptakan konflik antara XFIVE dengan komunitas lain.\n2. Dilarang menggunakan informasi, agenda kegiatan, atau aktivitas internal XFIVE sebagai bahan provokasi maupun candaan yang berpotensi merugikan komunitas.\n3. Dilarang dengan sengaja mengatur, mengarahkan, atau mengupayakan benturan kegiatan Meetup dengan komunitas lain apabila bertujuan memancing perselisihan atau konflik.\n4. Setiap permasalahan dengan komunitas lain wajib disampaikan kepada pengurus XFIVE dan tidak diselesaikan melalui tindakan provokatif secara pribadi.\n5. Anggota yang mengetahui adanya tindakan provokasi wajib melaporkannya kepada pengurus untuk ditindaklanjuti.'
       },
       {
         subtitle: 'Pasal 6 – Kewajiban Gathering & Meetup Regional',

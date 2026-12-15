@@ -1,10 +1,8 @@
 import axios, { type AxiosRequestConfig } from 'axios';
-
-const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-const apiBase = isLocal ? (import.meta.env.VITE_API_URL || '') : '';
+import { getApiBaseUrl, resolveApiRequestUrl } from '@/utils/apiUrl';
 
 export const adminClient = axios.create({
-  baseURL: apiBase,
+  baseURL: '',
   withCredentials: false,
   headers: {
     'Content-Type': 'application/json'
@@ -12,6 +10,12 @@ export const adminClient = axios.create({
 });
 
 adminClient.interceptors.request.use((config) => {
+  if (typeof config.url === 'string' && !/^https?:\/\//i.test(config.url)) {
+    const resolved = resolveApiRequestUrl(config.url);
+    config.url = resolved;
+  } else if (!config.baseURL) {
+    config.baseURL = getApiBaseUrl();
+  }
   const token = localStorage.getItem('xfive_admin_token');
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;

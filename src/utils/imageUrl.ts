@@ -1,5 +1,7 @@
+import { getApiBaseUrl } from '@/utils/apiUrl';
+
 /**
- * Helper to resolve media URLs (e.g. /uploads/...) with VITE_API_URL if hosted separately.
+ * Helper to resolve media URLs (e.g. /uploads/...) with API base URL if hosted separately.
  */
 export function resolveMediaUrl(url: string | null | undefined): string {
   if (!url) return '';
@@ -12,7 +14,7 @@ export function resolveMediaUrl(url: string | null | undefined): string {
     return url;
   }
 
-  const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+  const apiBase = getApiBaseUrl();
   if (url.startsWith('/uploads') && apiBase) {
     return `${apiBase}${url.startsWith('/') ? '' : '/'}${url}`;
   }

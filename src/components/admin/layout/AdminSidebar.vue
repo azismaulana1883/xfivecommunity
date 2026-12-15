@@ -18,7 +18,8 @@ import {
   ExternalLink,
   LogOut,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Scale
 } from 'lucide-vue-next';
 import { useAdminAuth, type AdminTab } from '@/composables/admin/useAdminAuth';
 import { getTesterDisplayName } from '@/data/testers';
@@ -89,7 +90,8 @@ const navGroups: NavGroup[] = [
       { key: 'gacha', label: 'Gacha Meetup', fullLabel: 'Gacha Reward & Point', icon: Gift, badgeText: 'POINT' },
       { key: 'gallery', label: 'Gallery', fullLabel: 'Gallery Meet Up', icon: Camera, countKey: 'gallery' },
       { key: 'articles', label: 'Articles', fullLabel: 'XFIVE Articles', icon: BookOpen, countKey: 'articles' },
-      { key: 'faq', label: 'FAQ', fullLabel: 'FAQ Management', icon: HelpCircle, countKey: 'faqs' }
+      { key: 'faq', label: 'FAQ', fullLabel: 'FAQ Management', icon: HelpCircle, countKey: 'faqs' },
+      { key: 'rules', label: 'Rules & Pasal', fullLabel: 'Rules & Pasal Komunitas', icon: Scale }
     ]
   },
   {

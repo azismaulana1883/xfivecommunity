@@ -53,49 +53,189 @@
     <!-- MAIN CONTENT -->
     <main class="container mx-auto px-4 max-w-5xl mt-4">
       <!-- ================================================================ -->
-      <!-- TAB 1: RULES COMMUNITY -->
+      <!-- TAB 1: RULES COMMUNITY (DYNAMIC + NON-FLAT LAYERED DESIGN)       -->
       <!-- ================================================================ -->
       <div v-if="activeTab === 'community'" class="space-y-6">
-        <div class="rounded-2xl border border-cyan-500/30 bg-[#0c121e]/90 backdrop-blur-md p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-          <div class="flex items-center gap-3 border-b border-white/10 pb-4 mb-6">
-            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xl">
-              <i class="fas fa-book-bookmark"></i>
-            </div>
-            <div>
-              <h2 class="text-xl sm:text-2xl font-black font-orbitron text-white">
-                TATA TERTIB &amp; ANGGARAN DASAR XFIVE
-              </h2>
-              <p class="text-xs text-cyan-400 font-mono uppercase tracking-wider">Berlaku untuk seluruh divisi club &amp; member komunitas</p>
-            </div>
-          </div>
-
-          <div class="space-y-6 text-sm text-gray-300 leading-relaxed">
-            <div
-              v-for="(chapter, cIdx) in communityRules"
-              :key="cIdx"
-              class="p-5 rounded-2xl bg-black/40 border border-white/5 space-y-3"
-            >
-              <h3 class="text-base font-bold font-orbitron text-cyan-300 flex items-center gap-2 border-b border-white/10 pb-2">
-                <span>{{ chapter.title }}</span>
-              </h3>
-              <div class="space-y-4 pt-1">
-                <div v-for="(item, iIdx) in chapter.items" :key="iIdx" class="space-y-1">
-                  <h4 class="text-xs font-orbitron font-bold text-fuchsia-400 uppercase tracking-wider">
-                    {{ item.subtitle }}
-                  </h4>
-                  <p class="text-xs text-gray-300 whitespace-pre-line leading-relaxed font-sans pl-2 border-l-2 border-cyan-500/30">
-                    {{ item.content }}
-                  </p>
-                </div>
+        <!-- Top Banner Card -->
+        <div class="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-[#0e172a] via-[#0b111e] to-[#080d16] p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5)] relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-xl shadow-[0_0_20px_rgba(34,211,238,0.18)] shrink-0">
+                <i class="fas fa-book-bookmark"></i>
+              </div>
+              <div>
+                <h2 class="text-lg sm:text-2xl font-black font-orbitron text-white tracking-wide">
+                  TATA TERTIB &amp; ANGGARAN DASAR XFIVE
+                </h2>
+                <p class="text-xs text-cyan-400 font-mono uppercase tracking-wider mt-0.5">
+                  Berlaku untuk seluruh divisi club &amp; member komunitas
+                </p>
               </div>
             </div>
 
+            <div class="flex items-center gap-2 text-xs font-mono shrink-0">
+              <span class="px-3 py-1.5 rounded-lg bg-black/50 border border-white/10 text-gray-300">
+                <strong class="text-cyan-400">{{ communityRules.length }}</strong> BAB
+              </span>
+              <span class="px-3 py-1.5 rounded-lg bg-black/50 border border-white/10 text-gray-300">
+                <strong class="text-fuchsia-400">{{ totalPasalCount }}</strong> Pasal
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Layout: Sticky Quick Nav + Dimensional Chapter Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 items-start">
+          <!-- Left Sticky Sidebar: Search + Quick Jump -->
+          <aside class="lg:sticky lg:top-20 space-y-4">
+            <div class="rounded-2xl border border-white/10 bg-[#0b111e]/95 p-4 shadow-xl space-y-3">
+              <div class="text-[11px] font-orbitron font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                <i class="fas fa-magnifying-glass"></i>
+                <span>Cari Aturan / Pasal</span>
+              </div>
+              <div class="relative">
+                <input
+                  v-model="ruleSearch"
+                  type="text"
+                  placeholder="Cari pasal, meetup, sanksi..."
+                  class="w-full h-9 pl-3 pr-8 rounded-xl bg-black/60 border border-white/10 focus:border-cyan-400/60 focus:outline-none text-xs text-gray-200 placeholder:text-gray-500 transition"
+                />
+                <button
+                  v-if="ruleSearch"
+                  type="button"
+                  @click="ruleSearch = ''"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs cursor-pointer"
+                  title="Bersihkan pencarian"
+                >
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-white/10 bg-[#0b111e]/95 p-4 shadow-xl space-y-2.5">
+              <div class="text-[11px] font-orbitron font-bold uppercase tracking-wider text-gray-400">
+                Daftar BAB
+              </div>
+              <nav class="space-y-1.5">
+                <button
+                  v-for="(chapter, idx) in filteredCommunityRules"
+                  :key="chapter.title"
+                  type="button"
+                  @click="scrollToChapter(idx)"
+                  class="w-full text-left px-3 py-2 rounded-xl bg-black/40 hover:bg-cyan-500/10 border border-white/5 hover:border-cyan-500/30 transition flex items-center gap-2.5 group cursor-pointer"
+                >
+                  <span class="w-6 h-6 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] font-bold flex items-center justify-center shrink-0 group-hover:bg-cyan-500 group-hover:text-black transition">
+                    {{ String(idx + 1).padStart(2, '0') }}
+                  </span>
+                  <span class="text-xs text-gray-300 group-hover:text-white font-medium line-clamp-2 leading-snug">
+                    {{ chapter.title }}
+                  </span>
+                </button>
+              </nav>
+            </div>
+          </aside>
+
+          <!-- Right Main Content: Layered Chapter Cards -->
+          <div class="space-y-6">
+            <div v-if="loadingRules" class="space-y-4">
+              <div v-for="n in 2" :key="n" class="rounded-2xl border border-white/10 bg-[#0b111e]/90 p-6 animate-pulse space-y-3">
+                <div class="h-5 w-56 bg-white/10 rounded"></div>
+                <div class="h-24 w-full bg-white/5 rounded-xl"></div>
+              </div>
+            </div>
+
+            <div
+              v-else-if="filteredCommunityRules.length === 0"
+              class="rounded-2xl border border-white/10 bg-[#0b111e]/90 p-10 text-center space-y-2"
+            >
+              <i class="fas fa-search text-2xl text-gray-500"></i>
+              <p class="text-sm text-gray-300 font-medium">Tidak ada pasal yang cocok dengan "{{ ruleSearch }}".</p>
+              <button
+                type="button"
+                @click="ruleSearch = ''"
+                class="mt-1 px-4 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs hover:bg-cyan-500/25 cursor-pointer"
+              >
+                Tampilkan Semua Pasal
+              </button>
+            </div>
+
+            <section
+              v-for="(chapter, cIdx) in filteredCommunityRules"
+              :id="`rule-chapter-${cIdx}`"
+              :key="chapter.title"
+              class="rounded-2xl border border-cyan-500/20 bg-[#0b111e]/95 shadow-[0_14px_40px_rgba(0,0,0,0.45)] overflow-hidden scroll-mt-24"
+            >
+              <!-- Chapter Header -->
+              <div class="px-5 sm:px-6 py-4 bg-gradient-to-r from-cyan-500/10 via-[#0f172a] to-transparent border-b border-white/10 border-l-4 border-l-cyan-400 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-orbitron font-bold text-xs flex items-center justify-center shrink-0">
+                    {{ String(cIdx + 1).padStart(2, '0') }}
+                  </span>
+                  <h3 class="text-sm sm:text-base font-bold font-orbitron text-white tracking-wide">
+                    {{ chapter.title }}
+                  </h3>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-black/50 border border-white/10 text-[11px] font-mono text-gray-400 shrink-0">
+                  {{ chapter.items.length }} Pasal
+                </span>
+              </div>
+
+              <!-- Pasal Cards Grid -->
+              <div class="p-4 sm:p-6 space-y-4">
+                <article
+                  v-for="(item, iIdx) in chapter.items"
+                  :key="item.id || iIdx"
+                  class="rounded-xl border border-white/10 bg-[#070b14]/90 hover:border-cyan-400/40 hover:shadow-[0_0_24px_rgba(34,211,238,0.08)] transition-all p-4 sm:p-5 space-y-3"
+                >
+                  <!-- Pasal Title Row -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/5">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <span class="px-2.5 py-1 rounded-lg bg-fuchsia-500/15 border border-fuchsia-400/35 text-fuchsia-300 font-orbitron font-bold text-[11px] tracking-wider uppercase">
+                        {{ splitPasalHeader(item.subtitle).badge }}
+                      </span>
+                      <h4 class="text-sm font-bold text-white tracking-wide">
+                        {{ splitPasalHeader(item.subtitle).title }}
+                      </h4>
+                    </div>
+
+                    <span
+                      v-if="isSanctionPasal(item)"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-mono uppercase"
+                    >
+                      <i class="fas fa-triangle-exclamation"></i>
+                      <span>Wajib / Sanksi</span>
+                    </span>
+                  </div>
+
+                  <!-- Parsed Numbered Clauses -->
+                  <div class="space-y-2.5">
+                    <div
+                      v-for="(point, pIdx) in parseRulePoints(item.content)"
+                      :key="pIdx"
+                      class="flex items-start gap-3 text-xs sm:text-[13px] text-gray-300 leading-relaxed"
+                    >
+                      <span
+                        v-if="point.num"
+                        class="w-6 h-6 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 font-mono text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5"
+                      >
+                        {{ point.num }}
+                      </span>
+                      <div class="flex-1 whitespace-pre-line">{{ point.text }}</div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
             <!-- Warning Box -->
-            <div class="p-4 rounded-xl bg-red-950/40 border border-red-500/40 text-red-300 text-xs font-mono flex items-center gap-3">
-              <i class="fas fa-exclamation-triangle text-xl text-red-400 shrink-0"></i>
+            <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-red-950/60 to-red-950/25 border border-red-500/40 text-red-200 text-xs font-mono flex items-start sm:items-center gap-3.5 shadow-lg">
+              <div class="w-10 h-10 rounded-xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 shrink-0">
+                <i class="fas fa-exclamation-triangle text-lg"></i>
+              </div>
               <div>
-                <div class="font-bold uppercase font-orbitron">Peringatan Keras:</div>
-                <div>Pelanggaran terhadap aturan, terutama penggunaan program ilegal (cheat) dan pelecehan antar member, dapat menyebabkan pemecatan langsung dan sanksi Blacklist Permanen.</div>
+                <div class="font-bold uppercase font-orbitron text-red-300 mb-0.5">Peringatan Keras:</div>
+                <div class="leading-relaxed">Pelanggaran terhadap aturan, terutama penggunaan program ilegal (cheat) dan pelecehan antar member, dapat menyebabkan pemecatan langsung dan sanksi Blacklist Permanen.</div>
               </div>
             </div>
           </div>
@@ -295,9 +435,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { TESTER_ROSTER } from '@/data/testers';
+import { useAutoSync } from '@/composables/useDataSync';
+
+interface RuleClauseItem {
+  id?: number;
+  subtitle: string;
+  content: string;
+}
+
+interface RuleChapter {
+  title: string;
+  items: RuleClauseItem[];
+}
 
 const route = useRoute();
 const router = useRouter();
@@ -330,11 +482,7 @@ watch(activeTab, (newTab) => {
   }
 });
 
-onMounted(() => {
-  syncTabFromRoute();
-});
-
-const communityRules = [
+const DEFAULT_COMMUNITY_RULES: RuleChapter[] = [
   {
     title: 'BAB I – KETENTUAN UMUM',
     items: [
@@ -396,4 +544,98 @@ const communityRules = [
     ]
   }
 ];
+
+const communityRules = ref<RuleChapter[]>(DEFAULT_COMMUNITY_RULES);
+const loadingRules = ref(false);
+const ruleSearch = ref('');
+
+const loadCommunityRules = async () => {
+  loadingRules.value = true;
+  try {
+    const res = await fetch('/api/v1/rules?tab=community');
+    const data = await res.json();
+    if (data?.success && Array.isArray(data.chapters) && data.chapters.length > 0) {
+      communityRules.value = data.chapters;
+    }
+  } catch (err) {
+    console.warn('Fallback ke default community rules:', err);
+  } finally {
+    loadingRules.value = false;
+  }
+};
+
+const totalPasalCount = computed(() =>
+  communityRules.value.reduce((acc, ch) => acc + ch.items.length, 0)
+);
+
+const filteredCommunityRules = computed(() => {
+  const q = ruleSearch.value.trim().toLowerCase();
+  if (!q) return communityRules.value;
+
+  return communityRules.value
+    .map((ch) => {
+      const chMatch = ch.title.toLowerCase().includes(q);
+      const items = chMatch
+        ? ch.items
+        : ch.items.filter(
+            (it) =>
+              it.subtitle.toLowerCase().includes(q) ||
+              it.content.toLowerCase().includes(q)
+          );
+      return { ...ch, items };
+    })
+    .filter((ch) => ch.items.length > 0);
+});
+
+const splitPasalHeader = (subtitle: string) => {
+  const parts = String(subtitle || '').split(/\s*[–—-]\s*/);
+  if (parts.length >= 2 && /^pasal\b/i.test(parts[0].trim())) {
+    return {
+      badge: parts[0].trim().toUpperCase(),
+      title: parts.slice(1).join(' – ').trim(),
+    };
+  }
+  return { badge: 'PASAL', title: subtitle };
+};
+
+const isSanctionPasal = (item: RuleClauseItem) => {
+  const text = `${item.subtitle} ${item.content}`.toLowerCase();
+  return text.includes('sanksi') || text.includes('blacklist') || text.includes('dilarang keras');
+};
+
+const parseRulePoints = (content: string) => {
+  const lines = String(content || '').split('\n');
+  const points: Array<{ num: string; text: string }> = [];
+  let current: { num: string; text: string } | null = null;
+
+  for (const rawLine of lines) {
+    const topMatch = rawLine.match(/^(\d+)\.\s+(.*)$/);
+    if (topMatch) {
+      if (current) points.push(current);
+      current = { num: topMatch[1], text: topMatch[2].trim() };
+    } else if (current) {
+      current.text = current.text ? `${current.text}\n${rawLine}` : rawLine;
+    } else if (rawLine.trim()) {
+      points.push({ num: '', text: rawLine.trim() });
+    }
+  }
+  if (current) points.push(current);
+  return points;
+};
+
+const scrollToChapter = (idx: number) => {
+  const el = document.getElementById(`rule-chapter-${idx}`);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+
+onMounted(() => {
+  syncTabFromRoute();
+  loadCommunityRules();
+});
+
+useAutoSync('rules', () => {
+  loadCommunityRules();
+});
 </script>

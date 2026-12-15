@@ -21,6 +21,7 @@ import TabDashboard from '@/components/admin/tabs/TabDashboard.vue';
 import TabMembers from '@/components/admin/tabs/TabMembers.vue';
 import TabBlacklist from '@/components/admin/tabs/TabBlacklist.vue';
 import TabFaq from '@/components/admin/tabs/TabFaq.vue';
+import TabRules from '@/components/admin/tabs/TabRules.vue';
 import TabMeetup from '@/components/admin/tabs/TabMeetup.vue';
 import TabGallery from '@/components/admin/tabs/TabGallery.vue';
 import TabVerify from '@/components/admin/tabs/TabVerify.vue';
@@ -179,8 +180,8 @@ const handleDeleteBlacklist = async (id: number) => {
 const applyRouteTab = () => {
   const qTab = (route.query.tab as string) || '';
   const validTabs: AdminTab[] = [
-    'dashboard', 'members', 'blacklist', 'faq', 'meetup',
-    'gallery', 'verify', 'articles', 'staff', 'registrations'
+    'dashboard', 'members', 'blacklist', 'faq', 'rules', 'meetup',
+    'gallery', 'verify', 'articles', 'staff', 'registrations', 'gacha'
   ];
 
   if (qTab && validTabs.includes(qTab as AdminTab)) {
@@ -320,6 +321,10 @@ onUnmounted(() => {
 
         <TabFaq
           v-else-if="activeTab === 'faq'"
+        />
+
+        <TabRules
+          v-else-if="activeTab === 'rules' && canAccessStaff"
         />
 
         <TabMeetup

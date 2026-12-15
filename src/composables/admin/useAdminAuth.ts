@@ -21,7 +21,8 @@ export type AdminTab =
   | 'staff'
   | 'articles'
   | 'registrations'
-  | 'gacha';
+  | 'gacha'
+  | 'rules';
 
 const isLoggedIn = ref(false);
 const isCheckingAuth = ref(true);
@@ -90,7 +91,10 @@ export function useAdminAuth() {
 
   const allowedTabs = computed<AdminTab[]>(() => {
     const role = (currentUser.role || '').toLowerCase();
-    if (role === 'superadmin' || role === 'owner' || role === 'admin') {
+    if (role === 'superadmin' || role === 'owner') {
+      return ['dashboard', 'members', 'blacklist', 'faq', 'rules', 'meetup', 'gallery', 'verify', 'articles', 'staff', 'registrations', 'gacha'];
+    }
+    if (role === 'admin') {
       return ['dashboard', 'members', 'blacklist', 'faq', 'meetup', 'gallery', 'verify', 'articles', 'staff', 'registrations', 'gacha'];
     }
     if (role === 'leader' || role === 'vice_leader' || role === 'vice') {

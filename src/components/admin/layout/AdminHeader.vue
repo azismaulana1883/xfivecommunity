@@ -31,6 +31,7 @@ const activeTabLabel = computed(() => {
     case 'members': return 'Database Members';
     case 'blacklist': return 'Blacklist & Outlist';
     case 'faq': return 'FAQ Management';
+    case 'rules': return 'Rules & Pasal Komunitas';
     case 'meetup': return 'Meet Up Management';
     case 'gallery': return 'Gallery Meet Up';
     case 'verify': return 'Verifikasi Member';

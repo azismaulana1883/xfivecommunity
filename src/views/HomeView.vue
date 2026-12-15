@@ -1,7 +1,5 @@
 <template>
-  <HomePasswordGate v-if="!isUnlocked" @unlock="onUnlock" />
-
-  <div v-else class="min-h-screen bg-[#07090e] text-gray-200">
+  <div class="min-h-screen bg-[#07090e] text-gray-200">
     <div class="marquee-container">
       <p class="marquee-text">Welcome To XFIVE Community AyoDance | Community Stay at Love-01</p>
     </div>
@@ -41,10 +39,8 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
 import { useAutoSync } from '../composables/useDataSync';
 import { useSeo } from '../composables/useSeo';
-import HomePasswordGate from '../components/home/HomePasswordGate.vue';
 import HomeHeroSection from '../components/home/HomeHeroSection.vue';
 import HomeStaffCarousel from '../components/home/HomeStaffCarousel.vue';
 import HomeSearchCta from '../components/home/HomeSearchCta.vue';
@@ -52,29 +48,7 @@ import HomeMeetupSlider from '../components/home/HomeMeetupSlider.vue';
 import HomeContactModal from '../components/home/HomeContactModal.vue';
 import HomeLightboxModal from '../components/home/HomeLightboxModal.vue';
 
-const router = useRouter();
-const route = useRoute();
 const { updateSeo } = useSeo();
-
-const isUnlocked = ref(
-  Boolean(
-    typeof window !== 'undefined' && (
-      sessionStorage.getItem('xfive_site_unlocked') === 'true' ||
-      localStorage.getItem('xfive_site_unlocked') === 'true'
-    )
-  )
-);
-
-const onUnlock = () => {
-  isUnlocked.value = true;
-  fetchDewanStaff();
-  fetchGalleryMeetup();
-
-  const targetRedirect = route.query.redirect;
-  if (targetRedirect && typeof targetRedirect === 'string' && targetRedirect !== '/' && targetRedirect !== '/home') {
-    router.push(targetRedirect);
-  }
-};
 
 const totalMembersCount = ref(500);
 
@@ -174,10 +148,8 @@ onMounted(() => {
     type: 'website'
   });
 
-  if (isUnlocked.value) {
-    fetchDewanStaff();
-    fetchGalleryMeetup();
-  }
+  fetchDewanStaff();
+  fetchGalleryMeetup();
 });
 </script>
 

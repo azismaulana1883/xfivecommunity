@@ -62,24 +62,6 @@ const router = createRouter({
 });
 
 router.beforeEach((to) => {
-  const isUnlocked =
-    typeof window !== 'undefined' &&
-    (sessionStorage.getItem('xfive_site_unlocked') === 'true' ||
-     localStorage.getItem('xfive_site_unlocked') === 'true');
-
-  const isPublicPath =
-    to.path === '/' ||
-    to.path === '/home' ||
-    to.path.startsWith('/admin') ||
-    to.path.startsWith('/panel') ||
-    to.path.startsWith('/articles') ||
-    to.path.startsWith('/article') ||
-    to.path.startsWith('/gallery');
-
-  if (!isUnlocked && !isPublicPath) {
-    return { path: '/', query: { redirect: to.fullPath } };
-  }
-
   if (to.path === '/' && to.query && to.query.page) {
     return { path: '/member-list', query: to.query };
   }

@@ -19,7 +19,9 @@ import {
   AlertTriangle,
   X,
   Edit,
-  UserPlus
+  UserPlus,
+  FileSpreadsheet,
+  Upload
 } from 'lucide-vue-next';
 import { useAdminMembers, type Member, type HistoricalRecord } from '@/composables/admin/useAdminMembers';
 import { useAdminAuth } from '@/composables/admin/useAdminAuth';
@@ -27,6 +29,8 @@ import { useToast } from '@/composables/useToast';
 import { getTesterDisplayName } from '@/data/testers';
 import ModalNicknameHistory from '@/components/admin/modals/ModalNicknameHistory.vue';
 import ModalEditMember from '@/components/admin/modals/ModalEditMember.vue';
+import ModalMemberExcelExport from '@/components/admin/modals/ModalMemberExcelExport.vue';
+import ModalMemberExcelImport from '@/components/admin/modals/ModalMemberExcelImport.vue';
 
 const props = defineProps<{
   members: Member[];
@@ -45,6 +49,7 @@ const {
   fetchHistory,
   canCreateMember: checkCanCreate,
   canManageMember: checkCanManage,
+  canImportSyncMembers: checkCanImportSync,
 } = useAdminMembers();
 
 const memberSearch = ref('');
@@ -70,6 +75,8 @@ const historySearch = ref('');
 const editMemberModalOpen = ref(false);
 const memberModalMode = ref<'create' | 'edit'>('edit');
 const memberToEdit = ref<Member | null>(null);
+const exportExcelModalOpen = ref(false);
+const importExcelModalOpen = ref(false);
 
 const uniqueDomisiliList = computed(() => {
   const set = new Set<string>();
@@ -115,6 +122,7 @@ const paginatedMembers = computed(() => {
 });
 
 const canCreate = computed(() => checkCanCreate(currentUser));
+const canImportSync = computed(() => checkCanImportSync(currentUser));
 
 const canManage = (m: Member) => {
   return checkCanManage(m, currentUser);
@@ -235,6 +243,27 @@ const handleMemberUpdated = () => {
           >
             <UserPlus class="w-3.5 h-3.5 shrink-0" />
             <span>Tambah Member</span>
+          </button>
+
+          <button
+            @click="exportExcelModalOpen = true"
+            type="button"
+            class="gh-btn h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            title="Export data member ke Excel (.xlsx) dengan pilihan kolom"
+          >
+            <FileSpreadsheet class="w-3.5 h-3.5 text-[#3fb950] shrink-0" />
+            <span>Export Excel</span>
+          </button>
+
+          <button
+            v-if="canImportSync"
+            @click="importExcelModalOpen = true"
+            type="button"
+            class="gh-btn-blue h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            title="Import & Sync data Excel (.xlsx) dengan mapping kolom & skip baris merah"
+          >
+            <Upload class="w-3.5 h-3.5 shrink-0" />
+            <span>Import / Sync Excel</span>
           </button>
 
           <button
@@ -946,6 +975,21 @@ const handleMemberUpdated = () => {
       :member="memberToEdit"
       @close="editMemberModalOpen = false"
       @updated="handleMemberUpdated"
+    />
+
+    <!-- Modal: Export Database Members to Excel -->
+    <ModalMemberExcelExport
+      :is-open="exportExcelModalOpen"
+      :all-members="props.members"
+      :filtered-members="filteredMembers"
+      @close="exportExcelModalOpen = false"
+    />
+
+    <!-- Modal: Import & Sync Excel to Database Members -->
+    <ModalMemberExcelImport
+      :is-open="importExcelModalOpen"
+      @close="importExcelModalOpen = false"
+      @synced="handleMemberUpdated"
     />
   </div>
 </template>

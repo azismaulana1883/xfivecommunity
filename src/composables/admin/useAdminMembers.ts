@@ -213,6 +213,12 @@ export function useAdminMembers() {
     return false;
   };
 
+  const canImportSyncMembers = (user?: { role?: string } | null): boolean => {
+    if (!user || !user.role) return false;
+    const role = (user.role || '').toLowerCase().trim();
+    return ['superadmin', 'owner', 'admin', 'leader', 'vice_leader', 'vice'].includes(role);
+  };
+
   return {
     members,
     loadingMembers,
@@ -223,6 +229,7 @@ export function useAdminMembers() {
     updateMember,
     fetchHistory,
     canCreateMember,
-    canManageMember
+    canManageMember,
+    canImportSyncMembers
   };
 }

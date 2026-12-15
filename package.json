@@ -35,6 +35,7 @@
     "@mediapipe/tasks-vision": "^1.2.2",
     "axios": "^1.21.0",
     "cookie": "^1.1.1",
+    "exceljs": "^4.4.0",
     "html2canvas": "^1.4.1",
     "lucide-vue-next": "^1.0.0",
     "mysql2": "^3.24.6",

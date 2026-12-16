@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "node --test tests/*.test.mjs",
     "preview": "vite preview",
     "dev:api": "npm --prefix ../xfiveapi run dev",
     "build:api": "npm --prefix ../xfiveapi run build",

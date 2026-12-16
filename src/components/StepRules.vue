@@ -1,120 +1,241 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import { useAutoSync } from '@/composables/useDataSync';
+import {
+  DEFAULT_COMMUNITY_RULES,
+  splitPasalHeader,
+  isSanctionPasal,
+  parseRulePoints,
+  type RuleChapter,
+} from '@/utils/communityRules';
 
-const emit = defineEmits(['next']);
+defineEmits(['next']);
+
 const accepted = ref(false);
+const rules = ref<RuleChapter[]>(DEFAULT_COMMUNITY_RULES);
+const loadingRules = ref(false);
+const ruleSearch = ref('');
 
-const rules = [
-  {
-    title: 'BAB I – KETENTUAN UMUM',
-    items: [
-      { subtitle: 'Pasal 1 – Tujuan', content: '1. Komunitas XFIVE dibentuk sebagai wadah kebersamaan, bermain, dan bersosialisasi antar pemain AyoDance.\n2. Tujuan utama adalah menciptakan lingkungan bermain yang nyaman, aman, dan solid.\n3. Komunitas XFIVE juga berperan sebagai wadah gathering (gath) berskala nasional se-Indonesia.\n4. Semua anggota wajib membaca dan mematuhi aturan sebelum melakukan aktivitas di komunitas.' },
-      { subtitle: 'Pasal 2 – Keanggotaan', content: '1. Anggota adalah setiap pemain AyoDance yang resmi bergabung dengan XFIVE.\n2. Anggota wajib menjaga nama baik komunitas serta berpartisipasi aktif dalam kegiatan.\n3. Khusus anggota divisi club, dilarang berpindah ke com tanpa izin pengurus.\n4. Batas nickname com 3 (com X5 | com luar | com luar).' }
-    ]
-  },
-  {
-    title: 'BAB II – IDENTITAS KOMUNITAS',
-    items: [
-      { subtitle: 'Pasal 3 – Nama & Format Nick', content: '1. Nama resmi komunitas adalah XFIVE (X5).\n2. Anggota dianjurkan menggunakan title/nickname dengan identitas nickX5 sesuai ketentuan.\n3. Dilarang melepas title "X5" tanpa persetujuan Leader/Staff.' },
-      {
-        subtitle: 'Pasal 3A – Kewajiban Nickname di Semua Akun',
-        content:
-          '1. Setiap anggota WAJIB menggunakan nickname/identitas XFIVE pada:\n' +
-          '   • Akun utama (yang sering dipakai)\n' +
-          '   ATAU\n' +
-          '   • Akun second (yang sering dipakai)\n\n' +
-          '2. Apabila akun utama sedang GB/TOUR/EVENT, anggota WAJIB menginformasikan ke Staff terkait.\n\n' +
-          '3. SANKSI PELANGGARAN (SANKSI KERAS):\n' +
-          '   1) Peringatan Ringan 1x\n' +
-          '   2) Blacklist member selama 6 bulan\n' +
-          '      (tidak bisa bergabung dengan XFIVE selama masa blacklist berjalan).'
-      }
-    ]
-  },
-  {
-    title: 'BAB III – TATA TERTIB',
-    items: [
-      { subtitle: 'Pasal 4 – Etika & Perilaku', content: '1. Anggota wajib menjunjung tinggi etika, adab, dan sopan santun.\n2. Dilarang melakukan diskriminasi atau berdiskusi mengenai SARA maupun politik.\n3. Dilarang menggunakan bahasa kasar, menghina, atau memprovokasi sesama anggota.\n4. Dilarang membawa masalah personal ke komunitas.\n5. Hubungan/pacaran sesama anggota diperbolehkan, namun masalah hubungan tidak boleh dicampuradukkan ke komunitas.\n6. Wajib menyapa sesama anggota dengan sapaan khas “X5!”' },
-      { subtitle: 'Pasal 5 – Konten & Media', content: '1. Dilarang mengirim konten pornografi, narkoba, judi, atau kekerasan.\n2. Konten berupa edit, fanart, atau meme AyoDance diperbolehkan selama tidak melanggar etika.\n3. Dilarang chatting secara pribadi dengan anggota lain jika menimbulkan rasa risih.\n4. Dilarang memposting masalah internal club XFIVE di luar komunitas.\n5. Dilarang menyebarkan nomor WhatsApp atau data pribadi anggota lain tanpa izin.' },
-      { subtitle: 'Pasal 6 – Aktivitas & Gathering', content: '1. Setiap anggota wajib menghadiri Gathering (Gath) sesuai domisili masing-masing, sebagaimana diatur lebih lanjut dalam Pasal 6A.\n2. Gathering diadakan secara rutin oleh pengurus/staff domisili.\n3. Kehadiran gath menjadi tolak ukur loyalitas & partisipasi aktif anggota.' },
-      {
-        subtitle: 'Pasal 6A – Kewajiban Meetup/Gathering & Poin Kehadiran',
-        content:
-          '1. Setiap anggota yang berdomisili di wilayah berikut WAJIB menghadiri acara Meetup/Gathering sesuai domisili masing-masing:\n' +
-          '   • Jakarta\n' +
-          '   • Tangerang\n' +
-          '   • Bekasi\n' +
-          '   • Bogor-Depok\n\n' +
-          '2. Ketentuan pasal ini berlaku khusus untuk 4 (empat) wilayah domisili tersebut.\n\n' +
-          '3. Setiap kehadiran dihitung sebagai 1 (satu) poin kehadiran. Periode penilaian adalah 12 bulan (1 tahun).\n\n' +
-          '4. Apabila anggota tidak hadir pada Meetup/Gathering di domisilinya, maka poin kehadiran anggota tersebut dikurangi 1 (minus 1).\n\n' +
-          '5. Apabila poin anggota mencapai minus 2, anggota diberikan 1 (satu) kali teguran sesuai Pasal 9.\n\n' +
-          '6. Apabila anggota berhalangan hadir pada acara di domisilinya, anggota dapat hadir di Meetup/Gathering domisili lain untuk memulihkan poin kehadiran.\n\n' +
-          '7. Rekap poin kehadiran dilakukan setiap akhir tahun dan dikelompokkan ke dalam kategori: 1–3 poin, 4–6 poin, 7–10 poin, dan 11–12 poin.\n\n' +
-          '8. Setiap kategori poin mendapatkan hadiah yang berbeda. Semakin banyak poin kehadiran yang terkumpul, semakin besar hadiah yang berhak diikuti.\n\n' +
-          '9. Anggota yang hadir secara konsisten berhak mengikuti undian berhadiah uang tunai atau avatar VIP yang diadakan setiap tahun.'
-      },
-      { subtitle: 'Pasal 7 – Game Play & Club Battle', content: '1. DILARANG KERAS menggunakan program ilegal/cheat dalam bentuk apa pun (Taskey, ACV, Auto, dll).\n2. Setiap anggota diwajibkan menjunjung tinggi kejujuran, sportivitas, dan fair play.\n3. Pelanggaran terhadap aturan ini akan dikenakan sanksi tegas berupa Blacklist Permanen.' }
-    ]
-  },
-  {
-    title: 'BAB IV – PENYELESAIAN MASALAH',
-    items: [
-      { subtitle: 'Pasal 8 – Konflik Internal', content: '1. Jika ada masalah antar anggota, wajib diselesaikan dengan konfirmasi kepada V.Leader / Staff.\n2. Anggota dilarang keluar sendiri tanpa klarifikasi, karena pengurus akan membantu mencari solusi terbaik.' }
-    ]
-  },
-  {
-    title: 'BAB V – SANKSI',
-    items: [
-      { subtitle: 'Pasal 9 – Jenis Sanksi', content: '1. Teguran lisan/tertulis untuk pelanggaran ringan.\n2. Surat Peringatan (SP) maksimal 3 kali.\n3. Banned sementara (1 minggu – 1 bulan).\n4. Blacklist Permanen untuk penggunaan cheat atau penipuan.\n5. Semua sanksi diputuskan oleh pengurus/owner dan bersifat final.' }
-    ]
-  },
-  {
-    title: 'BAB VI – PENUTUP',
-    items: [
-      { subtitle: 'Pasal 10 – Penegakan Aturan', content: '1. Semua anggota wajib mematuhi aturan ini demi menjaga kenyamanan bersama.\n2. Aturan dapat diperbarui sewaktu-waktu sesuai kebutuhan komunitas.' }
-    ]
+const loadRules = async () => {
+  loadingRules.value = true;
+  try {
+    const res = await fetch('/api/v1/rules?tab=community');
+    const data = await res.json();
+    if (data?.success && Array.isArray(data.chapters) && data.chapters.length > 0) {
+      rules.value = data.chapters;
+    }
+  } catch (err) {
+    console.warn('Fallback ke default community rules pada StepRules:', err);
+  } finally {
+    loadingRules.value = false;
   }
-];
+};
+
+const totalPasalCount = computed(() =>
+  rules.value.reduce((acc, ch) => acc + ch.items.length, 0)
+);
+
+const filteredRules = computed(() => {
+  const q = ruleSearch.value.trim().toLowerCase();
+  if (!q) return rules.value;
+  return rules.value
+    .map((ch) => {
+      const chMatch = ch.title.toLowerCase().includes(q);
+      const items = chMatch
+        ? ch.items
+        : ch.items.filter(
+            (it) =>
+              it.subtitle.toLowerCase().includes(q) ||
+              it.content.toLowerCase().includes(q)
+          );
+      return { ...ch, items };
+    })
+    .filter((ch) => ch.items.length > 0);
+});
+
+onMounted(() => {
+  loadRules();
+});
+
+useAutoSync('rules', () => {
+  loadRules();
+});
 </script>
 
 <template>
-  <div class="space-y-6">
-    <h2 class="text-3xl font-bold text-center glitch-text font-orbitron mb-6">RULES COMMUNITY</h2>
+  <div class="space-y-5">
+    <!-- Header Banner -->
+    <div class="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-[#0e172a] via-[#0b111e] to-[#080d16] p-4 sm:p-5 shadow-xl relative overflow-hidden">
+      <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-cyan-500/10 blur-2xl pointer-events-none"></div>
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shadow-[0_0_16px_rgba(34,211,238,0.18)] shrink-0">
+            <i class="fas fa-book-bookmark text-base"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-xl font-black font-orbitron text-white tracking-wide">
+              RULES COMMUNITY XFIVE
+            </h2>
+            <p class="text-[11px] text-cyan-400 font-mono uppercase tracking-wider">
+              Baca &amp; pahami tata tertib sebelum mendaftar
+            </p>
+          </div>
+        </div>
 
-    <div class="h-96 overflow-y-auto pr-4 space-y-6 custom-scrollbar border border-gray-800 p-6 rounded-xl bg-black/50 text-left">
-      <div v-for="(section, idx) in rules" :key="idx" class="space-y-4">
-        <h3 class="text-neon-blue font-bold text-lg border-b border-gray-800 pb-2">{{ section.title }}</h3>
-        <div v-for="(item, i) in section.items" :key="i" class="ml-2">
-          <h4 class="text-neon-purple font-semibold text-sm mb-1">{{ item.subtitle }}</h4>
-          <p class="text-gray-300 text-sm whitespace-pre-line leading-relaxed">{{ item.content }}</p>
+        <div class="flex items-center gap-2 text-[11px] font-mono shrink-0">
+          <span class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/10 text-gray-300">
+            <strong class="text-cyan-400">{{ rules.length }}</strong> BAB
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/10 text-gray-300">
+            <strong class="text-fuchsia-400">{{ totalPasalCount }}</strong> Pasal
+          </span>
         </div>
       </div>
 
-      <div class="mt-6 p-4 border border-red-900/50 bg-red-900/10 rounded-lg">
-        <p class="text-red-400 text-xs font-bold text-center">PERINGATAN: PELANGGARAN ATURAN DAPAT MENYEBABKAN PENGELUARAN DARI KOMUNITAS.</p>
+      <!-- Quick Search -->
+      <div class="relative mt-3.5">
+        <i class="fas fa-magnifying-glass text-gray-500 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          v-model="ruleSearch"
+          type="text"
+          placeholder="Cari pasal, meetup, nickname, sanksi..."
+          class="w-full h-9 pl-9 pr-8 rounded-xl bg-black/60 border border-white/10 focus:border-cyan-400/60 focus:outline-none text-xs text-gray-200 placeholder:text-gray-500 transition"
+        />
+        <button
+          v-if="ruleSearch"
+          type="button"
+          @click="ruleSearch = ''"
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white text-xs cursor-pointer"
+        >
+          <i class="fas fa-times"></i>
+        </button>
       </div>
     </div>
 
-    <div class="flex items-center justify-center gap-3 pt-4 border-t border-gray-800">
+    <!-- Scrollable Dimensional Rules Area -->
+    <div class="max-h-[440px] sm:max-h-[500px] overflow-y-auto pr-1 sm:pr-2 space-y-4 custom-scrollbar text-left">
+      <div v-if="loadingRules" class="space-y-3">
+        <div v-for="n in 2" :key="n" class="rounded-2xl border border-white/10 bg-[#0b111e]/90 p-5 animate-pulse space-y-3">
+          <div class="h-4 w-48 bg-white/10 rounded"></div>
+          <div class="h-20 w-full bg-white/5 rounded-xl"></div>
+        </div>
+      </div>
+
+      <div
+        v-else-if="filteredRules.length === 0"
+        class="rounded-2xl border border-white/10 bg-[#0b111e]/90 p-8 text-center text-xs text-gray-400"
+      >
+        Tidak ada pasal yang cocok dengan "{{ ruleSearch }}".
+      </div>
+
+      <section
+        v-else
+        v-for="(chapter, cIdx) in filteredRules"
+        :key="chapter.title"
+        class="rounded-2xl border border-cyan-500/20 bg-[#0b111e]/95 shadow-lg overflow-hidden"
+      >
+        <!-- Chapter Header -->
+        <div class="px-4 py-3 bg-gradient-to-r from-cyan-500/10 via-[#0f172a] to-transparent border-b border-white/10 border-l-4 border-l-cyan-400 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-orbitron font-bold text-[11px] flex items-center justify-center shrink-0">
+              {{ String(cIdx + 1).padStart(2, '0') }}
+            </span>
+            <h3 class="text-xs sm:text-sm font-bold font-orbitron text-white tracking-wide truncate">
+              {{ chapter.title }}
+            </h3>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-black/50 border border-white/10 text-[10px] font-mono text-gray-400 shrink-0">
+            {{ chapter.items.length }} Pasal
+          </span>
+        </div>
+
+        <!-- Pasal Cards -->
+        <div class="p-3.5 sm:p-4 space-y-3">
+          <article
+            v-for="(item, iIdx) in chapter.items"
+            :key="item.id || iIdx"
+            class="rounded-xl border border-white/10 bg-[#070b14]/90 hover:border-cyan-400/35 transition-all p-3.5 sm:p-4 space-y-2.5"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-fuchsia-500/15 border border-fuchsia-400/35 text-fuchsia-300 font-orbitron font-bold text-[10px] tracking-wider uppercase">
+                  {{ splitPasalHeader(item.subtitle).badge }}
+                </span>
+                <h4 class="text-xs sm:text-sm font-bold text-white">
+                  {{ splitPasalHeader(item.subtitle).title }}
+                </h4>
+              </div>
+
+              <span
+                v-if="isSanctionPasal(item)"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-mono uppercase"
+              >
+                <i class="fas fa-triangle-exclamation"></i>
+                <span>Wajib / Sanksi</span>
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <div
+                v-for="(point, pIdx) in parseRulePoints(item.content)"
+                :key="pIdx"
+                class="flex items-start gap-2.5 text-xs text-gray-300 leading-relaxed"
+              >
+                <span
+                  v-if="point.num"
+                  class="w-5 h-5 rounded-md bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5"
+                >
+                  {{ point.num }}
+                </span>
+                <div class="flex-1 whitespace-pre-line">{{ point.text }}</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Warning Box -->
+      <div class="p-4 rounded-xl bg-gradient-to-r from-red-950/60 to-red-950/25 border border-red-500/40 text-red-200 text-xs font-mono flex items-center gap-3">
+        <i class="fas fa-exclamation-triangle text-lg text-red-400 shrink-0"></i>
+        <div>
+          <strong class="font-orbitron uppercase text-red-300">Peringatan:</strong>
+          Pelanggaran terhadap aturan komunitas dapat menyebabkan pencabutan keanggotaan dan sanksi Blacklist Permanen.
+        </div>
+      </div>
+    </div>
+
+    <!-- Agreement Box -->
+    <label
+      for="agree"
+      class="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer select-none"
+      :class="accepted
+        ? 'bg-emerald-950/30 border-emerald-400/50 shadow-[0_0_20px_rgba(16,185,129,0.12)]'
+        : 'bg-[#0b111e]/90 border-white/10 hover:border-cyan-500/30'"
+    >
       <input
         type="checkbox"
         id="agree"
         v-model="accepted"
-        class="w-5 h-5 accent-neon-blue bg-gray-900 border-gray-600 rounded cursor-pointer"
-      >
-      <label for="agree" class="cursor-pointer select-none text-sm md:text-base text-gray-300 hover:text-white transition-colors">
-        Saya telah membaca dan menyetujui semua aturan di atas.
-      </label>
-    </div>
+        class="w-5 h-5 accent-cyan-400 bg-gray-900 border-gray-600 rounded cursor-pointer shrink-0"
+      />
+      <span class="text-xs sm:text-sm text-gray-200 leading-snug">
+        Saya telah membaca, memahami, dan menyetujui seluruh peraturan komunitas XFIVE di atas.
+      </span>
+    </label>
 
-    <div class="flex justify-center">
+    <!-- Action Button -->
+    <div class="flex justify-center pt-1">
       <button
+        type="button"
         @click="$emit('next')"
         :disabled="!accepted"
-        class="btn w-full md:w-auto"
+        class="w-full sm:w-auto min-w-[230px] px-7 py-3 rounded-xl font-orbitron font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2.5 transition-all"
+        :class="accepted
+          ? 'bg-gradient-to-r from-cyan-400 to-sky-500 hover:brightness-110 text-black shadow-[0_0_25px_rgba(34,211,238,0.4)] cursor-pointer active:scale-[0.99]'
+          : 'bg-slate-800/80 border border-slate-700 text-slate-500 cursor-not-allowed'"
       >
-        LANJUTKAN
+        <span>LANJUTKAN</span>
+        <i class="fas fa-arrow-right text-xs"></i>
       </button>
     </div>
   </div>

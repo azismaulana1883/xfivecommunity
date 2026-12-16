@@ -696,6 +696,7 @@ const handleSubmit = async () => {
     kecamatan: form.kecamatan.trim(),
     kelurahan_desa: form.kelurahan_desa.trim(),
     avatar: form.avatar.trim(),
+    face_image_path: form.face_image_path.trim(),
     bgImage: form.bgImage.trim(),
     quote: form.quote.trim(),
     description: form.description.trim(),
@@ -940,7 +941,7 @@ const handleSubmit = async () => {
               </div>
             </div>
 
-            <!-- Card B: Foto Biometrik (Editable ONLY in create mode, locked in edit mode) -->
+            <!-- Card B: Foto Biometrik (Editable di mode create maupun edit admin) -->
             <div class="gh-card p-3.5 space-y-3 flex flex-col">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -948,10 +949,10 @@ const handleSubmit = async () => {
                     <ShieldCheck class="w-3.5 h-3.5 text-[#58a6ff]" /> Foto Biometrik Sistem
                   </h4>
                   <p class="text-[11px] text-[#8b949e] mt-0.5">
-                    {{ isCreateMode ? 'Untuk verifikasi keaslian akun internal.' : 'Terkunci permanen & tidak dapat diubah.' }}
+                    Untuk verifikasi keaslian akun internal (terpisah dari avatar publik).
                   </p>
                 </div>
-                <div v-if="isCreateMode" class="inline-flex rounded-md bg-[#0d1117] border border-[#30363d] p-0.5 text-[11px]">
+                <div class="inline-flex rounded-md bg-[#0d1117] border border-[#30363d] p-0.5 text-[11px]">
                   <button
                     type="button"
                     @click="bioInputMode = 'upload'; stopBioCamera()"
@@ -969,13 +970,10 @@ const handleSubmit = async () => {
                     <Camera class="w-3 h-3" /> Kamera
                   </button>
                 </div>
-                <span v-else class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#21262d] text-[#8b949e] border border-[#30363d] inline-flex items-center gap-1">
-                  <Lock class="w-3 h-3" /> Terkunci
-                </span>
               </div>
 
-              <!-- Create Mode Controls -->
-              <template v-if="isCreateMode">
+              <!-- Biometric Upload / Camera Controls -->
+              <template v-if="true">
                 <div v-if="isBioCameraOpen" class="space-y-2">
                   <div class="relative rounded-md overflow-hidden border border-[#30363d] bg-black aspect-video">
                     <video ref="bioVideoRef" autoplay playsinline muted class="w-full h-full object-cover"></video>
@@ -1063,24 +1061,6 @@ const handleSubmit = async () => {
                   </div>
                 </div>
               </template>
-
-              <!-- Edit Mode: Locked Read-only preview -->
-              <div v-else class="flex items-center gap-3">
-                <div class="w-16 h-16 rounded-md overflow-hidden border border-[#30363d] bg-[#0d1117] flex items-center justify-center shrink-0">
-                  <img
-                    v-if="form.face_image_path"
-                    :src="form.face_image_path"
-                    alt="Biometric Locked"
-                    class="w-full h-full object-cover opacity-85"
-                  />
-                  <Camera v-else class="w-5 h-5 text-[#6e7681]" />
-                </div>
-                <div class="text-xs text-[#8b949e] space-y-1">
-                  <p v-if="form.face_image_path" class="text-[#3fb950] font-medium">✓ Foto biometrik tersimpan</p>
-                  <p v-else class="text-[#8b949e]">Belum ada foto biometrik tersimpan</p>
-                  <p class="text-[11px] text-[#6e7681]">Hanya diisi saat registrasi atau pembuatan member awal.</p>
-                </div>
-              </div>
             </div>
           </div>
 

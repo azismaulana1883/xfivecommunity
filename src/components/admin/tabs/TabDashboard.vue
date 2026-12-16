@@ -106,7 +106,8 @@ const getMemberBirthMonth = (dob: string | undefined): number | null => {
   };
 
   for (const [key, val] of Object.entries(monthMap)) {
-    if (str.includes(key)) {
+    const rx = new RegExp(`\\b${key}\\b`, 'i');
+    if (rx.test(str)) {
       return val;
     }
   }
@@ -114,11 +115,22 @@ const getMemberBirthMonth = (dob: string | undefined): number | null => {
   return null;
 };
 
+const getMemberBirthDay = (dob: string | undefined): number => {
+  if (!dob || dob === '-') return 99;
+  const str = dob.trim();
+  const isoMatch = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (isoMatch) return parseInt(isoMatch[3], 10) || 99;
+  const dmyMatch = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+  if (dmyMatch) return parseInt(dmyMatch[1], 10) || 99;
+  const textDayMatch = str.match(/^(\d{1,2})\s+/);
+  if (textDayMatch) return parseInt(textDayMatch[1], 10) || 99;
+  return 99;
+};
+
 const birthdaysInSelectedMonth = computed(() => {
-  return props.members.filter((m) => {
-    const bMonth = getMemberBirthMonth(m.dob);
-    return bMonth === selectedMonth.value;
-  });
+  return props.members
+    .filter((m) => getMemberBirthMonth(m.dob) === selectedMonth.value)
+    .sort((a, b) => getMemberBirthDay(a.dob) - getMemberBirthDay(b.dob));
 });
 </script>
 
@@ -233,7 +245,11 @@ const birthdaysInSelectedMonth = computed(() => {
           :key="m.id"
           class="p-2.5 rounded-md bg-[#0d1117] border border-[#30363d] flex items-center gap-2.5"
         >
-          <img :src="m.avatar || '/img/default-avatar.png'" class="w-9 h-9 rounded-full object-cover border border-[#30363d] shrink-0" />
+          <img
+            :src="m.avatar || '/img/default-avatar.webp'"
+            @error="(e) => ((e.target as HTMLImageElement).src = '/img/default-avatar.webp')"
+            class="w-9 h-9 rounded-full object-cover border border-[#30363d] shrink-0"
+          />
           <div class="min-w-0">
             <div class="font-semibold text-xs text-[#e6edf3] truncate">{{ m.nickname }}</div>
             <div class="text-[11px] text-[#d2a8ff] font-mono mt-0.5">🎂 {{ formatBirthDate(m.dob) }}</div>

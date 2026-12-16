@@ -54,6 +54,7 @@ export interface AdminUpdateMemberPayload {
   gender?: string;
   avatar?: string;
   bgImage?: string;
+  face_image_path?: string;
   description?: string;
   quote?: string;
   facebook?: string;
@@ -248,7 +249,12 @@ export function useAdminMembers() {
   const canImportSyncMembers = (user?: { role?: string } | null): boolean => {
     if (!user || !user.role) return false;
     const role = (user.role || '').toLowerCase().trim();
-    return ['superadmin', 'owner', 'admin', 'leader', 'vice_leader', 'vice'].includes(role);
+    return role === 'superadmin';
+  };
+
+  const canUseSuperadminMemberTools = (user?: { role?: string } | null): boolean => {
+    if (!user || !user.role) return false;
+    return (user.role || '').toLowerCase().trim() === 'superadmin';
   };
 
   return {
@@ -263,6 +269,7 @@ export function useAdminMembers() {
     fetchHistory,
     canCreateMember,
     canManageMember,
-    canImportSyncMembers
+    canImportSyncMembers,
+    canUseSuperadminMemberTools
   };
 }

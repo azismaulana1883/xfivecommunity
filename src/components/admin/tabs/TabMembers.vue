@@ -53,7 +53,7 @@ const {
   fetchHistory,
   canCreateMember: checkCanCreate,
   canManageMember: checkCanManage,
-  canImportSyncMembers: checkCanImportSync,
+  canUseSuperadminMemberTools: checkCanUseSuperadminTools,
 } = useAdminMembers();
 
 const memberSearch = ref('');
@@ -135,7 +135,7 @@ const paginatedMembers = computed(() => {
 });
 
 const canCreate = computed(() => checkCanCreate(currentUser));
-const canImportSync = computed(() => checkCanImportSync(currentUser));
+const isStrictSuperAdmin = computed(() => checkCanUseSuperadminTools(currentUser));
 
 const canManage = (m: Member) => {
   return checkCanManage(m, currentUser);
@@ -291,6 +291,7 @@ const confirmSendCardEmail = async () => {
           </button>
 
           <button
+            v-if="isStrictSuperAdmin"
             @click="exportExcelModalOpen = true"
             type="button"
             class="gh-btn h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
@@ -301,7 +302,7 @@ const confirmSendCardEmail = async () => {
           </button>
 
           <button
-            v-if="canImportSync"
+            v-if="isStrictSuperAdmin"
             @click="importExcelModalOpen = true"
             type="button"
             class="gh-btn-blue h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
@@ -312,7 +313,7 @@ const confirmSendCardEmail = async () => {
           </button>
 
           <button
-            v-if="canImportSync"
+            v-if="isStrictSuperAdmin"
             @click="bulkBioModalOpen = true"
             type="button"
             class="gh-btn h-8 px-3 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
@@ -1062,23 +1063,26 @@ const confirmSendCardEmail = async () => {
       @updated="handleMemberUpdated"
     />
 
-    <!-- Modal: Export Database Members to Excel -->
+    <!-- Modal: Export Database Members to Excel (Superadmin Only) -->
     <ModalMemberExcelExport
+      v-if="isStrictSuperAdmin"
       :is-open="exportExcelModalOpen"
       :all-members="props.members"
       :filtered-members="filteredMembers"
       @close="exportExcelModalOpen = false"
     />
 
-    <!-- Modal: Import & Sync Excel to Database Members -->
+    <!-- Modal: Import & Sync Excel to Database Members (Superadmin Only) -->
     <ModalMemberExcelImport
+      v-if="isStrictSuperAdmin"
       :is-open="importExcelModalOpen"
       @close="importExcelModalOpen = false"
       @synced="handleMemberUpdated"
     />
 
-    <!-- Modal: Bulk Upload Foto Biometrik -->
+    <!-- Modal: Bulk Upload Foto Biometrik (Superadmin Only) -->
     <ModalBulkBiometricUpload
+      v-if="isStrictSuperAdmin"
       :is-open="bulkBioModalOpen"
       @close="bulkBioModalOpen = false"
       @uploaded="handleMemberUpdated"

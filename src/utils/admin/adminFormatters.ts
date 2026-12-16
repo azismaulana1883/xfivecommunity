@@ -32,14 +32,28 @@ export const formatDateTime = (dateStr?: string | null): string => {
 export const formatBirthDate = (dob?: string): string => {
   if (!dob || dob === '-') return '-';
   const str = dob.trim();
-  const isoMatch = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+
+  // Format YYYY-MM-DD / YYYY/MM/DD / ISO timestamp -> "23 Maret"
+  const isoMatch = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T\s].*)?$/);
   if (isoMatch) {
     const day = parseInt(isoMatch[3], 10);
     const monthIdx = parseInt(isoMatch[2], 10) - 1;
-    if (monthIdx >= 0 && monthIdx <= 11) {
+    if (day >= 1 && day <= 31 && monthIdx >= 0 && monthIdx <= 11) {
       return `${day} ${monthNames[monthIdx]}`;
     }
   }
+
+  // Format DD-MM-YYYY / DD/MM/YYYY -> "23 Maret"
+  const dmyMatch = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+  if (dmyMatch) {
+    const day = parseInt(dmyMatch[1], 10);
+    const monthIdx = parseInt(dmyMatch[2], 10) - 1;
+    if (day >= 1 && day <= 31 && monthIdx >= 0 && monthIdx <= 11) {
+      return `${day} ${monthNames[monthIdx]}`;
+    }
+  }
+
+  // Format teks tanpa tahun seperti "10 May" / "14 Januari" dibiarkan apa adanya
   return str;
 };
 

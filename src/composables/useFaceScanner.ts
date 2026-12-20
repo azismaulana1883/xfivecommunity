@@ -18,22 +18,22 @@ import {
   computeVisibleRegion,
   createFaceSession,
   describeCameraError,
-  evaluateFace,
   instructionFor,
   resetFaceSession,
   shouldHoldMessage,
   stepFaceSession,
 } from './faceValidation'
 import type { FaceMetrics, FaceScanState } from './faceValidation'
-import {
-  LIVENESS_CONFIG,
-  createLivenessSession,
-  extractLivenessSignals,
-  livenessInstructionFor,
-  resetLivenessSession,
-  stepLivenessSession,
-} from './faceLiveness'
-import type { LivenessProof, LivenessStepState } from './faceLiveness'
+
+/** Metadata bukti bahwa foto diambil otomatis saat wajah pas di tengah frame. */
+export interface FrameScanProof {
+  frameVerified: true
+  centerX: number
+  centerY: number
+  heightRatio: number
+  stableMs: number
+  capturedAt: string
+}
 
 /** Same-origin asset locations. Both are emitted by the production build. */
 const MODEL_ASSET_PATH = '/models/face_landmarker.task'
@@ -52,8 +52,8 @@ const debugLog = (...args: unknown[]) => {
 const isMobileDevice = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
 
 export interface UseFaceScannerOptions {
-  /** Called exactly once per session with the captured WebP data URI and verified liveness proof. */
-  onCapture: (dataUri: string, proof: LivenessProof | null) => void
+  /** Called exactly once per session with the captured WebP data URI and centered frame metadata. */
+  onCapture: (dataUri: string, proof: FrameScanProof) => void
 }
 
 export const useFaceScanner = (options: UseFaceScannerOptions) => {
@@ -71,13 +71,6 @@ export const useFaceScanner = (options: UseFaceScannerOptions) => {
   const faceCount = ref(0)
   const movementScore = ref(0)
   const metrics = shallowRef<FaceMetrics | null>(null)
-  const livenessStep = ref<LivenessStepState>('BLINK')
-  const livenessBlinkCount = ref(0)
-  const livenessTitle = ref('')
-  const livenessSubtitle = ref('')
-  const livenessProgressText = ref('')
-  const livenessRemainingSec = ref(Math.ceil(LIVENESS_CONFIG.timeoutMs / 1000))
-  const livenessProof = ref<LivenessProof | null>(null)
 
   // --- Non-reactive runtime ----------------------------------------------
   let landmarker: FaceLandmarker | null = null
@@ -90,7 +83,6 @@ export const useFaceScanner = (options: UseFaceScannerOptions) => {
   let lastVideoTime = -1
   /** All face-ready bookkeeping, including the capture lock. */
   const session = createFaceSession()
-  const liveness = createLivenessSession()
   let displayChangedAt = 0
   /** Bumped on every start/stop so stale async work can detect it lost. */
   let sessionId = 0
@@ -132,7 +124,7 @@ export const useFaceScanner = (options: UseFaceScannerOptions) => {
           minFaceDetectionConfidence: cfg.minFaceDetectionConfidence,
           minFacePresenceConfidence: cfg.minFacePresenceConfidence,
           minTrackingConfidence: cfg.minTrackingConfidence,
-          outputFaceBlendshapes: true,
+          outputFaceBlendshapes: false,
           outputFacialTransformationMatrixes: false,
         })
 
@@ -173,7 +165,7 @@ export const useFaceScanner = (options: UseFaceScannerOptions) => {
         minFaceDetectionConfidence: cfg.minFaceDetectionConfidence,
         minFacePresenceConfidence: cfg.minFacePresenceConfidence,
         minTrackingConfidence: cfg.minTrackingConfidence,
-        outputFaceBlendshapes: true,
+        outputFaceBlendshapes: false,
         outputFacialTransformationMatrixes: false,
       })
       debugLog('Switched successfully to CPU detector')
@@ -281,25 +273,8 @@ export const useFaceScanner = (options: UseFaceScannerOptions) => {
 
   // --- Detection loop ---------------------------------------------------
 
-  const syncLivenessUi = (now: number) => {
-    const info = livenessInstructionFor(liveness)
-    livenessStep.value = liveness.step
-    livenessBlinkCount.value = liveness.blinkCount
-    livenessTitle.value = info.title
-    livenessSubtitle.value = info.subtitle
-    livenessProgressText.value = info.progressText
-    livenessProof.value = liveness.proof
-    if (liveness.startedAt !== null) {
-      const remMs = Math.max(0, LIVENESS_CONFIG.timeoutMs - (now - liveness.startedAt))
-      livenessRemainingSec.value = Math.ceil(remMs / 1000)
-    } else {
-      livenessRemainingSec.value = Math.ceil(LIVENESS_CONFIG.timeoutMs / 1000)
-    }
-  }
-
   const resetValidation = () => {
     resetFaceSession(session)
-    resetLivenessSession(liveness)
     stableMs.value = 0
     countdownValue.value = 0
     faceCount.value = 0
@@ -308,7 +283,6 @@ export const useFaceScanner = (options: UseFaceScannerOptions) => {
     lastVideoTime = -1
     lastInferenceAt = 0
     isProcessing = false
-    syncLivenessUi(performance.now())
   }
 
   const stopLoop = () => {
@@ -364,16 +338,21 @@ export const useFaceScanner = (options: UseFaceScannerOptions) => {
       byteSize = Math.ceil(newLen * 0.75)
     }
 
-    if (liveness.step !== 'PASSED' || !liveness.proof) {
-      fail('Verifikasi keaktifan wajah (Liveness) belum selesai. Silakan ulangi scan wajah.')
-      return
+    const currentMetrics = metrics.value
+    const frameProof: FrameScanProof = {
+      frameVerified: true,
+      centerX: Number((currentMetrics?.centerX ?? 0.5).toFixed(4)),
+      centerY: Number((currentMetrics?.centerY ?? 0.5).toFixed(4)),
+      heightRatio: Number((currentMetrics?.heightRatio ?? 0.45).toFixed(4)),
+      stableMs: Math.round(session.stableMs || cfg.stableDurationMs),
+      capturedAt: new Date().toISOString(),
     }
 
     stopStreamTracks()
     countdownValue.value = 0
     setState('PREVIEW', performance.now())
     debugLog('captured (webp)', `${canvas.width}x${canvas.height}`, `${Math.round(byteSize / 1024)} KB`)
-    options.onCapture(dataUri, liveness.proof)
+    options.onCapture(dataUri, frameProof)
   }
 
   let consecutiveErrors = 0
@@ -423,59 +402,6 @@ export const useFaceScanner = (options: UseFaceScannerOptions) => {
         nextMetrics = computeFaceMetrics(onlyFace, video.videoWidth, video.videoHeight, region)
       }
       metrics.value = nextMetrics
-
-      // Active Liveness Phase: wajib diselesaikan sebelum STABILIZING/COUNTDOWN berjalan
-      if (liveness.step !== 'PASSED') {
-        const frameFlags = onlyFace && nextMetrics ? evaluateFace(nextMetrics, session.flags, cfg) : null
-        const framingValidForChallenge =
-          !!onlyFace &&
-          !!nextMetrics &&
-          !!frameFlags &&
-          !frameFlags.tooFar &&
-          !frameFlags.tooClose &&
-          !frameFlags.offCenter
-
-        if (framingValidForChallenge && onlyFace && nextMetrics) {
-          const blendCats = (result as any)?.faceBlendshapes?.[0]?.categories
-          const signals = extractLivenessSignals(onlyFace, nextMetrics.yawDeg, blendCats)
-          const lState = stepLivenessSession(liveness, signals, now)
-          syncLivenessUi(now)
-
-          if (lState === 'TIMEOUT') {
-            stopLoop()
-            fail('Waktu verifikasi keaktifan wajah habis (25 detik). Gunakan wajah asli secara langsung di depan kamera dan coba lagi.')
-            return
-          }
-        } else {
-          if (liveness.startedAt !== null && now - liveness.startedAt > LIVENESS_CONFIG.timeoutMs) {
-            liveness.step = 'TIMEOUT'
-            syncLivenessUi(now)
-            stopLoop()
-            fail('Waktu verifikasi keaktifan wajah habis (25 detik). Pastikan wajah terlihat jelas di kamera, lalu coba lagi.')
-            return
-          }
-          syncLivenessUi(now)
-        }
-
-        // Selama liveness belum lulus, hanya update framing guidance tanpa menjalankan countdown capture
-        if (liveness.step !== 'PASSED') {
-          const preStep = stepFaceSession(
-            session,
-            { now, faceCount: faces.length, metrics: nextMetrics },
-            cfg,
-          )
-          // Paksa reset stability timer dan countdown agar capture tidak mungkin terpicu
-          session.stableSince = null
-          session.stableMs = 0
-          session.countdownEndsAt = 0
-          session.countdownValue = 0
-          stableMs.value = 0
-          countdownValue.value = 0
-          movementScore.value = session.movementScore
-          setState(preStep.state === 'READY' || preStep.state === 'COUNTDOWN' ? 'STABILIZING' : preStep.state, now)
-          return
-        }
-      }
 
       // The whole "is this face ready?" decision lives in one pure function.
       const step = stepFaceSession(
@@ -649,30 +575,7 @@ export const useFaceScanner = (options: UseFaceScannerOptions) => {
     faceCount,
     movementScore,
     metrics,
-    livenessStep,
-    livenessBlinkCount,
-    livenessTitle,
-    livenessSubtitle,
-    livenessProgressText,
-    livenessRemainingSec,
-    livenessProof,
-    instruction: computed(() => {
-      const base = instructionFor(displayState.value)
-      if (
-        livenessStep.value !== 'PASSED' &&
-        (displayState.value === 'STABILIZING' ||
-          displayState.value === 'MOVING' ||
-          displayState.value === 'NOT_FACING_CAMERA' ||
-          displayState.value === 'READY' ||
-          displayState.value === 'CAMERA_READY')
-      ) {
-        return {
-          text: livenessTitle.value || '👁️ Kedipkan mata 2 kali di depan kamera',
-          tone: 'warn' as const,
-        }
-      }
-      return base
-    }),
+    instruction: computed(() => instructionFor(displayState.value)),
     config: cfg,
     // actions
     preload,

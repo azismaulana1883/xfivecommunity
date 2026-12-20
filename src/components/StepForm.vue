@@ -739,7 +739,6 @@ const submitForm = async () => {
       face_image_path: props.biometricData?.faceImageUrl,
       biometricId: props.biometricData?.biometricId,
       biometricToken: props.biometricData?.biometricToken,
-      biometricLiveness: props.biometricData?.livenessProof,
       avatar_image_path: avatarDataUri.value,
       avatar: avatarDataUri.value,
       avatarUrl: avatarDataUri.value,

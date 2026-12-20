@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, nextTick, ref, watch } from 'vue';
 import axios from 'axios';
-import { useFaceScanner } from '../composables/useFaceScanner';
+import { useFaceScanner, type FrameScanProof } from '../composables/useFaceScanner';
 
 const emit = defineEmits(['next']);
 const error = ref('');
@@ -43,15 +43,16 @@ const tempSuccessData = ref<any>(null);
 
 // Photo taken by the scanner, awaiting "Gunakan Foto" / "Foto Ulang".
 const capturedImage = ref<string | null>(null);
-const capturedLivenessProof = ref<any>(null);
+const capturedFrameProof = ref<FrameScanProof | null>(null);
 
-// --- FACE SCANNER (MediaPipe Face Landmarker + Active Liveness) ---
-// Tidak ada capture manual: foto hanya diambil otomatis setelah tantangan
-// liveness acak (kedip 2x + gerak/ekspresi acak) + validasi stabilitas lulus.
+// --- FACE SCANNER (MediaPipe Face Landmarker - Auto Center Framing) ---
+// Tidak ada capture manual: foto hanya diambil otomatis setelah wajah pas
+// di tengah frame oval (satu wajah, jarak & posisi tengah sesuai, menghadap
+// lurus kamera, stabil selama window countdown selesai).
 const scanner = useFaceScanner({
   onCapture: (dataUri, proof) => {
     capturedImage.value = dataUri;
-    capturedLivenessProof.value = proof;
+    capturedFrameProof.value = proof;
   }
 });
 
@@ -64,11 +65,6 @@ const {
   faceCount,
   movementScore,
   metrics,
-  livenessStep,
-  livenessTitle,
-  livenessSubtitle,
-  livenessProgressText,
-  livenessRemainingSec,
   config: scanConfig
 } = scanner;
 
@@ -106,10 +102,10 @@ watch(scanState, (value) => {
 });
 
 // --- BACKEND CALL ---
-const requestBackendToken = async (method: 'fingerprint' | 'face', proof: any) => {
+const requestBackendToken = async (method: 'fingerprint' | 'face', frameProof: FrameScanProof) => {
     const resp = await axios.post('/.netlify/functions/verify-biometric', {
         method: method,
-        livenessProof: proof
+        frameProof
     });
     return resp.data;
 };
@@ -178,31 +174,31 @@ const closeCamera = () => {
     capturedImage.value = null;
 };
 
-// "Foto Ulang" — resets capture lock, liveness challenge, stability timer and countdown.
+// "Foto Ulang" — resets capture lock, state, stability timer and countdown.
 const retakePhoto = async () => {
     capturedImage.value = null;
-    capturedLivenessProof.value = null;
+    capturedFrameProof.value = null;
     await scanner.retake();
 };
 
-// "Gunakan Foto" — hands the photo + liveness proof to the upload flow.
+// "Gunakan Foto" — hands the photo + frame verification proof to the upload flow.
 const usePhoto = () => {
     const image = capturedImage.value;
-    const proof = capturedLivenessProof.value;
+    const proof = capturedFrameProof.value;
     if (!image || !proof) return;
     scanner.close();
     isCameraOpen.value = false;
     capturedImage.value = null;
-    capturedLivenessProof.value = null;
+    capturedFrameProof.value = null;
     startTerminalSequence(image, proof);
 };
 
-const startTerminalSequence = async (faceImage: string, livenessProofData: any) => {
+const startTerminalSequence = async (faceImage: string, frameProofData: FrameScanProof) => {
     isTerminalOpen.value = true;
     terminalLogs.value = [];
 
     terminalLogs.value.push('> SYSTEM_INIT: BIOMETRIC_MODULE...');
-    terminalLogs.value.push('> VERIFYING_ACTIVE_LIVENESS...');
+    terminalLogs.value.push('> VALIDATING_FRAME_ALIGNMENT...');
     terminalLogs.value.push('> UPLOADING_ENCRYPTED_DATA...');
 
     try {
@@ -211,7 +207,7 @@ const startTerminalSequence = async (faceImage: string, livenessProofData: any) 
         if (!uploadResp.success) throw new Error('Upload Failed');
         terminalLogs.value.push('> UPLOAD_COMPLETE.');
 
-        const data = await requestBackendToken('face', livenessProofData);
+        const data = await requestBackendToken('face', frameProofData);
 
         if (data.verified) {
             terminalLogs.value.push('> IDENTITY_CONFIRMED.');
@@ -220,7 +216,6 @@ const startTerminalSequence = async (faceImage: string, livenessProofData: any) 
             tempSuccessData.value = {
                 biometricId: data.credentialId,
                 biometricToken: data.token,
-                livenessProof: livenessProofData,
                 verifiedAt: new Date().toISOString(),
                 faceImageUrl: uploadResp.imageUrl,
                 // Temporary blob key; submit-registration re-keys it to the
@@ -432,41 +427,17 @@ onMounted(() => {
             </template>
         </div>
 
-        <!-- Active Liveness Challenge Card -->
-        <div
-            v-if="!capturedImage"
-            class="w-full max-w-sm mt-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors duration-300"
-            :class="livenessStep === 'PASSED'
-                ? 'border-emerald-500/50 bg-emerald-950/40'
-                : 'border-cyan-500/40 bg-[#0b1324]/95'"
-        >
-            <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
-                <span class="font-bold uppercase tracking-wider" :class="livenessStep === 'PASSED' ? 'text-emerald-300' : 'text-cyan-300'">
-                    {{ livenessProgressText || 'Tahap 1/2 • Liveness' }}
-                </span>
-                <span v-if="livenessStep !== 'PASSED'" class="px-2 py-0.5 rounded bg-black/60 border border-white/10 text-amber-300">
-                    ⏱️ {{ livenessRemainingSec }}d
-                </span>
-            </div>
-            <div class="mt-1 text-xs sm:text-sm font-bold text-white">
-                {{ livenessTitle }}
-            </div>
-            <p class="mt-0.5 text-[11px] text-gray-300 leading-snug">
-                {{ livenessSubtitle }}
-            </p>
-        </div>
-
         <!-- ONE real-time guidance instruction at a time -->
         <div
             v-if="!capturedImage"
-            class="w-full max-w-sm mt-2 border rounded-lg px-4 py-2.5 text-xs sm:text-sm font-semibold transition-colors duration-300"
+            class="w-full max-w-sm mt-3 border rounded-lg px-4 py-3 text-sm font-semibold transition-colors duration-300"
             :class="toneClasses[instruction.tone]"
             aria-live="polite"
         >
             {{ instruction.text }}
         </div>
-        <p v-if="!capturedImage" class="mt-2 text-gray-400 text-[11px] max-w-sm text-center">
-            Foto hanya diambil otomatis setelah tantangan kedip mata &amp; gerakan wajah langsung di kamera selesai.
+        <p v-if="!capturedImage" class="mt-2 text-gray-400 text-xs max-w-sm text-center">
+            Foto diambil otomatis saat wajah sudah pas di tengah frame oval.
         </p>
 
         <!-- PREVIEW ACTIONS -->

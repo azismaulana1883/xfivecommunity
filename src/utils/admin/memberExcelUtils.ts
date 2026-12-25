@@ -58,7 +58,7 @@ export const MEMBER_FIELD_DEFINITIONS: MemberFieldDefinition[] = [
   {
     key: 'email',
     label: 'Email Member (email)',
-    aliases: ['email', 'e-mail', 'alamat email', 'mail'],
+    aliases: ['email', 'email member', 'e-mail', 'alamat email', 'mail'],
     exportable: true,
     importable: true,
     defaultExport: true,
@@ -67,7 +67,7 @@ export const MEMBER_FIELD_DEFINITIONS: MemberFieldDefinition[] = [
   {
     key: 'whatsapp',
     label: 'Nomor WhatsApp (whatsapp)',
-    aliases: ['nomor wa', 'no wa', 'whatsapp', 'wa', 'no hp', 'hp', 'telepon', 'no telp'],
+    aliases: ['nomor wa', 'nomor whatsapp', 'no wa', 'whatsapp', 'wa', 'no hp', 'hp', 'telepon', 'no telp'],
     exportable: true,
     importable: true,
     defaultExport: true,

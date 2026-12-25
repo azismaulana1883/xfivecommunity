@@ -37,8 +37,10 @@ const parseError = ref('');
 const fileName = ref('');
 const parsedExcel = ref<ParsedMemberExcelResult | null>(null);
 const headerMapping = ref<Record<string, string>>({});
+const checkedUpdateColumns = ref<Record<string, boolean>>({});
 const autoSkipRed = ref(true);
 const preserveExistingNonEmpty = ref(true);
+const onlyUpdateExisting = ref(false);
 
 const previewFilter = ref<'all' | 'INSERT' | 'UPDATE' | 'CANDIDATE_MATCH' | 'SKIP'>('all');
 const previewSummary = ref<any>(null);
@@ -52,8 +54,10 @@ const resetAll = () => {
   fileName.value = '';
   parsedExcel.value = null;
   headerMapping.value = {};
+  checkedUpdateColumns.value = {};
   autoSkipRed.value = true;
   preserveExistingNonEmpty.value = true;
+  onlyUpdateExisting.value = false;
   previewFilter.value = 'all';
   previewSummary.value = null;
   previewItems.value = [];
@@ -79,6 +83,13 @@ const processExcelFile = async (file: File) => {
     parsedExcel.value = res;
     fileName.value = file.name;
     headerMapping.value = autoDetectImportMapping(res.headers);
+    const initialChecked: Record<string, boolean> = {};
+    for (const dbKey of Object.values(headerMapping.value)) {
+      if (dbKey && dbKey !== 'member_code') {
+        initialChecked[dbKey] = true;
+      }
+    }
+    checkedUpdateColumns.value = initialChecked;
     step.value = 2;
   } catch (err: any) {
     console.error('Parse Excel error:', err);
@@ -103,6 +114,38 @@ const handleDrop = async (e: DragEvent) => {
 const mappedTargetsCount = computed(
   () => Object.values(headerMapping.value).filter((v) => Boolean(v)).length
 );
+
+const selectedUpdateColumns = computed(() => {
+  const unique = new Set<string>();
+  for (const dbKey of Object.values(headerMapping.value)) {
+    if (dbKey && dbKey !== 'member_code' && checkedUpdateColumns.value[dbKey]) {
+      unique.add(dbKey);
+    }
+  }
+  return Array.from(unique);
+});
+
+const onMappingChange = (hdr: string) => {
+  const target = headerMapping.value[hdr];
+  if (target && target !== 'member_code' && checkedUpdateColumns.value[target] === undefined) {
+    checkedUpdateColumns.value = { ...checkedUpdateColumns.value, [target]: true };
+  }
+};
+
+const applyUpdatePreset = (preset: 'email_wa' | 'all' | 'none') => {
+  const next: Record<string, boolean> = {};
+  const mappedKeys = Object.values(headerMapping.value).filter((k) => Boolean(k) && k !== 'member_code');
+  for (const k of mappedKeys) {
+    if (preset === 'all') next[k] = true;
+    else if (preset === 'email_wa') next[k] = k === 'email' || k === 'whatsapp';
+    else next[k] = false;
+  }
+  checkedUpdateColumns.value = next;
+  if (preset === 'email_wa') {
+    onlyUpdateExisting.value = true;
+    preserveExistingNonEmpty.value = true;
+  }
+};
 
 const buildSyncRowsPayload = (includeResolutions = false) => {
   if (!parsedExcel.value) return [];
@@ -138,12 +181,18 @@ const runDryRunPreview = async () => {
     toast.warning('Map minimal 1 kolom Excel ke kolom DB members terlebih dahulu.', 'Mapping Kosong');
     return;
   }
+  if (selectedUpdateColumns.value.length === 0) {
+    toast.warning('Centang minimal 1 kolom yang ingin di-update (selain member_code sebagai kunci WHERE).', 'Checklist Kosong');
+    return;
+  }
 
   isLoadingPreview.value = true;
   try {
     const res = await adminApi.post('/api/v1/admin/members/import-sync', {
       dryRun: true,
       preserveExistingNonEmpty: preserveExistingNonEmpty.value,
+      onlyUpdateExisting: onlyUpdateExisting.value,
+      allowedColumns: selectedUpdateColumns.value,
       rows: buildSyncRowsPayload(false),
     });
 
@@ -172,7 +221,7 @@ const filteredPreviewItems = computed(() => {
   if (previewFilter.value === 'all') return previewItems.value;
   if (previewFilter.value === 'SKIP') {
     return previewItems.value.filter((i) =>
-      ['SKIP_RED', 'SKIP_MANUAL', 'SKIP_INVALID'].includes(i.action)
+      ['SKIP_RED', 'SKIP_MANUAL', 'SKIP_INVALID', 'SKIP_NO_MATCH'].includes(i.action)
     );
   }
   return previewItems.value.filter((i) => i.action === previewFilter.value);
@@ -192,6 +241,8 @@ const executeRealSync = async () => {
     const res = await adminApi.post('/api/v1/admin/members/import-sync', {
       dryRun: false,
       preserveExistingNonEmpty: preserveExistingNonEmpty.value,
+      onlyUpdateExisting: onlyUpdateExisting.value,
+      allowedColumns: selectedUpdateColumns.value,
       rows: buildSyncRowsPayload(true),
     });
 
@@ -315,28 +366,66 @@ const executeRealSync = async () => {
               </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <label class="gh-card p-2.5 flex items-start gap-2 cursor-pointer">
                 <input type="checkbox" v-model="autoSkipRed" class="mt-0.5 accent-[#3fb950]" />
                 <div>
                   <div class="font-medium text-[#e6edf3]">Auto-Skip Baris Warna Merah</div>
-                  <div class="text-[11px] text-[#8b949e]">Baris merah / oranye penanda tidak di-update &amp; tidak di-insert.</div>
+                  <div class="text-[11px] text-[#8b949e]">Baris merah / oranye tidak di-update &amp; tidak di-insert.</div>
                 </div>
               </label>
 
               <label class="gh-card p-2.5 flex items-start gap-2 cursor-pointer">
                 <input type="checkbox" v-model="preserveExistingNonEmpty" class="mt-0.5 accent-[#3fb950]" />
                 <div>
-                  <div class="font-medium text-[#e6edf3]">Lindungi Nilai DB Existing</div>
-                  <div class="text-[11px] text-[#8b949e]">Cell Excel kosong tidak menimpa data yang sudah terisi di DB.</div>
+                  <div class="font-medium text-[#e6edf3]">Jangan Timpa Data Terisi</div>
+                  <div class="text-[11px] text-[#8b949e]">Hanya isi kolom DB yang masih kosong / <code>-</code>.</div>
                 </div>
               </label>
+
+              <label class="gh-card p-2.5 flex items-start gap-2 cursor-pointer">
+                <input type="checkbox" v-model="onlyUpdateExisting" class="mt-0.5 accent-[#58a6ff]" />
+                <div>
+                  <div class="font-medium text-[#e6edf3]">Hanya Update Existing</div>
+                  <div class="text-[11px] text-[#8b949e]">Jangan <code>INSERT</code> member baru jika tidak ketemu.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="gh-card p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="text-[11px] text-[#8b949e]">
+                Centang kolom yang boleh di-update. <code>member_code</code> selalu dipakai sebagai kunci <code>WHERE</code>.
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  @click="applyUpdatePreset('email_wa')"
+                  class="gh-btn h-7 px-2.5 text-[11px] text-[#3fb950] border-[#2ea043]/40 hover:bg-[#238636]/20 cursor-pointer"
+                >
+                  Hanya Email &amp; WA
+                </button>
+                <button
+                  type="button"
+                  @click="applyUpdatePreset('all')"
+                  class="gh-btn h-7 px-2.5 text-[11px] cursor-pointer"
+                >
+                  Centang Semua
+                </button>
+                <button
+                  type="button"
+                  @click="applyUpdatePreset('none')"
+                  class="gh-btn h-7 px-2.5 text-[11px] cursor-pointer"
+                >
+                  Kosongkan
+                </button>
+              </div>
             </div>
 
             <div class="gh-box overflow-hidden">
               <table class="w-full text-left text-xs border-collapse">
                 <thead class="bg-[#161b22] text-[#8b949e] border-b border-[#30363d]">
                   <tr>
+                    <th class="py-2 px-3 text-center whitespace-nowrap w-24">Update?</th>
                     <th class="py-2 px-3">Header Kolom Excel</th>
                     <th class="py-2 px-3">Contoh Data Baris Pertama</th>
                     <th class="py-2 px-3">Target Kolom Database `members`</th>
@@ -344,12 +433,33 @@ const executeRealSync = async () => {
                 </thead>
                 <tbody class="divide-y divide-[#21262d]">
                   <tr v-for="hdr in parsedExcel.headers" :key="hdr" class="hover:bg-[#161b22]/70">
+                    <td class="py-2 px-3 text-center whitespace-nowrap">
+                      <span
+                        v-if="headerMapping[hdr] === 'member_code'"
+                        class="inline-flex px-2 py-0.5 rounded bg-[#2f81f7]/10 border border-[#2f81f7]/35 text-[#58a6ff] font-mono text-[10px]"
+                        title="Dipakai sebagai kunci pencocokan WHERE, tidak menimpa kode DB"
+                      >
+                        WHERE
+                      </span>
+                      <input
+                        v-else-if="headerMapping[hdr]"
+                        type="checkbox"
+                        v-model="checkedUpdateColumns[headerMapping[hdr]]"
+                        class="w-4 h-4 accent-[#3fb950] cursor-pointer align-middle"
+                        :title="`Izinkan update kolom ${headerMapping[hdr]}`"
+                      />
+                      <span v-else class="text-[#6e7681]">-</span>
+                    </td>
                     <td class="py-2 px-3 font-medium text-[#e6edf3] whitespace-nowrap">{{ hdr }}</td>
-                    <td class="py-2 px-3 text-[#8b949e] max-w-[220px] truncate font-mono text-[11px]">
+                    <td class="py-2 px-3 text-[#8b949e] max-w-[200px] truncate font-mono text-[11px]">
                       {{ parsedExcel.sampleRow[hdr] || '-' }}
                     </td>
                     <td class="py-2 px-3">
-                      <select v-model="headerMapping[hdr]" class="gh-input w-full h-8 px-2.5 text-xs">
+                      <select
+                        v-model="headerMapping[hdr]"
+                        @change="onMappingChange(hdr)"
+                        class="gh-input w-full h-8 px-2.5 text-xs"
+                      >
                         <option value="">-- Abaikan (Tidak Di-import) --</option>
                         <option
                           v-for="field in IMPORTABLE_MEMBER_FIELDS"
@@ -368,6 +478,28 @@ const executeRealSync = async () => {
 
           <!-- STEP 3: Dry-Run Preview -->
           <div v-else-if="step === 3 && previewSummary" class="space-y-3">
+            <div class="gh-card p-2.5 text-[11px] text-[#8b949e] flex flex-wrap items-center gap-2">
+              <span class="text-[#e6edf3] font-medium">Filter Update Aktif:</span>
+              <span class="px-2 py-0.5 rounded bg-[#2f81f7]/10 border border-[#2f81f7]/30 text-[#58a6ff] font-mono">
+                WHERE: member_code
+              </span>
+              <span class="px-2 py-0.5 rounded bg-[#238636]/15 border border-[#3fb950]/30 text-[#3fb950] font-mono">
+                SET: {{ selectedUpdateColumns.join(', ') }}
+              </span>
+              <span
+                v-if="onlyUpdateExisting"
+                class="px-2 py-0.5 rounded bg-[#d29922]/15 border border-[#d29922]/35 text-[#e3b341] font-mono"
+              >
+                Update-Only (No Insert)
+              </span>
+              <span
+                v-if="preserveExistingNonEmpty"
+                class="px-2 py-0.5 rounded bg-[#238636]/15 border border-[#3fb950]/30 text-[#3fb950] font-mono"
+              >
+                Jangan Timpa DB Terisi
+              </span>
+            </div>
+
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
               <button
                 type="button"
@@ -412,9 +544,9 @@ const executeRealSync = async () => {
                 :class="previewFilter === 'SKIP' && 'border-[#f85149]'"
               >
                 <div class="text-base font-bold text-[#ff7b72] tabular-nums">
-                  {{ (previewSummary.skippedRed || 0) + (previewSummary.skippedInvalid || 0) }}
+                  {{ (previewSummary.skippedRed || 0) + (previewSummary.skippedInvalid || 0) + (previewSummary.skippedNoMatch || 0) }}
                 </div>
-                <div class="text-[10px] text-[#ff7b72]">Skip Merah / Invalid</div>
+                <div class="text-[10px] text-[#ff7b72]">Skip</div>
               </button>
             </div>
 
@@ -485,7 +617,10 @@ const executeRealSync = async () => {
         <!-- Footer -->
         <div class="px-4 sm:px-5 py-3 border-t border-[#30363d] bg-[#161b22] flex flex-col-reverse sm:flex-row items-center justify-between gap-2 shrink-0">
           <div class="text-[11px] text-[#8b949e]">
-            <span v-if="step === 2">Kolom termapping: <strong class="text-[#58a6ff]">{{ mappedTargetsCount }}</strong></span>
+            <span v-if="step === 2">
+              Termapping: <strong class="text-[#58a6ff]">{{ mappedTargetsCount }}</strong> ·
+              Diceklis update: <strong class="text-[#3fb950]">{{ selectedUpdateColumns.length }}</strong>
+            </span>
             <span v-else-if="step === 3">
               Siap dijalankan: <strong class="text-[#3fb950]">{{ previewSummary?.inserted || 0 }} Insert</strong> +
               <strong class="text-[#58a6ff]">{{ previewSummary?.updated || 0 }} Update</strong>
@@ -514,7 +649,7 @@ const executeRealSync = async () => {
               v-if="step === 2"
               type="button"
               @click="runDryRunPreview"
-              :disabled="isLoadingPreview || mappedTargetsCount === 0"
+              :disabled="isLoadingPreview || mappedTargetsCount === 0 || selectedUpdateColumns.length === 0"
               class="gh-btn-primary flex-1 sm:flex-none h-8 px-4 text-xs inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw v-if="isLoadingPreview" class="w-3.5 h-3.5 animate-spin" />

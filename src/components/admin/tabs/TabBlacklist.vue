@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import {
   UserX,
   Plus,
   RefreshCw,
   Trash2,
   AlertTriangle,
-  Users
+  Users,
+  ShieldBan,
+  Clock
 } from 'lucide-vue-next';
 import SearchableSelect from '../../SearchableSelect.vue';
 import { type BlacklistRecord } from '../../../composables/admin/useAdminBlacklist';
 import { useAdminAuth } from '../../../composables/admin/useAdminAuth';
 import { getTesterDisplayName, normalizeTesterToCode } from '../../../data/testers';
+import { computeBanCountdown, type BanCountdownState } from '../../../utils/admin/blacklistTimer';
 
 const props = defineProps<{
   blacklistList: BlacklistRecord[];
@@ -22,9 +25,46 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'saveBlacklist', payload: any): Promise<boolean>;
   (e: 'deleteBlacklist', id: number): Promise<boolean>;
+  (e: 'refreshBlacklist'): void;
 }>();
 
 const { currentUser } = useAdminAuth();
+
+const nowTick = ref(Date.now());
+let countdownInterval: ReturnType<typeof setInterval> | null = null;
+const triggeredExpiredIds = new Set<number>();
+
+const getCountdown = (item: BlacklistRecord): BanCountdownState => {
+  return computeBanCountdown(item, nowTick.value);
+};
+
+onMounted(() => {
+  countdownInterval = setInterval(() => {
+    const currentNow = Date.now();
+    nowTick.value = currentNow;
+
+    let shouldRefresh = false;
+    for (const item of props.blacklistList || []) {
+      if (item.is_blacklist === 'Y') continue;
+      if (triggeredExpiredIds.has(item.id)) continue;
+      const cd = computeBanCountdown(item, currentNow);
+      if (cd.isExpired) {
+        triggeredExpiredIds.add(item.id);
+        shouldRefresh = true;
+      }
+    }
+    if (shouldRefresh) {
+      emit('refreshBlacklist');
+    }
+  }, 1000);
+});
+
+onUnmounted(() => {
+  if (countdownInterval) {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+});
 
 const addBlacklistModalOpen = ref(false);
 const isSavingBlacklist = ref(false);
@@ -33,6 +73,7 @@ const selectedMemberForBlacklist = ref('');
 
 const blacklistCategories = [
   { id: 'Out Community', name: 'Out Community (Keluar Baik-Baik / Mundur)' },
+  { id: 'Out Club', name: 'Out Club (Keluar Club / Sementara)' },
   { id: 'Toxic / Perilaku Buruk', name: 'Toxic / Perilaku Buruk' },
   { id: 'Drama / Keributan', name: 'Drama / Keributan Antar Anggota' },
   { id: 'Pelanggaran Regulasi Komunitas', name: 'Pelanggaran Regulasi Komunitas' },
@@ -58,7 +99,7 @@ const blacklistForm = reactive({
 const onKategoriChange = (val: string | number) => {
   const k = String(val);
   blacklistForm.kategori = k;
-  if (k === 'Out Community') {
+  if (k === 'Out Community' || k === 'Out Club') {
     blacklistForm.is_blacklist = 'N';
     blacklistForm.duration = 3;
   } else if (k === 'Program Ilegal / Cheat' || k === 'Penipuan / Fraud Micash') {
@@ -231,7 +272,7 @@ const confirmDeleteBlacklist = async () => {
               <th class="py-2.5 px-3.5 whitespace-nowrap">Nickname / Nama</th>
               <th class="py-2.5 px-3 whitespace-nowrap">Member Code</th>
               <th class="py-2.5 px-3 whitespace-nowrap">Jenis Sanksi</th>
-              <th class="py-2.5 px-3 whitespace-nowrap">Durasi</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Timer / Durasi</th>
               <th class="py-2.5 px-3 whitespace-nowrap">Tanggal Keluar</th>
               <th class="py-2.5 px-3">Pelanggaran / Alasan</th>
               <th class="py-2.5 px-3.5 text-right whitespace-nowrap">Actions</th>
@@ -282,12 +323,76 @@ const confirmDeleteBlacklist = async () => {
               </td>
 
               <td class="py-2.5 px-3 whitespace-nowrap">
-                <span
-                  class="font-mono text-xs font-medium whitespace-nowrap"
-                  :class="item.is_blacklist === 'Y' || item.duration === 'Permanent' ? 'text-[#ff7b72]' : 'text-[#e3b341]'"
-                >
-                  {{ item.duration }}
-                </span>
+                <!-- Permanent Ban Badge -->
+                <div v-if="getCountdown(item).isPermanent" class="inline-flex flex-col items-start gap-1">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#f85149]/15 border border-[#f85149]/40 text-[#ff7b72]">
+                    <ShieldBan class="w-3.5 h-3.5 shrink-0" />
+                    <span>PERMANEN</span>
+                  </span>
+                  <span class="text-[10px] text-[#8b949e]">Akun member dihapus</span>
+                </div>
+
+                <!-- Expired Processing -->
+                <div v-else-if="getCountdown(item).isExpired" class="inline-flex flex-col items-start gap-1">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#f85149]/15 border border-[#f85149]/40 text-[#ff7b72] animate-pulse">
+                    <RefreshCw class="w-3 h-3 animate-spin" />
+                    <span>Menghapus otomatis...</span>
+                  </span>
+                  <span class="text-[10px] text-[#8b949e]">Timer selesai</span>
+                </div>
+
+                <!-- Live Countdown Tiles -->
+                <div v-else class="w-[188px] space-y-1.5">
+                  <div class="flex items-center gap-1">
+                    <div
+                      class="flex flex-col items-center justify-center rounded-md border px-1.5 py-1 min-w-[36px] bg-[#0d1117]"
+                      :class="getCountdown(item).isUrgent ? 'border-[#f85149]/50 text-[#ff7b72]' : 'border-[#30363d] text-[#e6edf3]'"
+                    >
+                      <span class="font-mono text-xs font-bold leading-none tabular-nums">{{ getCountdown(item).days }}</span>
+                      <span class="text-[8px] font-mono text-[#8b949e] mt-0.5 leading-none">HR</span>
+                    </div>
+                    <span class="text-[11px] font-mono text-[#6e7681]">:</span>
+                    <div
+                      class="flex flex-col items-center justify-center rounded-md border px-1.5 py-1 min-w-[32px] bg-[#0d1117]"
+                      :class="getCountdown(item).isUrgent ? 'border-[#f85149]/50 text-[#ff7b72]' : 'border-[#30363d] text-[#79c0ff]'"
+                    >
+                      <span class="font-mono text-xs font-bold leading-none tabular-nums">{{ getCountdown(item).hours }}</span>
+                      <span class="text-[8px] font-mono text-[#8b949e] mt-0.5 leading-none">JM</span>
+                    </div>
+                    <span class="text-[11px] font-mono text-[#6e7681]">:</span>
+                    <div
+                      class="flex flex-col items-center justify-center rounded-md border px-1.5 py-1 min-w-[32px] bg-[#0d1117]"
+                      :class="getCountdown(item).isUrgent ? 'border-[#f85149]/50 text-[#ff7b72]' : 'border-[#30363d] text-[#e3b341]'"
+                    >
+                      <span class="font-mono text-xs font-bold leading-none tabular-nums">{{ getCountdown(item).minutes }}</span>
+                      <span class="text-[8px] font-mono text-[#8b949e] mt-0.5 leading-none">MN</span>
+                    </div>
+                    <span class="text-[11px] font-mono text-[#6e7681]">:</span>
+                    <div
+                      class="flex flex-col items-center justify-center rounded-md border px-1.5 py-1 min-w-[32px] bg-[#0d1117]"
+                      :class="getCountdown(item).isUrgent ? 'border-[#f85149]/60 text-[#ff7b72] animate-pulse' : 'border-[#d29922]/40 text-[#e3b341]'"
+                    >
+                      <span class="font-mono text-xs font-bold leading-none tabular-nums">{{ getCountdown(item).seconds }}</span>
+                      <span class="text-[8px] font-mono text-[#8b949e] mt-0.5 leading-none">DT</span>
+                    </div>
+                  </div>
+
+                  <div class="w-full h-1.5 rounded-full bg-[#21262d] overflow-hidden">
+                    <div
+                      class="h-full rounded-full transition-all duration-700"
+                      :class="getCountdown(item).isUrgent ? 'bg-gradient-to-r from-[#f85149] to-[#ff7b72]' : 'bg-gradient-to-r from-[#58a6ff] to-[#d29922]'"
+                      :style="{ width: `${getCountdown(item).progressPct}%` }"
+                    />
+                  </div>
+
+                  <div class="flex items-center justify-between text-[10px] font-mono text-[#8b949e]">
+                    <span>{{ item.duration }}</span>
+                    <span class="inline-flex items-center gap-1" :class="getCountdown(item).isUrgent ? 'text-[#ff7b72]' : ''">
+                      <Clock class="w-2.5 h-2.5" />
+                      <span>{{ getCountdown(item).expiresLabel }}</span>
+                    </span>
+                  </div>
+                </div>
               </td>
 
               <td class="py-2.5 px-3 text-[#8b949e] font-mono text-xs whitespace-nowrap">
@@ -352,8 +457,50 @@ const confirmDeleteBlacklist = async () => {
               <div class="font-mono text-[#ff7b72] truncate">{{ item.member_code || '-' }}</div>
             </div>
             <div>
-              <div class="text-[10px] text-[#8b949e]">Durasi / Tanggal</div>
-              <div class="font-mono text-[#e6edf3] truncate">{{ item.duration }} • {{ item.outDate || '-' }}</div>
+              <div class="text-[10px] text-[#8b949e]">Tanggal Keluar</div>
+              <div class="font-mono text-[#e6edf3] truncate">{{ item.outDate || '-' }}</div>
+            </div>
+            <div class="col-span-2 pt-1.5 border-t border-[#30363d]/70">
+              <div class="text-[10px] text-[#8b949e] mb-1.5">Timer / Sisa Masa Ban</div>
+              <div v-if="getCountdown(item).isPermanent" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#f85149]/15 border border-[#f85149]/40 text-[#ff7b72]">
+                <ShieldBan class="w-3.5 h-3.5 shrink-0" />
+                <span>PERMANEN • Akun member dihapus</span>
+              </div>
+              <div v-else-if="getCountdown(item).isExpired" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#f85149]/15 border border-[#f85149]/40 text-[#ff7b72] animate-pulse">
+                <RefreshCw class="w-3 h-3 animate-spin" />
+                <span>Timer selesai • Menghapus otomatis...</span>
+              </div>
+              <div v-else class="space-y-1.5">
+                <div class="grid grid-cols-4 gap-1.5">
+                  <div class="rounded-md border border-[#30363d] bg-[#0d1117] py-1 text-center">
+                    <div class="font-mono text-sm font-bold leading-none tabular-nums" :class="getCountdown(item).isUrgent ? 'text-[#ff7b72]' : 'text-[#e6edf3]'">{{ getCountdown(item).days }}</div>
+                    <div class="text-[8px] font-mono text-[#8b949e] mt-0.5">HARI</div>
+                  </div>
+                  <div class="rounded-md border border-[#30363d] bg-[#0d1117] py-1 text-center">
+                    <div class="font-mono text-sm font-bold leading-none tabular-nums" :class="getCountdown(item).isUrgent ? 'text-[#ff7b72]' : 'text-[#79c0ff]'">{{ getCountdown(item).hours }}</div>
+                    <div class="text-[8px] font-mono text-[#8b949e] mt-0.5">JAM</div>
+                  </div>
+                  <div class="rounded-md border border-[#30363d] bg-[#0d1117] py-1 text-center">
+                    <div class="font-mono text-sm font-bold leading-none tabular-nums" :class="getCountdown(item).isUrgent ? 'text-[#ff7b72]' : 'text-[#e3b341]'">{{ getCountdown(item).minutes }}</div>
+                    <div class="text-[8px] font-mono text-[#8b949e] mt-0.5">MENIT</div>
+                  </div>
+                  <div class="rounded-md border bg-[#0d1117] py-1 text-center" :class="getCountdown(item).isUrgent ? 'border-[#f85149]/60 animate-pulse' : 'border-[#d29922]/40'">
+                    <div class="font-mono text-sm font-bold leading-none tabular-nums" :class="getCountdown(item).isUrgent ? 'text-[#ff7b72]' : 'text-[#e3b341]'">{{ getCountdown(item).seconds }}</div>
+                    <div class="text-[8px] font-mono text-[#8b949e] mt-0.5">DETIK</div>
+                  </div>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-[#21262d] overflow-hidden">
+                  <div
+                    class="h-full rounded-full transition-all duration-700"
+                    :class="getCountdown(item).isUrgent ? 'bg-gradient-to-r from-[#f85149] to-[#ff7b72]' : 'bg-gradient-to-r from-[#58a6ff] to-[#d29922]'"
+                    :style="{ width: `${getCountdown(item).progressPct}%` }"
+                  />
+                </div>
+                <div class="flex items-center justify-between text-[10px] font-mono text-[#8b949e]">
+                  <span>{{ item.duration }} ({{ getCountdown(item).progressPct }}%)</span>
+                  <span>Selesai: {{ getCountdown(item).expiresLabel }}</span>
+                </div>
+              </div>
             </div>
             <div class="col-span-2">
               <div class="text-[10px] text-[#8b949e]">{{ item.kategori || 'Out Community' }}</div>
@@ -505,6 +652,21 @@ const confirmDeleteBlacklist = async () => {
                 placeholder="Tuliskan alasan rinci, bukti nomor rekening jika penipuan, atau keterangan keluar..."
                 class="gh-input w-full p-2.5 text-xs"
               ></textarea>
+            </div>
+
+            <div
+              class="p-3 rounded-md border text-[11px] flex items-start gap-2 leading-relaxed"
+              :class="blacklistForm.is_blacklist === 'Y'
+                ? 'bg-[#f85149]/10 border-[#f85149]/40 text-[#ff7b72]'
+                : 'bg-[#d29922]/10 border-[#d29922]/40 text-[#e3b341]'"
+            >
+              <AlertTriangle class="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span v-if="blacklistForm.is_blacklist === 'Y'">
+                <strong>Blacklist Permanen:</strong> Data pangkal akun di tabel <code>members</code> akan <strong>langsung dihapus</strong> saat disimpan. Catatan tetap tersimpan permanen di daftar Blacklist.
+              </span>
+              <span v-else>
+                <strong>Outlist / Ban Sementara ({{ blacklistForm.duration }} Bulan):</strong> Timer berjalan real-time. Begitu timer habis, akun di tabel <code>members</code> dan baris di <code>blacklist_out</code> akan <strong>otomatis dihapus</strong>.
+              </span>
             </div>
 
             <div v-if="blacklistFormError" class="p-3 rounded-md bg-[#f85149]/10 border border-[#f85149]/40 text-[#ff7b72] text-xs flex items-center gap-2">

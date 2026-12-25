@@ -7,7 +7,6 @@
     <div class="container mx-auto px-4 py-8 relative z-10 space-y-16">
       <HomeHeroSection
         :total-members-count="totalMembersCount"
-        @open-tester="openTesterModal = true"
       />
 
       <HomeStaffCarousel
@@ -24,12 +23,6 @@
       />
     </div>
 
-    <HomeContactModal
-      :show="openTesterModal"
-      :testers="testers"
-      @close="openTesterModal = false"
-    />
-
     <HomeLightboxModal
       :photo="lightboxPhoto"
       @close="lightboxPhoto = null"
@@ -45,24 +38,11 @@ import HomeHeroSection from '../components/home/HomeHeroSection.vue';
 import HomeStaffCarousel from '../components/home/HomeStaffCarousel.vue';
 import HomeSearchCta from '../components/home/HomeSearchCta.vue';
 import HomeMeetupSlider from '../components/home/HomeMeetupSlider.vue';
-import HomeContactModal from '../components/home/HomeContactModal.vue';
 import HomeLightboxModal from '../components/home/HomeLightboxModal.vue';
 
 const { updateSeo } = useSeo();
 
 const totalMembersCount = ref(500);
-
-const testers = [
-  { name: "Dena", link: "https://wa.me/6285463191404", status: "online" },
-  { name: "Zarah", link: "https://wa.me/62842320907", status: "online" },
-  { name: "Wale", link: "https://wa.me/62124112588", status: "offline" },
-  { name: "Iqbal", link: "https://wa.me/628331260740", status: "offline" },
-  { name: "Inxu", link: "https://wa.me/6281213563525", status: "offline" },
-  { name: "Vinsen", link: "https://wa.me/628121521656", status: "offline" },
-  { name: "Tyas", link: "https://wa.me/62895345520016", status: "offline" },
-  { name: "Dewi", link: "https://wa.me/6281431138785", status: "offline" }
-];
-const openTesterModal = ref(false);
 
 const staffList = ref([]);
 const loadingStaff = ref(true);
@@ -76,11 +56,9 @@ async function fetchDewanStaff() {
     const allMembers = result.data || result || [];
     totalMembersCount.value = allMembers.length;
 
-    const staffTitles = ['owner community', 'leader community', 'staff community', 'vice leader community'];
-    const filtered = allMembers.filter(m => {
-      const t = (m.title || '').toLowerCase().trim();
-      return staffTitles.some(st => t.includes(st) || st.includes(t));
-    });
+    const filtered = allMembers.filter(
+      (m) => (m.category || '').trim().toLowerCase() === 'dewan staff'
+    );
 
     filtered.sort((a, b) => {
       const score = (t) => {
@@ -130,13 +108,13 @@ async function fetchGalleryMeetup() {
 }
 
 useAutoSync('members', () => {
-  if (isUnlocked.value) fetchDewanStaff();
+  fetchDewanStaff();
 });
 useAutoSync('staff', () => {
-  if (isUnlocked.value) fetchDewanStaff();
+  fetchDewanStaff();
 });
 useAutoSync('gallery', () => {
-  if (isUnlocked.value) fetchGalleryMeetup();
+  fetchGalleryMeetup();
 });
 
 onMounted(() => {

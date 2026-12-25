@@ -34,18 +34,9 @@
         </p>
 
         <div class="flex flex-wrap justify-center lg:justify-start gap-3 sm:gap-4 pt-2">
-          <button
-            type="button"
-            @click="$emit('open-tester')"
-            class="px-6 sm:px-8 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold uppercase tracking-widest text-xs font-orbitron transition-all shadow-[0_0_25px_rgba(0,255,255,0.4)] flex items-center gap-2 cursor-pointer"
-          >
-            <i class="fab fa-whatsapp text-sm"></i>
-            <span>Hubungi Tester</span>
-          </button>
-
           <RouterLink
             to="/member-list"
-            class="px-6 sm:px-8 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 hover:text-white font-bold uppercase tracking-widest text-xs font-orbitron transition-all flex items-center gap-2"
+            class="px-6 sm:px-8 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold uppercase tracking-widest text-xs font-orbitron transition-all shadow-[0_0_25px_rgba(0,255,255,0.4)] flex items-center gap-2"
           >
             <i class="fas fa-users text-xs"></i>
             <span>Lihat Member</span>
@@ -80,6 +71,4 @@ defineProps({
     default: 500
   }
 });
-
-defineEmits(['open-tester']);
 </script>

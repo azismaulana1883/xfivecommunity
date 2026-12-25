@@ -12,8 +12,11 @@ export interface BlacklistRecord {
   pelanggaran: string;
   outDate: string;
   out_date: string;
+  startedAt?: string | null;
+  expiresAt?: string | null;
   is_blacklist: 'Y' | 'N';
   duration: string;
+  raw_duration?: number | null;
 }
 
 export function useAdminBlacklist() {
@@ -26,6 +29,12 @@ export function useAdminBlacklist() {
       const res = await adminApi.get('/api/v1/blacklist');
       if (res.data?.success && Array.isArray(res.data.data)) {
         blacklistList.value = res.data.data;
+        if (
+          res.data.autoCleaned &&
+          (res.data.autoCleaned.deletedMemberCount > 0 || res.data.autoCleaned.deletedBlacklistCount > 0)
+        ) {
+          notifyDataChanged('members');
+        }
       }
     } catch (err) {
       console.error('Gagal mengambil data blacklist:', err);

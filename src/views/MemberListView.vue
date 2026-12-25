@@ -35,8 +35,6 @@
         </div>
       </div>
 
-      <MemberRecruitmentBanner :testers="testers" />
-
       <MemberFilterToolbar
         :filtered-count="filteredMembers.length"
         :total-count="members.length"
@@ -64,7 +62,6 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { useAutoSync } from '../composables/useDataSync';
-import MemberRecruitmentBanner from '../components/members/list/MemberRecruitmentBanner.vue';
 import MemberFilterToolbar from '../components/members/list/MemberFilterToolbar.vue';
 import MemberGrid from '../components/members/list/MemberGrid.vue';
 import MemberFaqAccordion from '../components/members/list/MemberFaqAccordion.vue';
@@ -81,17 +78,6 @@ const selectedGender = ref('all');
 const domisiliFilter = ref('');
 
 const itemsPerPage = 12;
-
-const testers = [
-  { name: "Dena", link: "https://wa.me/6285463191404", status: "online" },
-  { name: "Zarah", link: "https://wa.me/62842320907", status: "online" },
-  { name: "Wale", link: "https://wa.me/62124112588", status: "offline" },
-  { name: "Iqbal", link: "https://wa.me/628331260740", status: "offline" },
-  { name: "Inxu", link: "https://wa.me/6281213563525", status: "offline" },
-  { name: "Vinsen", link: "https://wa.me/628121521656", status: "offline" },
-  { name: "Tyas", link: "https://wa.me/62895345520016", status: "offline" },
-  { name: "Dewi", link: "https://wa.me/6281431138785", status: "offline" }
-];
 
 async function fetchMembers() {
   loading.value = true;

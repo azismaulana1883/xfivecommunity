@@ -162,19 +162,23 @@ const handleSwitchTab = (tab: AdminTab) => {
 };
 
 const handleSaveBlacklist = async (payload: any) => {
-  const res = await saveBlacklist(payload);
-  if (res.success) {
+  const ok = await saveBlacklist(payload);
+  if (ok) {
     await fetchMembers();
   }
-  return res.success;
+  return Boolean(ok);
 };
 
 const handleDeleteBlacklist = async (id: number) => {
-  const res = await deleteBlacklist(id);
-  if (res.success) {
+  const ok = await deleteBlacklist(id);
+  if (ok) {
     await fetchMembers();
   }
-  return res.success;
+  return Boolean(ok);
+};
+
+const handleRefreshBlacklist = async () => {
+  await Promise.allSettled([fetchBlacklist(), fetchMembers()]);
 };
 
 const applyRouteTab = () => {
@@ -317,6 +321,7 @@ onUnmounted(() => {
           :members="members"
           @save-blacklist="handleSaveBlacklist"
           @delete-blacklist="handleDeleteBlacklist"
+          @refresh-blacklist="handleRefreshBlacklist"
         />
 
         <TabFaq

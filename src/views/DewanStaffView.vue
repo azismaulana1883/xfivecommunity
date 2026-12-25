@@ -92,6 +92,11 @@
             <!-- Nickname -->
             <p class="font-mono text-sm" :class="group.color.text">{{ m.nickname || '' }}</p>
 
+            <!-- Title asli (jika diisi) -->
+            <p v-if="m.title && m.title.trim()" class="text-[11px] uppercase tracking-wider font-orbitron mt-1 text-gray-300">
+              {{ m.title.trim() }}
+            </p>
+
             <!-- Domisili -->
             <p v-if="m.domisili" class="text-gray-500 text-xs mt-1 flex items-center gap-1">
               <i class="fas fa-map-marker-alt"></i> {{ m.domisili }}
@@ -166,14 +171,32 @@ const colorMap = {
 };
 
 const groupedStaff = computed(() => {
-  return GROUPS.map(g => {
-    const members = allMembers.value.filter(m => (m.title || '').toLowerCase() === g.key.toLowerCase());
-    return {
-      ...g,
-      color: colorMap[g.colorKey],
-      members
-    };
-  }).filter(g => g.members.length > 0);
+  const staffOnly = allMembers.value.filter(
+    (m) => (m.category || '').trim().toLowerCase() === 'dewan staff'
+  );
+
+  const buckets = {
+    'Owner Community': [],
+    'Leader Community': [],
+    'Staff Community': []
+  };
+
+  for (const m of staffOnly) {
+    const t = (m.title || '').toLowerCase();
+    if (t.includes('owner')) {
+      buckets['Owner Community'].push(m);
+    } else if (t.includes('leader')) {
+      buckets['Leader Community'].push(m);
+    } else {
+      buckets['Staff Community'].push(m);
+    }
+  }
+
+  return GROUPS.map((g) => ({
+    ...g,
+    color: colorMap[g.colorKey],
+    members: buckets[g.key] || []
+  })).filter((g) => g.members.length > 0);
 });
 
 async function fetchStaff() {

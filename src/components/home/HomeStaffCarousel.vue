@@ -82,7 +82,7 @@
               />
               <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent pointer-events-none"></div>
 
-              <div class="absolute top-2.5 left-2.5">
+              <div v-if="formatStaffTitle(staff.title)" class="absolute top-2.5 left-2.5">
                 <span
                   class="px-2.5 py-0.5 rounded-md text-[10px] font-orbitron font-bold tracking-wide uppercase shadow-md backdrop-blur-sm border"
                   :class="getStaffBadgeClass(staff.title)"
@@ -284,14 +284,8 @@ const stopStaffAutoplay = () => {
 };
 
 const formatStaffTitle = (title) => {
-  if (!title) return 'STAFF';
-  const t = title.toLowerCase();
-  if (t.includes('owner')) return 'OWNER';
-  if (t.includes('vice')) return 'VICE LEADER';
-  if (t.includes('leader')) return 'LEADER';
-  if (t.includes('meet')) return 'STAFF MEET';
-  if (t.includes('tester')) return 'STAFF TESTER';
-  return 'STAFF';
+  const clean = typeof title === 'string' ? title.trim() : '';
+  return clean ? clean.toUpperCase() : '';
 };
 
 const getStaffBadgeClass = (title) => {

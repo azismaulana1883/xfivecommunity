@@ -23,12 +23,14 @@ import {
   FileSpreadsheet,
   Upload,
   Mail,
-  Send
+  Send,
+  MessageCircle
 } from 'lucide-vue-next';
 import { useAdminMembers, type Member, type HistoricalRecord } from '@/composables/admin/useAdminMembers';
 import { useAdminAuth } from '@/composables/admin/useAdminAuth';
 import { useToast } from '@/composables/useToast';
 import { getTesterDisplayName } from '@/data/testers';
+import { buildMemberWhatsappWebUrl } from '@/utils/admin/whatsappUrl';
 import ModalNicknameHistory from '@/components/admin/modals/ModalNicknameHistory.vue';
 import ModalEditMember from '@/components/admin/modals/ModalEditMember.vue';
 import ModalMemberExcelExport from '@/components/admin/modals/ModalMemberExcelExport.vue';
@@ -211,6 +213,19 @@ const openEditMemberModal = (m: Member) => {
 
 const handleMemberUpdated = () => {
   emit('refresh');
+};
+
+const getMemberWhatsappUrl = (m: Member): string | null => {
+  return buildMemberWhatsappWebUrl(m.whatsapp);
+};
+
+const openMemberWhatsapp = (m: Member) => {
+  const url = getMemberWhatsappUrl(m);
+  if (!url) {
+    toast.warning(`Nomor WhatsApp untuk ${m.nickname || m.name} belum terdaftar.`, 'WhatsApp');
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
 };
 
 const openSendCardEmailModal = (m: Member) => {
@@ -553,6 +568,18 @@ const confirmSendCardEmail = async () => {
 
                   <button
                     type="button"
+                    @click="openMemberWhatsapp(m)"
+                    :disabled="!getMemberWhatsappUrl(m)"
+                    class="gh-btn h-7 px-2 text-xs inline-flex items-center gap-1 whitespace-nowrap"
+                    :class="getMemberWhatsappUrl(m) ? 'cursor-pointer text-[#3fb950] border-[#2ea043]/40 hover:bg-[#238636]/20 hover:border-[#3fb950]/60' : 'opacity-40 cursor-not-allowed'"
+                    :title="getMemberWhatsappUrl(m) ? `Buka chat WhatsApp Web ke ${m.whatsapp}` : 'Nomor WhatsApp belum terdaftar'"
+                  >
+                    <MessageCircle class="w-3 h-3 text-[#3fb950] shrink-0" />
+                    <span>WA</span>
+                  </button>
+
+                  <button
+                    type="button"
                     @click="openPhotoVerificationModal(m)"
                     class="gh-btn h-7 px-2 text-xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                     title="Lihat & verifikasi foto sistem vs foto profil"
@@ -733,6 +760,17 @@ const confirmSendCardEmail = async () => {
             >
               <Mail class="w-3 h-3" />
               <span>E-KTP</span>
+            </button>
+            <button
+              type="button"
+              @click="openMemberWhatsapp(m)"
+              :disabled="!getMemberWhatsappUrl(m)"
+              class="gh-btn flex-1 min-w-[64px] h-8 px-2 text-xs inline-flex items-center justify-center gap-1"
+              :class="getMemberWhatsappUrl(m) ? 'cursor-pointer text-[#3fb950] border-[#2ea043]/40 hover:bg-[#238636]/20' : 'opacity-40 cursor-not-allowed'"
+              :title="getMemberWhatsappUrl(m) ? `Buka chat WhatsApp ke ${m.whatsapp}` : 'Nomor WhatsApp belum terdaftar'"
+            >
+              <MessageCircle class="w-3 h-3 text-[#3fb950]" />
+              <span>WA</span>
             </button>
             <button
               type="button"
